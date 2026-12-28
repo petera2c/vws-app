@@ -67,22 +67,8 @@ export const getVents = async (
         )
       );
   } else {
-    let trending_option = "trending_score_day";
-    if (whatPage === "trending-week") trending_option = "trending_score_week";
-    if (whatPage === "trending-month") trending_option = "trending_score_month";
-
-    snapshot = await getDocs(
-      query(
-        collection(db, "vents"),
-        orderBy(trending_option, "desc"),
-        startAfter(startAt),
-        limit(10)
-      )
-    );
-
-    if ((!snapshot.docs || snapshot.docs.length === 0) && !vents) {
-      snapshot = await getTrendingFallback(whatPage);
-    }
+    if (vents) return setCanLoadMore(false);
+    snapshot = await getTrendingVents(whatPage);
   }
   if (!isMounted()) return;
 
@@ -137,7 +123,7 @@ const getTrendingWindowMs = (whatPage: string) => {
   return 24 * 60 * 60 * 1000;
 };
 
-const getTrendingFallback = async (whatPage: string) => {
+const getTrendingVents = async (whatPage: string) => {
   const snapshot = await getDocs(
     query(
       collection(db, "vents"),

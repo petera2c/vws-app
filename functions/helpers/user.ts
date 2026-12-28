@@ -1,46 +1,31 @@
 const admin = require("firebase-admin");
 import type {
-  DataSnapshot,
   EventContext,
   FirestoreChange,
-  ListUsersResult,
   QueryDocumentSnapshot,
   UserRecord,
 } from "../firebaseTypes";
-const moment = require("moment-timezone");
 const { createNotification } = require("./notification");
 const { createBirthdayLink } = require("./util");
 
 const link_sign_up = require("./email_templates/link_sign_up");
 
-const sgMail = require("@sendgrid/mail");
+const birthdayListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
+  const lastBirthday = change.after.get("last_birthday");
+  const previousBirthday = change.before.get("last_birthday");
+  if (!lastBirthday || lastBirthday === previousBirthday) return;
+  if (previousBirthday && lastBirthday - previousBirthday < 364 * 86400000)
+    return;
 
-const { sendGridApiKey } = require("../config/keys");
-sgMail.setApiKey(sendGridApiKey);
-
-const checkForBirthdays = async () => {
-  console.log("starting birthday checker");
-  const usersInfoSnapshot = await admin
-    .firestore()
-    .collection("users_info")
-    .orderBy("birth_date")
-    .get();
-
-  for (let index in usersInfoSnapshot.docs) {
-    const userInfoDoc = usersInfoSnapshot.docs[index];
-
-    const usersBirthday = new moment(userInfoDoc.data().birth_date);
-    const today = new moment();
-
-    if (usersBirthday.format("MMDD") === today.format("MMDD")) {
-      createNotification(
-        false,
-        createBirthdayLink(),
-        "From your friends at VWS, have an amazing Birthday!!! :)",
-        userInfoDoc.id
-      );
-    }
-  }
+  await createNotification(
+    undefined,
+    createBirthdayLink(),
+    "From your friends at VWS, have an amazing Birthday!!! :)",
+    context.params.userID
+  );
 };
 
 const createMilestone = async (
@@ -150,127 +135,9 @@ const newUserSetup = async (user: UserRecord) => {
   });
 
   await admin
-    .database()
-    .ref("has_been_sent_checkup_email/" + user.uid)
-    .set(false);
-
-  await admin
     .firestore()
     .collection("invite_uid")
     .add({ primary_uid: user.uid });
-};
-
-const sendCheckUpEmail = (nextPageToken?: string) => {
-  let counter = 0;
-
-  admin
-    .auth()
-    .listUsers(50, nextPageToken)
-    .then((listUsersResult: ListUsersResult) => {
-      listUsersResult.users.forEach(async (userRecord: UserRecord) => {
-        const days = Math.floor(
-          new moment().diff(new moment(userRecord.metadata.lastSignInTime)) /
-            1000 /
-            3600 /
-            24
-        );
-
-        const hasBeenSentCheckupEmail = await admin
-          .database()
-          .ref("has_been_sent_checkup_email/" + userRecord.uid)
-          .once("value");
-
-        if (days > 30 && !hasBeenSentCheckupEmail.val()) {
-          const msg = {
-            from: "ventwithstrangers@gmail.com",
-            subject: "Hello :)",
-            text:
-              "Hi there, My name is Peter and I am the cofounder of Vent With Strangers. I am trying to make the app the best that it can be. Could you let me know why you stopped using it? Feel free to respond directly to this email :)",
-            to: userRecord.email,
-          };
-          await sgMail
-            .send(msg)
-            .then(async () => {
-              counter++;
-              await admin
-                .database()
-                .ref("has_been_sent_checkup_email/" + userRecord.uid)
-                .set(true);
-            })
-            .catch(({
-              response,
-            }: {
-              response: { body: { errors: unknown } };
-            }) => {
-              console.log(response.body.errors);
-            });
-        } else {
-          console.log("not sending");
-        }
-      });
-      if (listUsersResult.pageToken) {
-        // List next batch of users.
-        if (counter < 100) sendCheckUpEmail(listUsersResult.pageToken);
-      }
-    })
-    .catch((error: unknown) => {
-      console.log("Error listing users:", error);
-    });
-};
-
-const signPeopleOut = () => {
-  admin
-    .database()
-    .ref("total_online_users2")
-    .once("value", (doc: DataSnapshot) => {
-      const totalOnlineUser = doc.val();
-      if (totalOnlineUser)
-        admin
-          .database()
-          .ref("status")
-          .limitToLast(totalOnlineUser)
-          .orderByChild("state")
-          .once("value", (snapshot: DataSnapshot) => {
-            //let numberOfUsersOnline = 0;
-
-            snapshot.forEach((data: DataSnapshot) => {
-              //if (data.val().status === "online") numberOfUsersOnline++;
-
-              const hoursInactive = Math.floor(
-                new moment().diff(new moment(data.val().last_online)) /
-                  1000 /
-                  3600
-              );
-
-              if (!data.val().index && data.val().state === "online") {
-                admin
-                  .database()
-                  .ref("status/" + data.key)
-                  .update({
-                    index: admin.database.ServerValue.TIMESTAMP,
-                  });
-              }
-              if (!data.val().last_online) {
-                admin
-                  .database()
-                  .ref("status/" + data.key)
-                  .update({
-                    last_online: admin.database.ServerValue.TIMESTAMP,
-                  });
-              }
-
-              if (hoursInactive >= 8) {
-                admin
-                  .database()
-                  .ref("status/" + data.key)
-                  .set({
-                    last_online: admin.database.ServerValue.TIMESTAMP,
-                    state: "offline",
-                  });
-              }
-            });
-          });
-    });
 };
 
 const userDelete = async (user: UserRecord) => {
@@ -785,10 +652,8 @@ const userWasInvited = async (doc: QueryDocumentSnapshot) => {
 };
 
 module.exports = {
-  checkForBirthdays,
+  birthdayListener,
   newUserSetup,
-  sendCheckUpEmail,
-  signPeopleOut,
   userDelete,
   userRewardsListener,
   userWasInvited,

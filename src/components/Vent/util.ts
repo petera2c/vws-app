@@ -27,38 +27,18 @@ import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
 import type { Comment, IsMounted, UserBasicInfo, Vent } from "../../types";
 
-const incrementVentCounter = (
-  attributeToIncrement: "comment_counter" | "like_counter",
-  shouldIncrease: boolean,
-  vent: Vent
-) => {
-  const newVent = { ...vent };
-  if (shouldIncrease)
-    newVent[attributeToIncrement] = (newVent[attributeToIncrement] || 0) + 1;
-  else newVent[attributeToIncrement] = (newVent[attributeToIncrement] || 0) - 1;
-  return newVent;
-};
-
 export const commentVent = async (
   commentString: string,
-  setVent: Dispatch<SetStateAction<Vent | null | undefined>>,
   user: User,
-  vent: Vent,
   ventID: string
 ) => {
-  let commentObj = {
+  await addDoc(collection(db, "comments"), {
     like_counter: 0,
     server_timestamp: Timestamp.now().toMillis(),
     text: commentString,
     userID: user.uid,
     ventID,
-  };
-
-  setVent(incrementVentCounter("comment_counter", true, vent));
-
-  await addDoc(collection(db, "comments"), commentObj);
-
-  return true;
+  });
 };
 
 export const deleteVent = async (
@@ -110,6 +90,22 @@ export const getVent = async (
   setVent({
     id: ventDoc.id,
     ...newVent,
+  });
+};
+
+export const listenToVent = (
+  ventID: string,
+  onVent: (vent: Vent | null) => void
+) => {
+  return onSnapshot(doc(db, "vents", ventID), (ventDoc) => {
+    if (!ventDoc.exists()) {
+      onVent(null);
+      return;
+    }
+    onVent({
+      id: ventDoc.id,
+      ...ventDoc.data(),
+    });
   });
 };
 
@@ -283,8 +279,9 @@ export const getVentComments = async (
           return returnComments;
         } else return newComments;
       });
-  } else {
-    if (isMounted) setComments([]);
+  } else if (isMounted) {
+    setCanLoadMoreComments(false);
+    if (!useOldComments) setComments([]);
   }
 };
 
@@ -306,13 +303,10 @@ export const ventHasLiked = async (
 export const likeOrUnlikeVent = async (
   hasLiked: boolean,
   setHasLiked: Dispatch<SetStateAction<boolean>>,
-  setVent: Dispatch<SetStateAction<Vent | null | undefined>>,
   user: User,
   vent: Vent
 ) => {
   setHasLiked(!hasLiked);
-
-  setVent(incrementVentCounter("like_counter", !hasLiked, vent));
 
   await setDoc(doc(db, "vent_likes", vent.id + "|||" + user.uid), {
     liked: !hasLiked,

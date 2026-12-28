@@ -330,8 +330,8 @@ export const getMessages = async (
       });
     }
   } else {
-    setMessages([]);
     setCanLoadMore(false);
+    if (first) setMessages([]);
   }
 };
 

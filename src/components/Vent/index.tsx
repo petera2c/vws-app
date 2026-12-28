@@ -43,6 +43,7 @@ import {
   getVentDescription,
   getVentPartialLink,
   likeOrUnlikeVent,
+  listenToVent,
   newVentCommentListener,
   reportVent,
   startConversation,
@@ -128,6 +129,7 @@ function Vent({
   useEffect(() => {
     let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
     let newCommentListenerUnsubscribe: (() => void) | undefined;
+    let ventListenerUnsubscribe: (() => void) | undefined;
 
     const ventSetUp = (newVent: VentType) => {
       isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
@@ -205,9 +207,26 @@ function Vent({
         ventID
       );
 
+    if (ventID) {
+      ventListenerUnsubscribe = listenToVent(ventID, (nextVent) => {
+        if (!isMounted()) return;
+        if (!nextVent) {
+          if (setVentFound) setVentFound(false);
+          setVent(null);
+          return;
+        }
+        if (setVentFound) setVentFound(true);
+        setVent((current) => ({
+          ...(current || {}),
+          ...nextVent,
+        }));
+      });
+    }
+
     return () => {
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
       if (newCommentListenerUnsubscribe) newCommentListenerUnsubscribe();
+      if (ventListenerUnsubscribe) ventListenerUnsubscribe();
     };
   }, [
     displayCommentField,
@@ -354,13 +373,7 @@ function Vent({
                       if (signUpProgressFunction)
                         return signUpProgressFunction();
 
-                      likeOrUnlikeVent(
-                        hasLiked,
-                        setHasLiked,
-                        setVent,
-                        user,
-                        vent
-                      );
+                      likeOrUnlikeVent(hasLiked, setHasLiked, user, vent);
                     }}
                     src={
                       hasLiked
@@ -371,7 +384,7 @@ function Vent({
                     title="Give Support :)"
                   />
                   <p className="grey-5">
-                    {vent.like_counter ? vent.like_counter : 0}
+                    {Math.max(vent.like_counter || 0, 0)}
                   </p>
                 </Container>
 
@@ -603,7 +616,7 @@ function Vent({
                     if (signUpProgressFunction) return signUpProgressFunction();
 
                     if (!commentString) return;
-                    commentVent(commentString, setVent, user, vent, vent.id);
+                    commentVent(commentString, user, vent.id);
 
                     setCommentString("");
                   }}

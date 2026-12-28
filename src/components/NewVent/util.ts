@@ -165,12 +165,7 @@ export const getVent = async (ventID: string) => {
 export const saveVent = async (
   isBirthdayPost: boolean | undefined,
   tags: VentTag[],
-  ventObject: Vent & {
-    trending_score?: number;
-    trending_score_day?: number;
-    trending_score_month?: number;
-    trending_score_week?: number;
-  },
+  ventObject: Vent,
   ventID: string | undefined,
   user: User
 ) => {
@@ -178,10 +173,6 @@ export const saveVent = async (
     ventObject.server_timestamp = Timestamp.now().toMillis();
     ventObject.comment_counter = 0;
     ventObject.like_counter = 0;
-    ventObject.trending_score = 1;
-    ventObject.trending_score_day = 1;
-    ventObject.trending_score_week = 1;
-    ventObject.trending_score_month = 1;
   }
   ventObject.userID = user.uid;
   ventObject.last_updated = Timestamp.now().toMillis();

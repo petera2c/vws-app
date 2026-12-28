@@ -7,17 +7,13 @@ import type {
 const { createNotification } = require("./notification");
 const {
   calculateKarmaUserCanStrip,
-  canUpdateTrendingScore,
   createVentLink,
+  updateLikeCounter,
 } = require("./util");
 
 const comment_like = require("./email_templates/comment_like");
 const comment_on_vent = require("./email_templates/comment_on_vent");
 const comment_tagged = require("./email_templates/comment_tagged");
-
-const COMMENT_TRENDING_SCORE_DAY_INCREMENT = 10;
-const COMMENT_TRENDING_SCORE_WEEK_INCREMENT = 10;
-const COMMENT_TRENDING_SCORE_MONTH_INCREMENT = 10;
 
 const commentDeleteListener = async (doc: QueryDocumentSnapshot) => {
   const commentID = doc.id;
@@ -53,25 +49,17 @@ const commentLikeListener = async (
   const { commentIDUserID } = context.params;
   const commentIDuserIDArray = commentIDUserID.split("|||");
 
-  const hasLiked = change.after.data() ? change.after.data().liked : false;
-  let increment = 1;
-  if (!hasLiked) increment = -1;
+  const hasLiked = Boolean(change.after.data()?.liked);
+  const hadLiked = Boolean(change.before.data()?.liked);
 
-  if (
-    change.after.data() &&
-    change.before.data() &&
-    change.after.data().liked === change.before.data().liked
-  ) {
-    return;
-  }
+  if (hasLiked === hadLiked) return;
 
-  await admin
-    .firestore()
-    .collection("comments")
-    .doc(commentIDuserIDArray[0])
-    .update({
-      like_counter: admin.firestore.FieldValue.increment(increment),
-    });
+  await updateLikeCounter(
+    "comments",
+    commentIDuserIDArray[0],
+    "comment_likes",
+    "commentID"
+  );
 
   if (change.before.data()) return;
 
@@ -280,27 +268,13 @@ const newCommentListener = async (
       .get();
 
     if (ventDoc.data() && ventDoc.data().server_timestamp) {
-      let tempObject = {
-        comment_counter: admin.firestore.FieldValue.increment(1),
-      } as any;
-      if (canUpdateTrendingScore("day", ventDoc.data().server_timestamp))
-        tempObject.trending_score_day = admin.firestore.FieldValue.increment(
-          COMMENT_TRENDING_SCORE_DAY_INCREMENT
-        );
-      if (canUpdateTrendingScore("week", ventDoc.data().server_timestamp))
-        tempObject.trending_score_week = admin.firestore.FieldValue.increment(
-          COMMENT_TRENDING_SCORE_WEEK_INCREMENT
-        );
-      if (canUpdateTrendingScore("month", ventDoc.data().server_timestamp))
-        tempObject.trending_score_month = admin.firestore.FieldValue.increment(
-          COMMENT_TRENDING_SCORE_MONTH_INCREMENT
-        );
-
       await admin
         .firestore()
         .collection("vents")
         .doc(doc.data().ventID)
-        .update(tempObject);
+        .update({
+          comment_counter: admin.firestore.FieldValue.increment(1),
+        });
     }
   }
 };

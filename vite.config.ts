@@ -22,8 +22,6 @@ export default defineConfig({
     port: 3000,
     proxy: {
       "/subscribe": proxyToFunctionsApp,
-      "/sitemap.xml": proxyToFunctionsApp,
-      "/sitemapurls.xml": proxyToFunctionsApp,
     },
   },
 });

@@ -188,8 +188,9 @@ export const getIsUserOnline = (
   const dbRef = ref(db2, "status/" + userID);
 
   onValue(dbRef, (snapshot) => {
-    if (snapshot.val() && snapshot.val().state === "online")
-      setIsUserOnline(snapshot.val());
+    if (isRecentlyOnline(snapshot.val())) setIsUserOnline(snapshot.val());
+    else if (snapshot.val() && snapshot.val().state === "online")
+      setIsUserOnline({ ...snapshot.val(), state: "offline" });
     else if (snapshot.val() && snapshot.val().state === "offline") {
       setIsUserOnline(snapshot.val());
     }

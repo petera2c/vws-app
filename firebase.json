@@ -11,14 +11,6 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
-        "source": "/sitemap.xml",
-        "function": "app"
-      },
-      {
-        "source": "/sitemapurls.xml",
-        "function": "app"
-      },
-      {
         "source": "**",
         "destination": "/index.html"
       }

@@ -1,6 +1,6 @@
 const admin = require("firebase-admin");
 const moment = require("moment-timezone");
-import type { DatabaseChange } from "../firebaseTypes";
+import { getFirestore } from "firebase-admin/firestore";
 
 const calculateKarma = (usereBasicInfo: { karma?: number }) => {
   return usereBasicInfo.karma ? usereBasicInfo.karma : 0;
@@ -17,26 +17,6 @@ const calculateKarmaUserCanStrip = () => {
   else if (usereBasicInfo.karma > 50) return 10;
   else if (usereBasicInfo.karma > 0) return 5;
   */
-};
-
-const canUpdateTrendingScore = (
-  option: string,
-  serverTimestamp: number
-) => {
-  const days = Math.floor(
-    new moment().diff(new moment(serverTimestamp)) / 1000 / 3600 / 24
-  );
-
-  if ((option === "day" || option === "trending_score_day") && days >= 1)
-    return false;
-  else if ((option === "week" || option === "trending_score_week") && days >= 7)
-    return false;
-  else if (
-    (option === "month" || option === "trending_score_month") &&
-    days >= 30
-  )
-    return false;
-  else return true;
 };
 
 const capitolizeFirstChar = (string?: string) => {
@@ -232,55 +212,37 @@ const getMetaInformation = async (
   );
 };
 
-const updateTotalUsersOnline = (change: DatabaseChange) => {
-  const setToDatabase = (state: string) => {
-    if (state === "online") {
-      admin
-        .database()
-        .ref("total_online_users2")
-        .set(admin.database.ServerValue.increment(1));
-    } else if (state === "offline") {
-      admin
-        .database()
-        .ref("total_online_users2")
-        .set(admin.database.ServerValue.increment(-1));
-    }
-  };
+const updateLikeCounter = async (
+  collection: string,
+  id: string,
+  likesCollection: string,
+  likesField: string
+) => {
+  const db = getFirestore();
+  const ref = db.collection(collection).doc(id);
+  const likesCount = db
+    .collection(likesCollection)
+    .where(likesField, "==", id)
+    .where("liked", "==", true)
+    .count();
 
-  const changeAfter = change.after;
-  const changeBefore = change.before;
+  await db.runTransaction(async (transaction) => {
+    const doc = await transaction.get(ref);
+    if (!doc.exists) return;
 
-  if (!changeAfter.val() && !changeBefore.val()) {
-    // Do nothing, should never happen
-  } else if (!changeBefore.val()) {
-    // New doc
-    // console.log("new doc");
-
-    if (changeAfter.val() === "online") setToDatabase(changeAfter.val());
-  } else if (!changeAfter.val()) {
-    // Doc deleted
-    // console.log("doc deleted");
-
-    setToDatabase(changeBefore.val() === "online" ? "offline" : "");
-  } else {
-    // Doc updated
-    // console.log("doc updated");
-
-    if (changeBefore.val() !== changeAfter.val()) {
-      // console.log("updated with different values");
-      setToDatabase(changeAfter.val());
-    }
-  }
-  return 10;
+    const snapshot = await transaction.get(likesCount);
+    transaction.update(ref, {
+      like_counter: snapshot.data().count,
+    });
+  });
 };
 
 module.exports = {
   calculateKarma,
   calculateKarmaUserCanStrip,
-  canUpdateTrendingScore,
   combineObjectWithID,
   createBirthdayLink,
   createVentLink,
   getMetaInformation,
-  updateTotalUsersOnline,
+  updateLikeCounter,
 };

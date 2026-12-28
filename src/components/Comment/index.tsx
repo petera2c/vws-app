@@ -35,6 +35,7 @@ import {
   editComment,
   getCommentHasLiked,
   likeOrUnlikeComment,
+  listenToComment,
   reportComment,
   swapTags,
 } from "./util";
@@ -99,6 +100,10 @@ function Comment({
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
     };
   }, [commentID, comment.text, comment.userID, isMounted, user]);
+
+  useEffect(() => {
+    return listenToComment(commentID, isMounted, setComment);
+  }, [commentID, isMounted]);
 
   if (isContentBlocked) return <div />;
 
@@ -224,10 +229,6 @@ function Comment({
               setHasLiked,
               user.uid
             );
-
-            if (hasLiked) comment.like_counter--;
-            else comment.like_counter++;
-            setComment({ ...comment });
           }}
         >
           <FontAwesomeIcon
@@ -235,7 +236,7 @@ function Comment({
             icon={hasLiked ? faHeart2 : faHeart}
           />
           <p className="grey-5">
-            {comment.like_counter ? comment.like_counter : 0}
+            {Math.max(comment.like_counter || 0, 0)}
           </p>
         </Container>
         <Container className="align-center">

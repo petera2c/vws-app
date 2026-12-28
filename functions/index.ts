@@ -25,27 +25,19 @@ const { messagesListener } = require("./helpers/messages");
 const {
   newQuoteListener,
   newQuoteReportListener,
-  notifyQuoteContestWinner,
   quoteDeleteListener,
   quoteLikeListener,
 } = require("./helpers/quote");
-const { createProxy, createSitemap } = require("./helpers/sitemap");
 const { subscribeToPlan } = require("./helpers/subscribe");
 const {
-  checkForBirthdays,
+  birthdayListener,
   newUserSetup,
-  sendCheckUpEmail,
-  signPeopleOut,
   userDelete,
   userRewardsListener,
   userWasInvited,
 } = require("./helpers/user");
+const { getMetaInformation } = require("./helpers/util");
 const {
-  getMetaInformation,
-  updateTotalUsersOnline,
-} = require("./helpers/util");
-const {
-  decreaseTrendingScore,
   newVentLikeListener,
   newVentListener,
   newVentReportListener,
@@ -114,56 +106,12 @@ exports.ventDeleteListener = functions.firestore
   .document("/vents/{ventID}")
   .onDelete(ventDeleteListener);
 
-exports.onlineStatusListener = functions.database
-  .ref("/status/{userID}/state")
-  .onWrite(updateTotalUsersOnline);
+exports.birthdayListener = functions.firestore
+  .document("/users_info/{userID}")
+  .onUpdate(birthdayListener);
 exports.followingListener = functions.database
   .ref("/following/{userID}/{followingUserID}")
   .onWrite(updateFeedAndFollowers);
-
-exports.cronBirthdayNotification = functions.pubsub
-  .schedule("0 4 * * *")
-  .onRun(async () => checkForBirthdays());
-exports.cronCheckUpEmail = functions.pubsub
-  .schedule("0 16 * * *")
-  .onRun(sendCheckUpEmail);
-exports.cronDecreaseTrendingScore = functions.pubsub
-  .schedule("0 * * * *")
-  .onRun(async () =>
-    decreaseTrendingScore("trending_score", (trendingScore: number) => {
-      return Math.round(trendingScore * 0.05) + 1;
-    })
-  );
-exports.cronDecreaseTrendingScoreDay = functions.pubsub
-  .schedule("0 * * * *")
-  .onRun(async () =>
-    decreaseTrendingScore("trending_score_day", (trendingScore: number) => {
-      return Math.round(trendingScore * 0.1) + 2;
-    })
-  );
-exports.cronDecreaseTrendingScoreWeek = functions.pubsub
-  .schedule("0 * * * *")
-  .onRun(async () =>
-    decreaseTrendingScore("trending_score_week", (trendingScore: number) => {
-      return Math.round(trendingScore * 0.01) + 1;
-    })
-  );
-exports.cronDecreaseTrendingScoreMonth = functions.pubsub
-  .schedule("0 8 * * *")
-  .onRun(async () =>
-    decreaseTrendingScore("trending_score_month", (trendingScore: number) => {
-      return Math.round(trendingScore * 0.05) + 1;
-    })
-  );
-exports.cronNotifyQuoteContestWinner = functions.pubsub
-  .schedule("2 16 * * *")
-  .onRun(async () => notifyQuoteContestWinner());
-exports.cronSignPeopleOut = functions.pubsub
-  .schedule("0 * * * *")
-  .onRun(async () => signPeopleOut());
-exports.cronUpdateSitemap = functions.pubsub
-  .schedule("1 16 * * *")
-  .onRun(async () => createSitemap());
 
 const injectMetaData = (req: Request, res: Response) => {
   const filePath = path.resolve(__dirname, "./build/index.html");
@@ -218,9 +166,6 @@ const injectMetaData = (req: Request, res: Response) => {
 };
 app.use(express.json());
 app.post("/subscribe", subscribeToPlan);
-app.get("/sitemap.xml", createProxy);
-app.get("/sitemapurls.xml", createProxy);
-
 app.get("/", async (req: Request, res: Response) => {
   return injectMetaData(req, res);
 });

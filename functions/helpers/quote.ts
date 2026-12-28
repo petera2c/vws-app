@@ -1,4 +1,5 @@
 const admin = require("firebase-admin");
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import type {
   EventContext,
   FirestoreChange,
@@ -6,7 +7,7 @@ import type {
 } from "../firebaseTypes";
 const moment = require("moment-timezone");
 
-const { calculateKarmaUserCanStrip } = require("./util");
+const { calculateKarmaUserCanStrip, updateLikeCounter } = require("./util");
 const { createNotification } = require("./notification");
 
 const newQuoteListener = async (doc: QueryDocumentSnapshot) => {
@@ -39,6 +40,8 @@ const newQuoteListener = async (doc: QueryDocumentSnapshot) => {
       like_counter: 0,
       server_timestamp: admin.firestore.Timestamp.now().toMillis(),
     });
+
+    await notifyQuoteContestWinner();
   }
 };
 
@@ -88,54 +91,57 @@ const newQuoteReportListener = async (doc: QueryDocumentSnapshot) => {
 };
 
 const notifyQuoteContestWinner = async () => {
-  const yesterdaysFormattedDate = new moment(
-    admin.firestore.Timestamp.now().toMillis()
-  )
-    .utcOffset(0)
-    .subtract(1, "days")
-    .format("MM-DD-YYYY");
+  const db = getFirestore();
+  const startOfToday = moment.utc().startOf("day");
 
-  const quotesSnapshot = await admin
-    .firestore()
+  const previousQuotesSnapshot = await db
     .collection("quotes")
-    .where("formatted_date", "==", yesterdaysFormattedDate)
-    .orderBy("like_counter", "desc")
+    .where("server_timestamp", ">=", startOfToday.clone().subtract(7, "days").valueOf())
+    .where("server_timestamp", "<", startOfToday.valueOf())
+    .orderBy("server_timestamp", "desc")
     .limit(1)
     .get();
 
-  if (
-    quotesSnapshot.docs &&
-    quotesSnapshot.docs[0] &&
-    quotesSnapshot.docs[0].data()
-  ) {
-    const winnerDoc = {
-      id: quotesSnapshot.docs[0].id,
-      ...quotesSnapshot.docs[0].data(),
-    };
+  const formattedDate = previousQuotesSnapshot.docs[0]?.get("formatted_date");
+  if (!formattedDate) return;
 
-    await admin
-      .firestore()
-      .collection("users_display_name")
-      .doc(winnerDoc.userID)
-      .update({
-        karma: admin.firestore.FieldValue.increment(50),
-      });
+  const contestRef = db.collection("quote_contests").doc(formattedDate);
+  const winnerQuery = db
+    .collection("quotes")
+    .where("formatted_date", "==", formattedDate)
+    .orderBy("like_counter", "desc")
+    .limit(1);
 
-    await admin
-      .firestore()
-      .collection("user_rewards")
-      .doc(winnerDoc.userID)
-      .update({
-        quote_contests_won_counter: admin.firestore.FieldValue.increment(1),
-      });
+  const winnerUserID = await db.runTransaction(async (transaction) => {
+    const contestDoc = await transaction.get(contestRef);
+    if (contestDoc.exists) return;
 
-    createNotification(
-      false,
+    const quotesSnapshot = await transaction.get(winnerQuery);
+    const winnerDoc = quotesSnapshot.docs[0];
+    const userID = winnerDoc?.get("userID");
+    if (!userID) return;
+
+    transaction.set(contestRef, { quoteID: winnerDoc.id, userID });
+    transaction.set(
+      db.collection("users_display_name").doc(userID),
+      { karma: FieldValue.increment(50) },
+      { merge: true }
+    );
+    transaction.set(
+      db.collection("user_rewards").doc(userID),
+      { quote_contests_won_counter: FieldValue.increment(1) },
+      { merge: true }
+    );
+    return userID;
+  });
+
+  if (winnerUserID)
+    await createNotification(
+      undefined,
       "/quote-contest",
       "You have won a Quote Contest! +50 Karma Points",
-      winnerDoc.userID
+      winnerUserID
     );
-  }
 };
 
 const quoteDeleteListener = async (doc: QueryDocumentSnapshot) => {
@@ -162,25 +168,17 @@ const quoteLikeListener = async (
   const { quoteIDuserID } = context.params;
   const quoteIDuserIDArray = quoteIDuserID.split("|||");
 
-  const hasLiked = change.after.data() ? change.after.data().liked : false;
-  let increment = 1;
-  if (!hasLiked) increment = -1;
+  const hasLiked = Boolean(change.after.data()?.liked);
+  const hadLiked = Boolean(change.before.data()?.liked);
 
-  if (
-    change.after.data() &&
-    change.before.data() &&
-    change.after.data().liked === change.before.data().liked
-  ) {
-    return;
-  }
+  if (hasLiked === hadLiked) return;
 
-  await admin
-    .firestore()
-    .collection("quotes")
-    .doc(quoteIDuserIDArray[0])
-    .update({
-      like_counter: admin.firestore.FieldValue.increment(increment),
-    });
+  await updateLikeCounter(
+    "quotes",
+    quoteIDuserIDArray[0],
+    "quote_likes",
+    "quoteID"
+  );
 
   if (change.before.data()) return;
 
@@ -241,7 +239,6 @@ const quoteLikeListener = async (
 module.exports = {
   newQuoteListener,
   newQuoteReportListener,
-  notifyQuoteContestWinner,
   quoteDeleteListener,
   quoteLikeListener,
 };

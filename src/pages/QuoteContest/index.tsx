@@ -261,7 +261,7 @@ function Quote({
       <Container className="gap8">
         <Container className="align-end">
           <h4 className="grey-5" style={{ lineHeight: 1.1 }}>
-            {quote.like_counter ? quote.like_counter : 0}
+            {Math.max(quote.like_counter || 0, 0)}
           </h4>
         </Container>
 
@@ -321,8 +321,9 @@ function Quote({
 
               await getHasUserLikedQuote(quote.id, setHasLiked, user.uid);
 
-              if (!quote.like_counter) quote.like_counter = 0;
-              if (hasLiked) quote.like_counter--;
+              quote.like_counter = Math.max(quote.like_counter || 0, 0);
+              if (hasLiked)
+                quote.like_counter = Math.max(quote.like_counter - 1, 0);
               else quote.like_counter++;
 
               setQuote({ ...quote });

@@ -1,7 +1,4 @@
 const emptyKeys = {
-  amazonAccessKeyID: "",
-  amazonSecretAccessKey: "",
-  amazonBucket: "",
   sendGridApiKey: "",
 };
 

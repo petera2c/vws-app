@@ -9,56 +9,12 @@ const { createNotification } = require("./notification");
 const {
   calculateKarma,
   calculateKarmaUserCanStrip,
-  canUpdateTrendingScore,
   createVentLink,
+  updateLikeCounter,
 } = require("./util");
 
 const vent_new = require("./email_templates/vent_new");
 const vent_like = require("./email_templates/vent_like");
-
-const VENT_LIKE_TRENDING_SCORE_DAY_INCREMENT = 100;
-const VENT_LIKE_TRENDING_SCORE_WEEK_INCREMENT = 100;
-const VENT_LIKE_TRENDING_SCORE_MONTH_INCREMENT = 100;
-
-const decreaseTrendingScore = async (
-  trendingOption: string,
-  incrementFunction: (trendingScore: number) => number
-) => {
-  const trendingSnapshot = await admin
-    .firestore()
-    .collection("/vents/")
-    .orderBy(trendingOption, "desc")
-    .get();
-
-  for (let index in trendingSnapshot.docs) {
-    const trendingVentDoc = trendingSnapshot.docs[index];
-    const trendingVentDocData = trendingVentDoc.data();
-    const increment = incrementFunction(trendingVentDocData[trendingOption]);
-
-    if (
-      trendingVentDocData[trendingOption] > 0 &&
-      canUpdateTrendingScore(
-        trendingOption,
-        trendingVentDocData.server_timestamp
-      )
-    )
-      await admin
-        .firestore()
-        .collection("vents")
-        .doc(trendingVentDoc.id)
-        .update({
-          [trendingOption]: admin.firestore.FieldValue.increment(-increment),
-        });
-    else
-      await admin
-        .firestore()
-        .collection("vents")
-        .doc(trendingVentDoc.id)
-        .update({
-          [trendingOption]: admin.firestore.FieldValue.delete(),
-        });
-  }
-};
 
 const newVentListener = async (doc: QueryDocumentSnapshot) => {
   const vent = {
@@ -207,17 +163,10 @@ const newVentLikeListener = async (
   const { ventIDuserID } = context.params;
   const ventIDuserIDArray = ventIDuserID.split("|||");
 
-  const hasLiked = change.after.data() ? change.after.data().liked : false;
-  let increment = 1;
-  if (!hasLiked) increment = -1;
+  const hasLiked = Boolean(change.after.data()?.liked);
+  const hadLiked = Boolean(change.before.data()?.liked);
 
-  if (
-    change.after.data() &&
-    change.before.data() &&
-    change.after.data().liked === change.before.data().liked
-  ) {
-    return;
-  }
+  if (hasLiked === hadLiked) return;
 
   const ventDoc = await admin
     .firestore()
@@ -225,41 +174,11 @@ const newVentLikeListener = async (
     .doc(ventIDuserIDArray[0])
     .get();
 
+  if (!ventDoc.exists) return;
+
   const vent = { id: ventDoc.id, ...ventDoc.data() };
 
-  let tempObject = {
-    like_counter: admin.firestore.FieldValue.increment(increment),
-  } as any;
-  if (
-    canUpdateTrendingScore("day", ventDoc.data().server_timestamp) &&
-    hasLiked &&
-    !change.before.data()
-  )
-    tempObject.trending_score_day = admin.firestore.FieldValue.increment(
-      VENT_LIKE_TRENDING_SCORE_DAY_INCREMENT
-    );
-  if (
-    canUpdateTrendingScore("week", ventDoc.data().server_timestamp) &&
-    hasLiked &&
-    !change.before.data()
-  )
-    tempObject.trending_score_week = admin.firestore.FieldValue.increment(
-      VENT_LIKE_TRENDING_SCORE_WEEK_INCREMENT
-    );
-  if (
-    canUpdateTrendingScore("month", ventDoc.data().server_timestamp) &&
-    hasLiked &&
-    !change.before.data()
-  )
-    tempObject.trending_score_month = admin.firestore.FieldValue.increment(
-      VENT_LIKE_TRENDING_SCORE_MONTH_INCREMENT
-    );
-
-  await admin
-    .firestore()
-    .collection("vents")
-    .doc(ventIDuserIDArray[0])
-    .update(tempObject);
+  await updateLikeCounter("vents", ventIDuserIDArray[0], "vent_likes", "ventID");
 
   if (change.before.data()) return;
 
@@ -391,7 +310,6 @@ const ventDeleteListener = async (doc: QueryDocumentSnapshot) => {
 };
 
 module.exports = {
-  decreaseTrendingScore,
   newVentLikeListener,
   newVentListener,
   newVentReportListener,

@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  onSnapshot,
   setDoc,
   Timestamp,
   updateDoc,
@@ -46,6 +47,24 @@ export const editComment = async (
     );
     comments[commentIndex].text = commentString;
     return [...comments];
+  });
+};
+
+export const listenToComment = (
+  commentID: string | undefined,
+  isMounted: IsMounted,
+  setComment: Dispatch<SetStateAction<Comment | undefined>>
+) => {
+  if (!commentID) return () => {};
+
+  return onSnapshot(doc(db, "comments", commentID), (snapshot) => {
+    if (!isMounted() || !snapshot.exists()) return;
+    setComment((current) => ({
+      ...(current || {}),
+      id: snapshot.id,
+      doc: snapshot,
+      ...snapshot.data(),
+    }));
   });
 };
 
