@@ -8,6 +8,9 @@ import Container from "../../components/containers/Container";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import Message from "./message";
 
+import type { DatabaseReference } from "firebase/database";
+import type { Dispatch, SetStateAction } from "react";
+import type { ChatMessage, Conversation, UserBasicInfo } from "../../types";
 import {
   capitolizeFirstChar,
   getIsMobileOrTablet,
@@ -26,7 +29,7 @@ import {
 const Emoji = loadable(() => import("../../components/Emoji"));
 const MakeAvatar = loadable(() => import("../../components/views/MakeAvatar"));
 
-let typingTimer;
+let typingTimer: ReturnType<typeof setTimeout> | undefined;
 
 function Chat({
   activeChatUserBasicInfos,
@@ -37,13 +40,32 @@ function Chat({
   setGroupChatEditting,
   setIsCreateGroupModalVisible,
   userID,
+}: {
+  activeChatUserBasicInfos?: {
+    displayName?: string;
+    id?: string;
+  }[];
+  activeConversation?: {
+    chat_name?: string;
+    id?: string;
+    is_group?: boolean;
+    members?: string[];
+  };
+  isChatInConversationsArray?: boolean;
+  setActiveChatUserBasicInfos?: (value: UserBasicInfo[]) => void;
+  setActiveConversation?: (value: unknown) => void;
+  setGroupChatEditting?: (value: unknown) => void;
+  setIsCreateGroupModalVisible?: (value: boolean) => void;
+  userID?: string;
 }) {
   const isMounted = useIsMounted();
   const navigate = useNavigate();
 
-  const dummyRef = useRef();
-  const textInput = useRef(null);
-  const isUserTypingTimeout = useRef();
+  const dummyRef = useRef<HTMLDivElement>(null);
+  const textInput = useRef<HTMLTextAreaElement>(null);
+  const isUserTypingTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
 
   const scrollToBottom = () => {
     if (dummyRef.current)
@@ -51,23 +73,22 @@ function Chat({
         block: "nearest",
         inline: "center",
         behavior: "smooth",
-        alignToTop: false,
       });
   };
 
   const [allowToSetIsUserTypingToDB, setAllowToSetIsUserTypingToDB] = useState(
     true
   );
-  const [arrayOfUsersTyping, setArrayOfUsersTyping] = useState([]);
+  const [arrayOfUsersTyping, setArrayOfUsersTyping] = useState<string[]>([]);
   const [canLoadMore, setCanLoadMore] = useState(true);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
-  const [messages, setMessages] = useState([]);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageString, setMessageString] = useState("");
   const [showPartnerIsTyping, setShowPartnerIsTyping] = useState(false);
 
   useEffect(() => {
-    let messageListenerUnsubscribe;
-    let isUserTypingUnsubscribe;
+    let messageListenerUnsubscribe: (() => void) | undefined;
+    let isUserTypingUnsubscribe: DatabaseReference | undefined;
 
     setIsMobileOrTablet(getIsMobileOrTablet());
     setCanLoadMore(true);
@@ -89,14 +110,14 @@ function Chat({
         userID
       );
 
-      let chatMemberIDArray = [];
+      const chatMemberIDArray: string[] = [];
 
       for (let index in activeConversation.members) {
         if (activeConversation.members[index] !== userID)
           chatMemberIDArray.push(activeConversation.members[index]);
       }
-      const getAllMemberData = async (chatMemberIDArray) => {
-        let tempArray = [];
+      const getAllMemberData = async (chatMemberIDArray: string[]) => {
+        const tempArray: UserBasicInfo[] = [];
         for (let index in chatMemberIDArray) {
           await getUserBasicInfo((newBasicUserInfo) => {
             tempArray.push(newBasicUserInfo);

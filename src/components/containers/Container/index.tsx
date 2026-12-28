@@ -1,26 +1,28 @@
 import React from "react";
 
-interface Props {
-  children: any;
+type ContainerProps = {
+  children?: React.ReactNode;
   className?: string;
-  forwardedRef2?: any;
+  forwardedRef2?: React.Ref<HTMLDivElement>;
   id?: string;
-  onClick?: any;
-  onScroll?: any;
-  style?: any;
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
+  onMouseLeave?: React.MouseEventHandler<HTMLDivElement>;
+  onScroll?: React.UIEventHandler<HTMLDivElement>;
+  style?: React.CSSProperties;
   testMode?: boolean;
-}
+};
 
-const Container: React.FC<Props> = ({
+const Container = ({
   children,
   className,
   forwardedRef2,
   id,
   onClick,
+  onMouseLeave,
   onScroll,
   style,
   testMode,
-}) => {
+}: ContainerProps) => {
   if (testMode) className += " test-mode";
 
   return (
@@ -28,6 +30,7 @@ const Container: React.FC<Props> = ({
       className={`main-container light-scrollbar ${className}`}
       id={id}
       onClick={onClick}
+      onMouseLeave={onMouseLeave}
       onScroll={onScroll}
       ref={forwardedRef2}
       style={style}

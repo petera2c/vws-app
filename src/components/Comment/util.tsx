@@ -9,8 +9,14 @@ import {
 } from "firebase/firestore";
 import { db } from "../../config/db_init";
 import { message } from "antd";
+import type { User } from "firebase/auth";
+import type { Dispatch, SetStateAction } from "react";
+import type { Comment, IsMounted } from "../../types";
 
-export const deleteComment = async (commentID, setComments) => {
+export const deleteComment = async (
+  commentID: string,
+  setComments?: Dispatch<SetStateAction<Comment[]>>
+) => {
   await deleteDoc(doc(db, "comments", commentID));
 
   if (setComments)
@@ -24,7 +30,11 @@ export const deleteComment = async (commentID, setComments) => {
   message.success("Comment deleted!");
 };
 
-export const editComment = async (commentID, commentString, setComments) => {
+export const editComment = async (
+  commentID: string,
+  commentString: string,
+  setComments: Dispatch<SetStateAction<Comment[]>>
+) => {
   updateDoc(doc(db, "comments", commentID), {
     text: commentString,
     last_updated: Timestamp.now().toMillis(),
@@ -40,22 +50,25 @@ export const editComment = async (commentID, commentString, setComments) => {
 };
 
 export const getCommentHasLiked = async (
-  commentID,
-  isMounted,
-  setHasLiked,
-  userID
+  commentID: string,
+  isMounted: IsMounted,
+  setHasLiked: Dispatch<SetStateAction<boolean>>,
+  userID: string
 ) => {
   const snapshot = await getDoc(
     doc(db, "comment_likes", commentID + "|||" + userID)
   );
 
   if (!snapshot || !snapshot.data()) return;
-  let value = snapshot.data();
-  value = value.liked;
+  const value = snapshot.data()?.liked;
   if (isMounted()) setHasLiked(Boolean(value));
 };
 
-export const likeOrUnlikeComment = async (comment, hasLiked, user) => {
+export const likeOrUnlikeComment = async (
+  comment: Comment,
+  hasLiked: boolean,
+  user?: User | null
+) => {
   if (!user)
     return message.info(
       "You must sign in or register an account to support a comment!"
@@ -68,7 +81,12 @@ export const likeOrUnlikeComment = async (comment, hasLiked, user) => {
   });
 };
 
-export const reportComment = async (commentID, option, userID, ventID) => {
+export const reportComment = async (
+  commentID: string,
+  option: number,
+  userID: string,
+  ventID: string
+) => {
   await setDoc(doc(db, "comment_reports", commentID + "|||" + userID), {
     commentID,
     option,
@@ -79,14 +97,18 @@ export const reportComment = async (commentID, option, userID, ventID) => {
   message.success("Report successful :)");
 };
 
-export const swapTags = (commentText) => {
+export const swapTags = (commentText?: string) => {
   if (!commentText) return;
   const regexFull = /@\[[\x21-\x5A|\x61-\x7A|\x5f]+\]\([\x21-\x5A|\x61-\x7A]+\)/gi;
   const regexDisplay = /\[[\x21-\x5A|\x61-\x7A|\x5f]+\]/gi;
 
-  let listOfTaggedDisplayNames = [];
+  let listOfTaggedDisplayNames: {
+    end: number;
+    start: number;
+    value: string;
+  }[] = [];
 
-  commentText.replace(regexFull, (possibleTag, index) => {
+  commentText.replace(regexFull, (possibleTag: string, index: number) => {
     const displayNameArray = possibleTag.match(regexDisplay);
 
     if (displayNameArray && displayNameArray[0]) {

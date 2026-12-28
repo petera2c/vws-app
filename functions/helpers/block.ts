@@ -1,6 +1,7 @@
 const admin = require("firebase-admin");
+import type { FirestoreChange } from "../firebaseTypes";
 
-const blockUserListener = async (change) => {
+const blockUserListener = async (change: FirestoreChange) => {
   const blockBefore = change.before.data();
   const blockAfter = change.after.data();
 

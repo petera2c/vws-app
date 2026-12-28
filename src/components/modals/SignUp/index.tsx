@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEye } from "@fortawesome/pro-solid-svg-icons/faEye";
+import { faEye } from "@fortawesome/free-solid-svg-icons";
 
 import Container from "../../containers/Container";
 
@@ -11,14 +11,23 @@ import { UserContext } from "../../../context";
 import { getIsMobileOrTablet } from "../../../util";
 import { signUp } from "./util";
 
-function SignUpModal({ setActiveModal }) {
+type SignUpModalProps = {
+  setActiveModal: (value?: string) => void;
+};
+
+function SignUpModal({ setActiveModal }: SignUpModalProps) {
   const navigate = useNavigate();
-  const { register, handleSubmit } = useForm();
+  const { register, handleSubmit } = useForm<{
+    displayName: string;
+    email: string;
+    password: string;
+    passwordConfirm: string;
+  }>();
 
   const { setUserBasicInfo } = useContext(UserContext);
 
   const [canSeePassword, setCanSeePassword] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

@@ -1,4 +1,9 @@
 const admin = require("firebase-admin");
+import type {
+  EventContext,
+  FirestoreChange,
+  QueryDocumentSnapshot,
+} from "../firebaseTypes";
 const moment = require("moment-timezone");
 const { createNotification } = require("./notification");
 const {
@@ -15,7 +20,10 @@ const VENT_LIKE_TRENDING_SCORE_DAY_INCREMENT = 100;
 const VENT_LIKE_TRENDING_SCORE_WEEK_INCREMENT = 100;
 const VENT_LIKE_TRENDING_SCORE_MONTH_INCREMENT = 100;
 
-const decreaseTrendingScore = async (trendingOption, incrementFunction) => {
+const decreaseTrendingScore = async (
+  trendingOption: string,
+  incrementFunction: (trendingScore: number) => number
+) => {
   const trendingSnapshot = await admin
     .firestore()
     .collection("/vents/")
@@ -52,8 +60,15 @@ const decreaseTrendingScore = async (trendingOption, incrementFunction) => {
   }
 };
 
-const newVentListener = async (doc) => {
-  const vent = { id: doc.id, ...doc.data() };
+const newVentListener = async (doc: QueryDocumentSnapshot) => {
+  const vent = {
+    id: doc.id,
+    is_birthday_post: doc.get("is_birthday_post"),
+    new_tags: doc.get("new_tags"),
+    server_timestamp: doc.get("server_timestamp"),
+    title: doc.get("title"),
+    userID: doc.get("userID"),
+  };
 
   if (vent.new_tags && vent.new_tags.length >= 3) {
     vent.new_tags.splice(3, vent.new_tags.length);
@@ -173,7 +188,6 @@ const newVentListener = async (doc) => {
 
   if (userSettingsDoc.data() && userSettingsDoc.data().master_vent_new)
     return createNotification(
-      userSettingsDoc.data().mobile_vent_new === true,
       userSettingsDoc.data().email_vent_new === true
         ? {
             html: vent_new,
@@ -186,7 +200,10 @@ const newVentListener = async (doc) => {
     );
 };
 
-const newVentLikeListener = async (change, context) => {
+const newVentLikeListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
   const { ventIDuserID } = context.params;
   const ventIDuserIDArray = ventIDuserID.split("|||");
 
@@ -212,7 +229,7 @@ const newVentLikeListener = async (change, context) => {
 
   let tempObject = {
     like_counter: admin.firestore.FieldValue.increment(increment),
-  };
+  } as any;
   if (
     canUpdateTrendingScore("day", ventDoc.data().server_timestamp) &&
     hasLiked &&
@@ -285,7 +302,6 @@ const newVentLikeListener = async (change, context) => {
 
   if (userSettingsDoc.data() && userSettingsDoc.data().master_vent_like)
     createNotification(
-      userSettingsDoc.data().mobile_vent_like === true,
       userSettingsDoc.data().email_vent_like === true
         ? {
             html: vent_like,
@@ -298,7 +314,7 @@ const newVentLikeListener = async (change, context) => {
     );
 };
 
-const newVentReportListener = async (doc) => {
+const newVentReportListener = async (doc: QueryDocumentSnapshot) => {
   const ventID = doc.id.split("|||")[0];
   const userID = doc.id.split("|||")[1];
 
@@ -339,7 +355,7 @@ const newVentReportListener = async (doc) => {
   });
 };
 
-const ventDeleteListener = async (doc) => {
+const ventDeleteListener = async (doc: QueryDocumentSnapshot) => {
   const ventID = doc.id;
 
   const commentsOfVentSnapshot = await admin

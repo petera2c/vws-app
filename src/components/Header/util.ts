@@ -14,8 +14,15 @@ import {
 } from "firebase/firestore";
 import { db } from "../../config/db_init";
 import { getEndAtValueTimestamp, soundNotify } from "../../util";
+import type { User } from "firebase/auth";
+import type { NavigateFunction } from "react-router-dom";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, Notification, UserBasicInfo } from "../../types";
 
-export const conversationsListener = (navigate, userID) => {
+export const conversationsListener = (
+  navigate: NavigateFunction,
+  userID: string
+) => {
   const unsubscribe = onSnapshot(
     query(
       collection(db, "conversations"),
@@ -34,33 +41,13 @@ export const conversationsListener = (navigate, userID) => {
   return unsubscribe;
 };
 
-export const getMobileOperatingSystem = () => {
-  var userAgent = navigator.userAgent || navigator.vendor || window.opera;
-
-  // Windows Phone must come first because its UA also contains "Android"
-  if (/windows phone/i.test(userAgent)) {
-    return "android";
-  }
-
-  if (/android/i.test(userAgent)) {
-    return "android";
-  }
-
-  // iOS detection from: http://stackoverflow.com/a/9039885/177710
-  if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
-    return "ios";
-  }
-
-  return "unknown";
-};
-
 export const getNotifications = async (
-  isMounted,
-  notifications,
-  setCanShowLoadMore,
-  setNotificationCounter,
-  setNotifications,
-  user
+  isMounted: IsMounted,
+  notifications: Notification[] | undefined,
+  setCanShowLoadMore: Dispatch<SetStateAction<boolean>> | undefined,
+  setNotificationCounter: Dispatch<SetStateAction<number>> | undefined,
+  setNotifications: Dispatch<SetStateAction<Notification[]>>,
+  user: User
 ) => {
   let startAt = getEndAtValueTimestamp(notifications);
 
@@ -73,9 +60,9 @@ export const getNotifications = async (
       limit(10)
     )
   );
-  if (!isMounted) return;
+  if (!isMounted()) return;
 
-  let newNotifications = [];
+  let newNotifications: Notification[] = [];
 
   let notificationCounter = 0;
   for (let index in snapshot.docs) {
@@ -105,10 +92,10 @@ export const getNotifications = async (
 };
 
 export const newNotificationsListener = (
-  isMounted,
-  setNotificationCounter,
-  setNotifications,
-  user,
+  isMounted: IsMounted,
+  setNotificationCounter: Dispatch<SetStateAction<number>> | undefined,
+  setNotifications: Dispatch<SetStateAction<Notification[]>>,
+  user: User,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -150,11 +137,11 @@ export const newNotificationsListener = (
 };
 
 export const getUnreadConversations = (
-  isMounted,
-  isOnSearchPage,
-  pathname,
-  setUnreadConversations,
-  userID,
+  isMounted: IsMounted,
+  isOnSearchPage: boolean,
+  pathname: string,
+  setUnreadConversations: Dispatch<SetStateAction<number>>,
+  userID: string,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -182,8 +169,8 @@ export const getUnreadConversations = (
 };
 
 export const howCompleteIsUserProfile = (
-  setMissingAccountPercentage,
-  userBasicInfo
+  setMissingAccountPercentage: Dispatch<SetStateAction<number>>,
+  userBasicInfo: UserBasicInfo
 ) => {
   let percentage = 0;
 
@@ -199,7 +186,11 @@ export const howCompleteIsUserProfile = (
   setMissingAccountPercentage(percentage);
 };
 
-export const isUserInQueueListener = (isMounted, setIsUserInQueue, userID) => {
+export const isUserInQueueListener = (
+  isMounted: IsMounted,
+  setIsUserInQueue: Dispatch<SetStateAction<boolean>>,
+  userID: string
+) => {
   const unsubscribe = onSnapshot(doc(db, "chat_queue", userID), (doc) => {
     if (doc.data() && doc.data().userID === userID && isMounted())
       setIsUserInQueue(true);
@@ -209,11 +200,14 @@ export const isUserInQueueListener = (isMounted, setIsUserInQueue, userID) => {
   return unsubscribe;
 };
 
-export const leaveQueue = async (userID) => {
+export const leaveQueue = async (userID: string) => {
   await deleteDoc(doc(db, "chat_queue", userID));
 };
 
-export const readNotifications = (notifications, setNotificationCounter) => {
+export const readNotifications = (
+  notifications: Notification[],
+  setNotificationCounter?: Dispatch<SetStateAction<number>>
+) => {
   for (let index in notifications) {
     const notification = notifications[index];
     if (!notification.hasSeen) {
@@ -226,9 +220,9 @@ export const readNotifications = (notifications, setNotificationCounter) => {
 };
 
 export const resetUnreadConversationCount = (
-  isMounted,
-  setUnreadConversationsCount,
-  userID
+  isMounted: IsMounted,
+  setUnreadConversationsCount: Dispatch<SetStateAction<number>>,
+  userID: string
 ) => {
   if (isMounted())
     setDoc(doc(db, "unread_conversations_count", userID), { count: 0 });

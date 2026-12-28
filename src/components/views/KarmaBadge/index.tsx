@@ -2,53 +2,18 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Tooltip } from "antd";
 
-import { faRocket } from "@fortawesome/pro-duotone-svg-icons/faRocket";
-import { faMedal } from "@fortawesome/pro-solid-svg-icons/faMedal";
+import { faRocket } from "@fortawesome/free-solid-svg-icons";
+import { faMedal } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
-
-/*{
-    "displayName": "Noelle",
-    "server_timestamp": 1643218764000,
-    "karma": 2571,
-    "avatar": {
-        "mouthType": "Twinkle",
-        "eyeType": "Wink",
-        "skinColor": "Pale",
-        "hairColor": "BrownDark",
-        "clotheType": "CollarSweater",
-        "topType": "LongHairStraightStrand",
-        "eyebrowType": "Default",
-        "accessoriesType": "Round"
-    },
-    "id": "kpJGYvVMx0YLEpX7OY0FbnkI3FE3"
-}*/
-interface Avatar {
-  mouthType: string;
-  eyeType: string;
-  skinColor: string;
-  hairColor: string;
-  clotheType: string;
-  topType: string;
-  eyebrowType: string;
-  accessoriesType: string;
-}
-
-interface User {
-  avatar: Avatar;
-  displayName: string;
-  id: string;
-  is_admin?: boolean;
-  karma: number;
-  server_timestamp: number;
-}
+import type { UserBasicInfo } from "../../../types";
 
 interface Props {
-  noOnClick: boolean;
-  onClick: () => void;
-  noTooltip: boolean;
-  userBasicInfo: User | boolean;
+  noOnClick?: boolean;
+  onClick?: () => void;
+  noTooltip?: boolean;
+  userBasicInfo: UserBasicInfo | boolean;
 }
 
 const KarmaBadge: React.FC<Props> = ({
@@ -64,7 +29,8 @@ const KarmaBadge: React.FC<Props> = ({
 
   useEffect(() => {
     import("../../../util").then((functions) => {
-      setKarma(functions.calculateKarma(userBasicInfo));
+      if (typeof userBasicInfo === "object")
+        setKarma(functions.calculateKarma(userBasicInfo));
     });
     setIsAdmin(
       typeof userBasicInfo === "object"
@@ -82,7 +48,7 @@ const KarmaBadge: React.FC<Props> = ({
         <span>
           <Container
             className="clickable"
-            onClick={(e: React.ChangeEvent<HTMLInputElement>) => {
+            onClick={(e: React.MouseEvent<HTMLDivElement>) => {
               if (noOnClick) return;
               e.stopPropagation();
               e.preventDefault();
@@ -136,7 +102,7 @@ const KarmaBadge: React.FC<Props> = ({
         <span>
           <Container
             className="clickable"
-            onClick={(e: React.ChangeEvent<HTMLInputElement>) => {
+            onClick={(e: React.MouseEvent<HTMLDivElement>) => {
               if (noOnClick) return;
               e.stopPropagation();
               e.preventDefault();

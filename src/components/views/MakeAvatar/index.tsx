@@ -2,10 +2,32 @@ import React, { useEffect, useState } from "react";
 import loadable from "@loadable/component";
 
 import { capitolizeFirstChar } from "../../../util";
+import type { UserBasicInfo } from "../../../types";
+import {
+  toAccessoriesType,
+  toClotheType,
+  toEyeType,
+  toEyebrowType,
+  toFacialHairType,
+  toMouthType,
+  toTopType,
+} from "./avatarOption";
 
-const Avatar = loadable(() => import("avataaars"));
+const Avatar = loadable(() => import("@gamepark/avataaars"));
 
-function MakeAvatar({ className, displayName, size, userBasicInfo }) {
+type MakeAvatarProps = {
+  className?: string;
+  displayName?: string;
+  size?: string;
+  userBasicInfo?: UserBasicInfo;
+};
+
+function MakeAvatar({
+  className,
+  displayName,
+  size,
+  userBasicInfo,
+}: MakeAvatarProps) {
   const [capitolizedDisplayName, setCapitolizedDisplayName] = useState("");
 
   useEffect(() => {
@@ -19,15 +41,19 @@ function MakeAvatar({ className, displayName, size, userBasicInfo }) {
       return (
         <div className={"avatar large " + className}>
           <Avatar
-            avatarStyle={"Circle"}
-            topType={userBasicInfo.avatar.topType}
-            accessoriesType={userBasicInfo.avatar.accessoriesType}
+            circle
+            topType={toTopType(userBasicInfo.avatar.topType)}
+            accessoriesType={toAccessoriesType(
+              userBasicInfo.avatar.accessoriesType
+            )}
             hairColor={userBasicInfo.avatar.hairColor}
-            facialHairType={userBasicInfo.avatar.facialHairType}
-            clotheType={userBasicInfo.avatar.clotheType}
-            eyeType={userBasicInfo.avatar.eyeType}
-            eyebrowType={userBasicInfo.avatar.eyebrowType}
-            mouthType={userBasicInfo.avatar.mouthType}
+            facialHairType={toFacialHairType(
+              userBasicInfo.avatar.facialHairType
+            )}
+            clotheType={toClotheType(userBasicInfo.avatar.clotheType)}
+            eyeType={toEyeType(userBasicInfo.avatar.eyeType)}
+            eyebrowType={toEyebrowType(userBasicInfo.avatar.eyebrowType)}
+            mouthType={toMouthType(userBasicInfo.avatar.mouthType)}
             skinColor={userBasicInfo.avatar.skinColor}
             style={{ height: "100%" }}
           />
@@ -37,15 +63,19 @@ function MakeAvatar({ className, displayName, size, userBasicInfo }) {
       return (
         <div className={"avatar small " + className}>
           <Avatar
-            avatarStyle={"Circle"}
-            topType={userBasicInfo.avatar.topType}
-            accessoriesType={userBasicInfo.avatar.accessoriesType}
+            circle
+            topType={toTopType(userBasicInfo.avatar.topType)}
+            accessoriesType={toAccessoriesType(
+              userBasicInfo.avatar.accessoriesType
+            )}
             hairColor={userBasicInfo.avatar.hairColor}
-            facialHairType={userBasicInfo.avatar.facialHairType}
-            clotheType={userBasicInfo.avatar.clotheType}
-            eyeType={userBasicInfo.avatar.eyeType}
-            eyebrowType={userBasicInfo.avatar.eyebrowType}
-            mouthType={userBasicInfo.avatar.mouthType}
+            facialHairType={toFacialHairType(
+              userBasicInfo.avatar.facialHairType
+            )}
+            clotheType={toClotheType(userBasicInfo.avatar.clotheType)}
+            eyeType={toEyeType(userBasicInfo.avatar.eyeType)}
+            eyebrowType={toEyebrowType(userBasicInfo.avatar.eyebrowType)}
+            mouthType={toMouthType(userBasicInfo.avatar.mouthType)}
             skinColor={userBasicInfo.avatar.skinColor}
             style={{ height: "100%" }}
           />
@@ -55,15 +85,19 @@ function MakeAvatar({ className, displayName, size, userBasicInfo }) {
       return (
         <div className={"avatar " + className}>
           <Avatar
-            avatarStyle={"Circle"}
-            topType={userBasicInfo.avatar.topType}
-            accessoriesType={userBasicInfo.avatar.accessoriesType}
+            circle
+            topType={toTopType(userBasicInfo.avatar.topType)}
+            accessoriesType={toAccessoriesType(
+              userBasicInfo.avatar.accessoriesType
+            )}
             hairColor={userBasicInfo.avatar.hairColor}
-            facialHairType={userBasicInfo.avatar.facialHairType}
-            clotheType={userBasicInfo.avatar.clotheType}
-            eyeType={userBasicInfo.avatar.eyeType}
-            eyebrowType={userBasicInfo.avatar.eyebrowType}
-            mouthType={userBasicInfo.avatar.mouthType}
+            facialHairType={toFacialHairType(
+              userBasicInfo.avatar.facialHairType
+            )}
+            clotheType={toClotheType(userBasicInfo.avatar.clotheType)}
+            eyeType={toEyeType(userBasicInfo.avatar.eyeType)}
+            eyebrowType={toEyebrowType(userBasicInfo.avatar.eyebrowType)}
+            mouthType={toMouthType(userBasicInfo.avatar.mouthType)}
             skinColor={userBasicInfo.avatar.skinColor}
             style={{ height: "100%" }}
           />

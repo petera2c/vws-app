@@ -1,12 +1,16 @@
 const admin = require("firebase-admin");
+import type { DatabaseChange, EventContext } from "../firebaseTypes";
 
-const updateFeedAndFollowers = async (change, context) => {
+const updateFeedAndFollowers = async (
+  change: DatabaseChange,
+  context: EventContext
+) => {
   const { followingUserID, userID } = context.params;
   const changeAfter = change.after.val();
 
   if (changeAfter === "total") return;
 
-  const addVentsToFeed = async (followingUserID, userID) => {
+  const addVentsToFeed = async (followingUserID: string, userID: string) => {
     const snapshot = await admin
       .firestore()
       .collection("vents")
@@ -26,14 +30,17 @@ const updateFeedAndFollowers = async (change, context) => {
     }
   };
 
-  const incrementTotalCounter = (increment) => {
+  const incrementTotalCounter = (increment: number) => {
     admin
       .database()
       .ref("following_total/" + userID)
       .set(admin.database.ServerValue.increment(increment));
   };
 
-  const removeVentsFromFeed = async (unfollowingUserID, userID) => {
+  const removeVentsFromFeed = async (
+    unfollowingUserID: string,
+    userID: string
+  ) => {
     const snapshot = await admin
       .database()
       .ref("feed/" + userID)

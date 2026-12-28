@@ -10,13 +10,14 @@ import {
   getUserBasicInfo,
   useIsMounted,
 } from "../../../util";
+import type { Quote } from "../../../types";
 import { getQuotes } from "./util";
 
 function QuoteWinnersPage() {
   const isMounted = useIsMounted();
 
-  const [quotes, setQuotes] = useState([]);
-  const [thisMonthYearFormatted, setThisMonthYearFormatted] = useState();
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [thisMonthYearFormatted, setThisMonthYearFormatted] = useState<string>();
 
   useEffect(() => {
     if (isMounted()) setThisMonthYearFormatted(dayjs().format("MMMM YYYY"));
@@ -41,9 +42,11 @@ function QuoteWinnersPage() {
   );
 }
 
-function QuoteDisplay({ quote }) {
+function QuoteDisplay({ quote }: { quote: Quote }) {
   const isMounted = useIsMounted();
-  const [userBasicInfo, setUserBasicInfo] = useState({});
+  const [userBasicInfo, setUserBasicInfo] = useState<{ displayName?: string }>(
+    {}
+  );
 
   useEffect(() => {
     getUserBasicInfo((userBasicInfo) => {

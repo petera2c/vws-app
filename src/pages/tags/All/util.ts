@@ -9,8 +9,14 @@ import {
 import { db } from "../../../config/db_init";
 
 import { getEndAtValueTimestamp } from "../../../util";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, VentTag } from "../../../types";
 
-export const getTags = async (isMounted, setTags, tags) => {
+export const getTags = async (
+  isMounted: IsMounted,
+  setTags: Dispatch<SetStateAction<VentTag[]>>,
+  tags?: VentTag[]
+) => {
   let startAt = getEndAtValueTimestamp(tags);
 
   const tagsSnapshot = await getDocs(
@@ -24,7 +30,7 @@ export const getTags = async (isMounted, setTags, tags) => {
 
   if (!isMounted()) return;
 
-  let newTags = [];
+  let newTags: VentTag[] = [];
 
   for (let index in tagsSnapshot.docs) {
     newTags.push({

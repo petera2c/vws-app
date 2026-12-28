@@ -1,7 +1,8 @@
 const admin = require("firebase-admin");
 const moment = require("moment-timezone");
+import type { DatabaseChange } from "../firebaseTypes";
 
-const calculateKarma = (usereBasicInfo) => {
+const calculateKarma = (usereBasicInfo: { karma?: number }) => {
   return usereBasicInfo.karma ? usereBasicInfo.karma : 0;
 };
 
@@ -18,7 +19,10 @@ const calculateKarmaUserCanStrip = () => {
   */
 };
 
-const canUpdateTrendingScore = (option, serverTimestamp) => {
+const canUpdateTrendingScore = (
+  option: string,
+  serverTimestamp: number
+) => {
   const days = Math.floor(
     new moment().diff(new moment(serverTimestamp)) / 1000 / 3600 / 24
   );
@@ -35,12 +39,12 @@ const canUpdateTrendingScore = (option, serverTimestamp) => {
   else return true;
 };
 
-const capitolizeFirstChar = (string) => {
+const capitolizeFirstChar = (string?: string) => {
   if (string) return string.charAt(0).toUpperCase() + string.slice(1);
   else return;
 };
 
-const combineObjectWithID = (id, object) => {
+const combineObjectWithID = (id: string, object: { id?: string }) => {
   object.id = id;
   return object;
 };
@@ -49,7 +53,7 @@ const createBirthdayLink = () => {
   return "/birthday-post";
 };
 
-const createVentLink = (vent) => {
+const createVentLink = (vent: { id?: string; title?: string }) => {
   return (
     "/vent/" +
     vent.id +
@@ -61,21 +65,26 @@ const createVentLink = (vent) => {
   );
 };
 
-const getMetaInformation = async (url, callback) => {
+const getMetaInformation = async (
+  url: string,
+  callback: (
+    metaObj: { description: string; keywords: string; title: string },
+    foundPage: boolean,
+    vent?: { id?: string; title?: string }
+  ) => void
+) => {
   let description = "";
   let keywords = "";
   let title = "";
 
   let vent;
 
-  const questionMarkID = url.substring(
-    url.lastIndexOf("?") + 1,
-    url.length - 1
-  );
+  const questionMarkID = url.substring(url.lastIndexOf("?") + 1);
   const slashID = url.substring(url.lastIndexOf("/") + 1, url.length);
 
-  let ventID = url.match(/(?<=\/vent\/\s*).*?(?=\s*\/)/gs);
-  if (ventID) ventID = ventID[0];
+  const ventIDMatch = url.match(/(?<=\/vent\/\s*).*?(?=\s*\/)/gs);
+  let ventID: string | undefined;
+  if (ventIDMatch) ventID = ventIDMatch[0];
 
   if (url.substring(0, 5) === "/vent" && ventID) {
     const ventDoc = await admin
@@ -223,8 +232,8 @@ const getMetaInformation = async (url, callback) => {
   );
 };
 
-const updateTotalUsersOnline = (change) => {
-  const setToDatabase = (state) => {
+const updateTotalUsersOnline = (change: DatabaseChange) => {
+  const setToDatabase = (state: string) => {
     if (state === "online") {
       admin
         .database()

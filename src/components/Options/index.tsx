@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { Dropdown } from "antd";
 
-import { faEdit } from "@fortawesome/pro-solid-svg-icons/faEdit";
-import { faEllipsisV } from "@fortawesome/pro-solid-svg-icons/faEllipsisV";
-import { faExclamationTriangle } from "@fortawesome/pro-solid-svg-icons/faExclamationTriangle";
-import { faTrash } from "@fortawesome/pro-solid-svg-icons/faTrash";
-import { faUserLock } from "@fortawesome/pro-solid-svg-icons/faUserLock";
+import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
+import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faUserLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
@@ -13,6 +13,16 @@ import ConfirmAlertModal from "../modals/ConfirmAlert";
 import ReportModal from "../modals/Report";
 
 import { blockUser } from "../../util";
+
+type OptionsComponentProps = {
+  canUserInteractFunction?: false | (() => void);
+  deleteFunction?: (objectID?: string) => void;
+  editFunction?: (objectID?: string) => void;
+  objectID?: string;
+  objectUserID?: string;
+  reportFunction?: (option: number) => void;
+  userID?: string;
+};
 
 function OptionsComponent({
   canUserInteractFunction,
@@ -22,9 +32,9 @@ function OptionsComponent({
   objectUserID,
   reportFunction,
   userID,
-}) {
-  const [blockModal, setBlockModal] = useState();
-  const [reportModal, setReportModal] = useState();
+}: OptionsComponentProps) {
+  const [blockModal, setBlockModal] = useState<boolean>();
+  const [reportModal, setReportModal] = useState<boolean>();
 
   return (
     <Container
@@ -45,7 +55,7 @@ function OptionsComponent({
                 }}
               >
                 <p className="ic">Edit</p>
-                <FontAwesomeIcon icon={faEdit} />
+                <FontAwesomeIcon icon={faPenToSquare} />
               </Container>
             )}
             {objectUserID === userID && (
@@ -71,7 +81,7 @@ function OptionsComponent({
                 }}
               >
                 <p className="ic">Report</p>
-                <FontAwesomeIcon icon={faExclamationTriangle} />
+                <FontAwesomeIcon icon={faTriangleExclamation} />
               </Container>
             )}
             {objectUserID !== userID && (
@@ -94,7 +104,7 @@ function OptionsComponent({
         trigger={["click"]}
       >
         <Container className="clickable pa16">
-          <FontAwesomeIcon className="grey-9" icon={faEllipsisV} />
+          <FontAwesomeIcon className="grey-9" icon={faEllipsisVertical} />
         </Container>
       </Dropdown>
 
@@ -104,7 +114,7 @@ function OptionsComponent({
           submit={(option) => {
             if (canUserInteractFunction) return canUserInteractFunction();
 
-            reportFunction(option);
+            if (option !== undefined) reportFunction?.(option);
           }}
         />
       )}

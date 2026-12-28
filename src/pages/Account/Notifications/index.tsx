@@ -18,13 +18,15 @@ function NotificationsPage() {
   const { user } = useContext(UserContext);
 
   const [canShowLoadMore, setCanShowLoadMore] = useState(true);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
     if (isMounted()) setIsMobileOrTablet(getIsMobileOrTablet());
 
     let newNotificationsListenerUnsubscribe;
+
+    if (!user?.uid) return;
 
     getNotifications(
       isMounted,

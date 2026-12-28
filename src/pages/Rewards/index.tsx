@@ -22,9 +22,22 @@ function RewardsPage() {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
-  const [recentRewards, setRecentRewards] = useState([]);
-  const [userRewards, setUserRewards] = useState({});
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [recentRewards, setRecentRewards] = useState<
+    { karma_gained?: number; server_timestamp?: number; title?: string }[]
+  >([]);
+  const [userRewards, setUserRewards] = useState<{
+    created_comment_supports_counter?: number;
+    created_comments_counter?: number;
+    created_quote_supports_counter?: number;
+    created_quotes_counter?: number;
+    created_vent_supports_counter?: number;
+    created_vents_counter?: number;
+    quote_contests_won_counter?: number;
+    received_comment_supports_counter?: number;
+    received_quote_supports_counter?: number;
+    received_vent_supports_counter?: number;
+  }>({});
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
@@ -39,16 +52,12 @@ function RewardsPage() {
     <Page className="pa16">
       <Container>
         <Space className="column flex-fill" direction="vertical">
-          <Container
-            className="column bg-white pa32 br8"
-            direction="vertical"
-            size="large"
-          >
+          <Container className="column bg-white pa32 br8">
             <h1 className="tac mb32">Your Upcoming Rewards</h1>
             <Container
-              className="gap32"
-              direction={isMobileOrTablet ? "vertical" : "horizontal"}
-              size="large"
+              className={
+                "gap32 " + (isMobileOrTablet ? "column" : "align-center")
+              }
             >
               <Space className="flex-fill" direction="vertical" size="large">
                 <CounterDisplay
@@ -118,11 +127,7 @@ function RewardsPage() {
               </Space>
             </Container>
           </Container>
-          <Container
-            className="column flex-fill gap8"
-            direction="vertical"
-            size="large"
-          >
+          <Container className="column flex-fill gap8">
             <h1>Recent Rewards</h1>
             {recentRewards.map((obj, index) => (
               <Container
@@ -141,7 +146,17 @@ function RewardsPage() {
   );
 }
 
-function CounterDisplay({ counter = 0, size, tooltip, title }) {
+function CounterDisplay({
+  counter = 0,
+  size,
+  tooltip,
+  title,
+}: {
+  counter?: number;
+  size: string;
+  tooltip: string;
+  title: string;
+}) {
   return (
     <Space className="x-fill" direction="vertical">
       <Space align="center">

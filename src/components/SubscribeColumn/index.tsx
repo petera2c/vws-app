@@ -7,7 +7,15 @@ import UniqueShareLink from "../views/UniqueShareLink";
 import { UserContext } from "../../context";
 import { getIsMobileOrTablet } from "../../util";
 
-function SubscribeColumn({ slot, uniqueShareLink = true }) {
+type SubscribeColumnProps = {
+  slot: string;
+  uniqueShareLink?: boolean;
+};
+
+function SubscribeColumn({
+  slot,
+  uniqueShareLink = true,
+}: SubscribeColumnProps) {
   const { user } = useContext(UserContext);
 
   if (!getIsMobileOrTablet())

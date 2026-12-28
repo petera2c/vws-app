@@ -3,20 +3,21 @@ import { Link, useLocation } from "react-router-dom";
 import loadable from "@loadable/component";
 import { Space } from "antd";
 
-import { faComments } from "@fortawesome/pro-duotone-svg-icons/faComments";
-import { faGamepadModern } from "@fortawesome/pro-duotone-svg-icons/faGamepadModern";
-import { faHeart } from "@fortawesome/pro-regular-svg-icons/faHeart";
-import { faInfo } from "@fortawesome/pro-duotone-svg-icons/faInfo";
-import { faPrayingHands } from "@fortawesome/pro-duotone-svg-icons/faPrayingHands";
-import { faQuoteLeft } from "@fortawesome/pro-duotone-svg-icons/faQuoteLeft";
-import { faSmileBeam } from "@fortawesome/pro-duotone-svg-icons/faSmileBeam";
-import { faStarShooting } from "@fortawesome/pro-duotone-svg-icons/faStarShooting";
-import { faUserFriends } from "@fortawesome/pro-duotone-svg-icons/faUserFriends";
+import { faComments } from "@fortawesome/free-solid-svg-icons";
+import { faHeart } from "@fortawesome/free-solid-svg-icons";
+import { faInfo } from "@fortawesome/free-solid-svg-icons";
+import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
+import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
+import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
+import { faStar } from "@fortawesome/free-solid-svg-icons";
+import { faUserGroup } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
 
 import { OnlineUsersContext } from "../../context";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import type { UserBasicInfo } from "../../types";
 import {
   chatQueueEmptyListener,
   getTotalOnlineUsers,
@@ -38,10 +39,10 @@ function Sidebar() {
     setTotalOnlineUsers,
   } = useContext(OnlineUsersContext);
 
-  const [queueLength, setQueueLength] = useState();
+  const [queueLength, setQueueLength] = useState(-1);
 
   useEffect(() => {
-    let chatQueueListenerUnsubscribe;
+    let chatQueueListenerUnsubscribe: (() => void) | undefined;
 
     chatQueueListenerUnsubscribe = chatQueueEmptyListener(
       isMounted,
@@ -65,7 +66,7 @@ function Sidebar() {
       direction="vertical"
     >
       <SideBarLink
-        icon={faUserFriends}
+        icon={faUserGroup}
         link="/people-online"
         pathname={pathname}
         firstOnlineUsers={firstOnlineUsers}
@@ -92,25 +93,19 @@ function Sidebar() {
         }
       />
       <SideBarLink
-        icon={faGamepadModern}
-        link="/game"
-        pathname={pathname}
-        text="Play Game"
-      />
-      <SideBarLink
-        icon={faStarShooting}
+        icon={faStar}
         link="/rewards"
         pathname={pathname}
         text="Rewards"
       />
       <SideBarLink
-        icon={faSmileBeam}
+        icon={faFaceSmile}
         link="/feel-good-quotes-month"
         pathname={pathname}
         text="Feel Good Quotes"
       />
       <SideBarLink
-        icon={faPrayingHands}
+        icon={faHandsPraying}
         link="/rules"
         pathname={pathname}
         text="Rules"
@@ -137,6 +132,16 @@ function Sidebar() {
   );
 }
 
+type SideBarLinkProps = {
+  firstOnlineUsers?: UserBasicInfo[];
+  icon: IconDefinition;
+  link?: string;
+  onClick?: () => void;
+  pathname: string;
+  text: string;
+  totalOnlineUsers?: number;
+};
+
 function SideBarLink({
   icon,
   link,
@@ -145,7 +150,7 @@ function SideBarLink({
   firstOnlineUsers,
   text,
   totalOnlineUsers,
-}) {
+}: SideBarLinkProps) {
   if (link)
     return (
       <Link

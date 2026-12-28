@@ -5,7 +5,14 @@ import { UserContext } from "../../context";
 
 import Container from "../containers/Container";
 
-function MakeAd({ banner, className, layoutKey, slot }) {
+type MakeAdProps = {
+  banner?: boolean;
+  className?: string;
+  layoutKey?: string;
+  slot: string;
+};
+
+function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
   const { userSubscription } = useContext(UserContext);
 
   if (banner) {

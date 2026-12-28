@@ -4,7 +4,18 @@ import LoginModal from "../Login";
 import SignUpModal from "../SignUp";
 import ForgotPasswordModal from "../ForgotPassword";
 
-function StarterModal({ activeModal = "", setActiveModal }) {
+import type { Dispatch, SetStateAction } from "react";
+import type { StarterModalState } from "../../../types";
+
+type StarterModalProps = {
+  activeModal?: StarterModalState;
+  setActiveModal?: Dispatch<SetStateAction<StarterModalState>>;
+};
+
+function StarterModal({
+  activeModal = "",
+  setActiveModal,
+}: StarterModalProps) {
   const [localActiveModal, setLocalActiveModal] = useState(activeModal);
 
   useEffect(() => {

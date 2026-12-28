@@ -2,7 +2,13 @@ import React, { useRef, useState } from "react";
 
 import Container from "../../containers/Container";
 
-function DeleteAccountModal({ close, submit }) {
+function DeleteAccountModal({
+  close,
+  submit,
+}: {
+  close: () => void;
+  submit: () => void;
+}) {
   const textInput = useRef(null);
 
   const [inputString, setInputString] = useState("");

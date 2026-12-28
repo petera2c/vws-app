@@ -11,13 +11,15 @@ import {
 import { db } from "../../../config/db_init";
 
 import { getEndAtValueTimestamp } from "../../../util";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, Vent } from "../../../types";
 
 export const getTagVents = async (
-  isMounted,
-  setCanLoadMoreVents,
-  setVents,
-  tagID,
-  vents
+  isMounted: IsMounted,
+  setCanLoadMoreVents: Dispatch<SetStateAction<boolean>>,
+  setVents: Dispatch<SetStateAction<Vent[]>>,
+  tagID: string,
+  vents?: Vent[]
 ) => {
   let startAt = getEndAtValueTimestamp(vents);
 
@@ -33,7 +35,7 @@ export const getTagVents = async (
 
   if (!isMounted()) return;
 
-  let newVents = [];
+  let newVents: Vent[] = [];
 
   for (let index in ventsSnapshot.docs) {
     newVents.push({

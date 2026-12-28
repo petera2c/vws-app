@@ -1,11 +1,16 @@
 const admin = require("firebase-admin");
+import type {
+  EventContext,
+  FirestoreChange,
+  QueryDocumentSnapshot,
+} from "../firebaseTypes";
 const moment = require("moment-timezone");
 
 const { calculateKarmaUserCanStrip } = require("./util");
 const { createNotification } = require("./notification");
 
-const newQuoteListener = async (doc) => {
-  const quote = { id: doc.id, ...doc.data() };
+const newQuoteListener = async (doc: QueryDocumentSnapshot) => {
+  const quote = { id: doc.id, userID: doc.get("userID") };
 
   const todaysFormattedDate = new moment(
     admin.firestore.Timestamp.now().toMillis()
@@ -37,7 +42,7 @@ const newQuoteListener = async (doc) => {
   }
 };
 
-const newQuoteReportListener = async (doc) => {
+const newQuoteReportListener = async (doc: QueryDocumentSnapshot) => {
   const quoteID = doc.id.split("|||")[0];
   const userID = doc.id.split("|||")[1];
 
@@ -124,18 +129,7 @@ const notifyQuoteContestWinner = async () => {
         quote_contests_won_counter: admin.firestore.FieldValue.increment(1),
       });
 
-    const userSettingsDoc = await admin
-      .firestore()
-      .collection("users_settings")
-      .doc(winnerDoc.userID)
-      .get();
-
-    /*  if (
-      userSettingsDoc.data() &&
-      userSettingsDoc.data().master_quote_contest_won
-    )*/
     createNotification(
-      userSettingsDoc.data().mobile_quote_contest_won === true,
       false,
       "/quote-contest",
       "You have won a Quote Contest! +50 Karma Points",
@@ -144,7 +138,7 @@ const notifyQuoteContestWinner = async () => {
   }
 };
 
-const quoteDeleteListener = async (doc) => {
+const quoteDeleteListener = async (doc: QueryDocumentSnapshot) => {
   const quoteLikesSnapshot = await admin
     .firestore()
     .collection("quote_likes")
@@ -161,7 +155,10 @@ const quoteDeleteListener = async (doc) => {
     }
 };
 
-const quoteLikeListener = async (change, context) => {
+const quoteLikeListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
   const { quoteIDuserID } = context.params;
   const quoteIDuserIDArray = quoteIDuserID.split("|||");
 
@@ -234,7 +231,6 @@ const quoteLikeListener = async (change, context) => {
 
   if (userSettingsDoc.data() && userSettingsDoc.data().master_quote_like)
     createNotification(
-      userSettingsDoc.data().mobile_quote_like === true,
       false,
       "/quote-contest",
       "Someone has supported your quote! +4 Karma Points",

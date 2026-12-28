@@ -10,7 +10,7 @@ import User from "../../components/User";
 import Vent from "../../components/Vent";
 
 import { capitolizeFirstChar, getIsMobileOrTablet } from "../../util";
-import { searchVents } from "./util";
+import { searchUsers, searchVents } from "./util";
 
 const searchClient = algoliasearch(
   "N7KIA5G22X",
@@ -20,11 +20,16 @@ const usersIndex = searchClient.initIndex("users");
 
 function SearchPage() {
   const location = useLocation();
-  let search = location.search
-    ? decodeURI(location.search.substring(1, location.search.length))
-    : "";
+  let search = "";
+  if (location.search) {
+    try {
+      search = decodeURI(location.search.substring(1, location.search.length));
+    } catch {
+      search = location.search.substring(1, location.search.length);
+    }
+  }
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [isUsers, setIsUsers] = useState(true);
   const [users, setUsers] = useState([]);
   const [vents, setVents] = useState([]);
@@ -39,6 +44,9 @@ function SearchPage() {
         })
         .then(({ hits }) => {
           setUsers(hits);
+        })
+        .catch(() => {
+          searchUsers(search, setUsers);
         });
     } else {
       searchVents(search, setVents);
@@ -110,12 +118,12 @@ function SearchPage() {
               {vents &&
                 vents.map((vent, index) => (
                   <Vent
-                    key={vent.objectID}
+                    key={vent.id}
                     previewMode={true}
                     showVentHeader={false}
-                    ventID={vent.objectID}
+                    ventID={vent.id}
                     ventIndex={index}
-                    ventInit={{ ...vent, id: vent.objectID }}
+                    ventInit={vent}
                     searchPreviewMode={true}
                   />
                 ))}

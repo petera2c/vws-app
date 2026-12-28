@@ -6,17 +6,19 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import loadable from "@loadable/component";
 import { Dropdown, message } from "antd";
 
-import { faEllipsisV } from "@fortawesome/pro-solid-svg-icons/faEllipsisV";
-import { faTrash } from "@fortawesome/pro-solid-svg-icons/faTrash";
-import { faUserLock } from "@fortawesome/pro-solid-svg-icons/faUserLock";
-import { faVolume } from "@fortawesome/pro-solid-svg-icons/faVolume";
-import { faVolumeSlash } from "@fortawesome/pro-solid-svg-icons/faVolumeSlash";
+import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faUserLock } from "@fortawesome/free-solid-svg-icons";
+import { faVolumeHigh } from "@fortawesome/free-solid-svg-icons";
+import { faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
 import KarmaBadge from "../../components/views/KarmaBadge";
 
+import type { DatabaseReference } from "firebase/database";
+import type { Conversation, UserBasicInfo } from "../../types";
 import {
   blockUser,
   capitolizeFirstChar,
@@ -42,20 +44,31 @@ function ConversationOption({
   setActiveConversation,
   setActiveChatUserBasicInfos,
   setConversations,
+  setIsCreateGroupModalVisible,
   userID,
+}: {
+  conversation: Conversation;
+  isActive?: boolean;
+  setActiveConversation: (value: Conversation | undefined) => void;
+  setActiveChatUserBasicInfos: (value: UserBasicInfo[]) => void;
+  setConversations: (value: Conversation[]) => void;
+  setIsCreateGroupModalVisible?: (value: boolean) => void;
+  userID?: string;
 }) {
   const isMounted = useIsMounted();
   const navigate = useNavigate();
 
-  const unsubFromConversationUpdates = useRef(false);
+  const unsubFromConversationUpdates = useRef<false | (() => void)>(false);
 
   const [blockModal, setBlockModal] = useState(false);
   const [deleteConversationConfirm, setDeleteConversationConfirm] = useState(
     false
   );
-  const [isMuted, setIsMuted] = useState();
-  const [userBasicInfoArray, setUserBasicInfoArray] = useState([]);
-  const hasSeen = conversation[userID];
+  const [isMuted, setIsMuted] = useState<boolean>();
+  const [userBasicInfoArray, setUserBasicInfoArray] = useState<UserBasicInfo[]>(
+    []
+  );
+  const hasSeen = userID ? conversation[userID] : undefined;
 
   useEffect(() => {
     unsubFromConversationUpdates.current = conversationListener(
@@ -64,7 +77,7 @@ function ConversationOption({
       setConversations
     );
 
-    let chatMemberIDArray = [];
+    const chatMemberIDArray: string[] = [];
 
     for (let index in conversation.members) {
       if (conversation.members[index] !== userID)
@@ -72,8 +85,8 @@ function ConversationOption({
     }
     if (chatMemberIDArray.length === 0) return;
 
-    const getAllMemberData = async (chatMemberIDArray) => {
-      let tempArray = [];
+    const getAllMemberData = async (chatMemberIDArray: string[]) => {
+      const tempArray: UserBasicInfo[] = [];
       for (let index in chatMemberIDArray) {
         await getUserBasicInfo((newBasicUserInfo) => {
           tempArray.push(newBasicUserInfo);
@@ -197,7 +210,7 @@ function ConversationOption({
               </p>
               <FontAwesomeIcon
                 className="ml8"
-                icon={isMuted ? faVolume : faVolumeSlash}
+                icon={isMuted ? faVolumeHigh : faVolumeXmark}
               />
             </Container>
             <Container
@@ -224,7 +237,7 @@ function ConversationOption({
         trigger={["click"]}
       >
         <div className="clickable px8">
-          <FontAwesomeIcon className="grey-9" icon={faEllipsisV} />
+          <FontAwesomeIcon className="grey-9" icon={faEllipsisVertical} />
         </div>
       </Dropdown>
       {deleteConversationConfirm && (
@@ -266,12 +279,22 @@ function ConversationOption({
   );
 }
 
-function DisplayOnlineAndName({ chatName, hasSeen, style, userBasicInfo }) {
+function DisplayOnlineAndName({
+  chatName,
+  hasSeen,
+  style,
+  userBasicInfo,
+}: {
+  chatName?: string;
+  hasSeen?: unknown;
+  style?: React.CSSProperties;
+  userBasicInfo?: { displayName?: string; id?: string };
+}) {
   const isMounted = useIsMounted();
   const [isUserOnline, setIsUserOnline] = useState(false);
 
   useEffect(() => {
-    let isUserOnlineSubscribe;
+    let isUserOnlineSubscribe: DatabaseReference | undefined;
 
     if (!chatName)
       isUserOnlineSubscribe = getIsUserOnline((isUserOnlineObj) => {

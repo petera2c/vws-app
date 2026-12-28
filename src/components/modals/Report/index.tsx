@@ -2,8 +2,24 @@ import React, { Component } from "react";
 
 import Container from "../../containers/Container";
 
-class ReportModal extends Component {
-  state = {
+type ReportModalProps = {
+  close: () => void;
+  submit: (option?: number) => void;
+};
+
+type ReportModalState = {
+  abuse: boolean;
+  illegal: boolean;
+  malicious: boolean;
+  option?: number;
+  privateInformation: boolean;
+  violence: boolean;
+  somethingChanged: boolean;
+};
+
+class ReportModal extends Component<ReportModalProps, ReportModalState> {
+  _ismounted = false;
+  state: ReportModalState = {
     abuse: false,
     illegal: false,
     malicious: false,
@@ -18,8 +34,8 @@ class ReportModal extends Component {
   componentWillUnmount() {
     this._ismounted = false;
   }
-  handleChange = (stateObj) => {
-    const stateObj2 = {
+  handleChange = (stateObj: Partial<ReportModalState>) => {
+    const stateObj2: ReportModalState = {
       abuse: false,
       illegal: false,
       malicious: false,
@@ -27,10 +43,7 @@ class ReportModal extends Component {
       somethingChanged: true,
       violence: false,
     };
-    for (let index in stateObj) {
-      stateObj2[index] = stateObj[index];
-    }
-    if (this._ismounted) this.setState(stateObj2);
+    this.setState({ ...stateObj2, ...stateObj });
   };
   render() {
     const { close, submit } = this.props; // Functions

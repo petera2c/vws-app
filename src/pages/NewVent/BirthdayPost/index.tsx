@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-import { faBirthdayCake } from "@fortawesome/pro-duotone-svg-icons/faBirthdayCake";
+import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../../components/containers/Container";
@@ -26,7 +26,7 @@ function NewVentPage() {
         <Container className="column flex-fill gap16">
           <Container className="full-center gap8">
             <h1 className="tac">Happy Birthday! ☺️ ☺️</h1>
-            <FontAwesomeIcon className="blue" icon={faBirthdayCake} size="5x" />
+            <FontAwesomeIcon className="blue" icon={faCakeCandles} size="5x" />
           </Container>
           <NewVentComponent
             isBirthdayPost

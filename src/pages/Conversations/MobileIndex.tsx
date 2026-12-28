@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { UserContext } from "../../context";
+import type { Conversation } from "../../types";
 
 import StarterModal from "../../components/modals/Starter";
 
@@ -25,20 +26,27 @@ function MobileConversations() {
   //const { search } = location;
   const { user } = useContext(UserContext);
 
-  const [activeConversation, setActiveConversation] = useState();
-  const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState();
+  const [activeConversation, setActiveConversation] = useState<{
+    chat_name?: string;
+    id?: string;
+    is_group?: boolean;
+    members?: string[];
+  }>();
+  const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState<
+    { displayName?: string; id?: string }[]
+  >();
   const [canLoadMore, setCanLoadMore] = useState(true);
-  const [conversations, setConversations] = useState([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [starterModal, setStarterModal] = useState(!user);
 
   useEffect(() => {
-    let newMessageListenerUnsubscribe;
+    let newMessageListenerUnsubscribe: (() => void) | undefined;
 
     if (user) {
       newMessageListenerUnsubscribe = mostRecentConversationListener(
         isMounted,
         setConversations,
-        user.uid
+        user?.uid
       );
 
       getConversations(
@@ -53,7 +61,7 @@ function MobileConversations() {
             setCanLoadMore,
             setConversations
           ),
-        user.uid
+        user?.uid
       );
     }
 
@@ -88,7 +96,7 @@ function MobileConversations() {
               setActiveConversation={setActiveConversation}
               setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
               setConversations={setConversations}
-              userID={user.uid}
+              userID={user?.uid}
             />
           );
         })}
@@ -109,7 +117,7 @@ function MobileConversations() {
                     ]);
                   }
                 },
-                user.uid
+                user?.uid
               );
             }}
           >
@@ -157,7 +165,7 @@ function MobileConversations() {
                 )}
                 setActiveConversation={setActiveConversation}
                 setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
-                userID={user.uid}
+                userID={user?.uid}
               />
             )}
         </Container>

@@ -6,8 +6,21 @@ import Container from "../../containers/Container";
 import KarmaBadge from "../../views/KarmaBadge";
 
 import { capitolizeFirstChar } from "../../../util";
+import type { UserBasicInfo } from "../../../types";
 
 const MakeAvatar = loadable(() => import("../../views/MakeAvatar"));
+
+type DisplayNameProps = {
+  big?: boolean;
+  displayName?: string;
+  isLink?: boolean;
+  isUserOnline?: boolean | string;
+  noAvatar?: boolean;
+  noBadgeOnClick?: boolean;
+  noTooltip?: boolean;
+  userBasicInfo?: UserBasicInfo;
+  userID?: string;
+};
 
 function DisplayName({
   big,
@@ -19,7 +32,7 @@ function DisplayName({
   noTooltip,
   userBasicInfo,
   userID,
-}) {
+}: DisplayNameProps) {
   const [capitolizedDisplayName, setCapitolizedDisplayName] = useState(
     "Anonymous"
   );

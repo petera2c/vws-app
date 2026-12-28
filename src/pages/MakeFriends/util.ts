@@ -1,19 +1,26 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../config/db_init";
+import type { UserBasicInfo } from "../../types";
 
-export const getUserInfo = async (callback, userID) => {
+export const getUserInfo = async (
+  callback: (userInfo: UserBasicInfo) => void,
+  userID: string
+) => {
   const authorDoc = await getDoc(doc(db, "users_info", userID));
 
   callback(authorDoc.exists() ? { ...authorDoc.data(), id: authorDoc.id } : {});
 };
 
-export const getUserMatches = async (callback, userID) => {
+export const getUserMatches = async (
+  callback: (userMatches: UserBasicInfo[]) => void,
+  userID: string
+) => {
   const authorDoc = await getDoc(doc(db, "user_matches", userID));
 
   if (!authorDoc.exists()) return;
 
   let counter = 0;
-  let userMatchesWithInfo = [];
+  let userMatchesWithInfo: UserBasicInfo[] = [];
 
   for (let index in authorDoc.data().matches) {
     counter++;
@@ -25,7 +32,7 @@ export const getUserMatches = async (callback, userID) => {
         ).then((displayDoc) => {
           counter--;
 
-          let userWithAllInfo = {};
+          let userWithAllInfo: UserBasicInfo = {};
 
           if (infoDoc.exists())
             userWithAllInfo = { ...infoDoc.data(), userID: displayDoc.id };
@@ -41,7 +48,7 @@ export const getUserMatches = async (callback, userID) => {
   }
 };
 
-export const hasUserCompletedProfile = (userInfo) => {
+export const hasUserCompletedProfile = (userInfo?: UserBasicInfo) => {
   return Boolean(
     userInfo &&
       userInfo.education !== undefined &&

@@ -7,10 +7,14 @@ import { getIsMobileOrTablet } from "../../../util";
 
 import { sendPasswordReset } from "./util";
 
-function ForgotPasswordModal({ setActiveModal }) {
-  const { register, handleSubmit } = useForm();
+type ForgotPasswordModalProps = {
+  setActiveModal: (value?: string) => void;
+};
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
+  const { register, handleSubmit } = useForm<{ email: string }>();
+
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

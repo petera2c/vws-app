@@ -2,7 +2,17 @@ import React from "react";
 
 import Container from "../../containers/Container";
 
-function ConfirmAlertModal({ close, message, submit, title }) {
+function ConfirmAlertModal({
+  close,
+  message,
+  submit,
+  title,
+}: {
+  close: () => void;
+  message: string;
+  submit: () => void;
+  title: string;
+}) {
   return (
     <Container className="modal-container full-center normal-cursor">
       <Container className="modal container medium column ov-auto bg-white br4">

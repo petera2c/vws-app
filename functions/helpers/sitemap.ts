@@ -1,4 +1,11 @@
 const moment = require("moment-timezone");
+import type {
+  AWSError,
+  NextFunction,
+  Request,
+  Response,
+  S3,
+} from "../firebaseTypes";
 const s3Proxy = require("s3-proxy");
 const AWS = require("aws-sdk");
 
@@ -13,7 +20,7 @@ const s3 = new AWS.S3({
   secretAccessKey: amazonSecretAccessKey,
 });
 
-const createProxy = (req, res, next) => {
+const createProxy = (req: Request, res: Response, next: NextFunction) => {
   s3Proxy({
     bucket: amazonBucket,
     accessKeyId: amazonAccessKeyID,
@@ -53,7 +60,7 @@ const createSitemap = async () => {
     Body: siteMapString,
   };
 
-  s3.putObject(params, (err) => {
+  s3.putObject(params, (err: AWSError) => {
     if (err) console.log(err);
   });
 
@@ -70,7 +77,7 @@ const createSitemap = async () => {
     Body: siteMapIndexString,
   };
 
-  s3.putObject(params2, (err, data) => {
+  s3.putObject(params2, (err: AWSError, data: S3.Types.PutObjectOutput) => {
     console.log(data);
     if (err) console.log(err);
   });

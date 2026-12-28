@@ -7,15 +7,15 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import loadable from "@loadable/component";
 import { Button, Dropdown, Space } from "antd";
 
-import { faBaby } from "@fortawesome/pro-solid-svg-icons/faBaby";
-import { faComments } from "@fortawesome/pro-duotone-svg-icons/faComments";
-import { faComet } from "@fortawesome/pro-solid-svg-icons/faComet";
-import { faEllipsisV } from "@fortawesome/pro-solid-svg-icons/faEllipsisV";
-import { faGlassCheers } from "@fortawesome/pro-solid-svg-icons/faGlassCheers";
-import { faLandmark } from "@fortawesome/pro-solid-svg-icons/faLandmark";
-import { faPray } from "@fortawesome/pro-solid-svg-icons/faPray";
-import { faSchool } from "@fortawesome/pro-solid-svg-icons/faSchool";
-import { faUserLock } from "@fortawesome/pro-solid-svg-icons/faUserLock";
+import { faBaby } from "@fortawesome/free-solid-svg-icons";
+import { faComments } from "@fortawesome/free-solid-svg-icons";
+import { faMeteor } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
+import { faChampagneGlasses } from "@fortawesome/free-solid-svg-icons";
+import { faLandmark } from "@fortawesome/free-solid-svg-icons";
+import { faPersonPraying } from "@fortawesome/free-solid-svg-icons";
+import { faSchool } from "@fortawesome/free-solid-svg-icons";
+import { faUserLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../../components/Comment";
@@ -29,6 +29,11 @@ import SubscribeColumn from "../../components/SubscribeColumn";
 import Vent from "../../components/Vent";
 
 import { UserContext } from "../../context";
+import type {
+  Comment as CommentType,
+  UserBasicInfo,
+  Vent as VentType,
+} from "../../types";
 
 import { startConversation } from "../../components/Vent/util";
 import {
@@ -70,27 +75,33 @@ function ProfileSection() {
   const [blockModal, setBlockModal] = useState(false);
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(true);
   const [canLoadMoreVents, setCanLoadMoreVents] = useState(true);
-  const [isFollowing, setIsFollowing] = useState();
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
-  const [isUserOnline, setIsUserOnline] = useState(false);
+  const [isFollowing, setIsFollowing] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isUserOnline, setIsUserOnline] = useState<
+    false | { index?: number; last_online?: number; state?: string }
+  >(false);
   const [postsSection, setPostsSection] = useState(true);
   const [starterModal, setStarterModal] = useState(false);
-  const [userBasicInfo, setUserBasicInfo] = useState({});
-  const [userInfo, setUserInfo] = useState({});
+  const [userBasicInfo, setUserBasicInfo] = useState<{
+    displayName?: string;
+    id?: string;
+    server_timestamp?: number;
+  }>({});
+  const [userInfo, setUserInfo] = useState<UserBasicInfo>({});
 
-  const [vents, setVents] = useState([]);
-  const [comments, setComments] = useState([]);
+  const [vents, setVents] = useState<VentType[]>([]);
+  const [comments, setComments] = useState<CommentType[]>([]);
 
   if (search) search = search.substring(1);
   if (!search && user) search = user.uid;
 
-  const isActive = (page) => {
+  const isActive = (page: boolean) => {
     if (page) return " active";
     else return "";
   };
 
   useEffect(() => {
-    let isUserOnlineSubscribe;
+    let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
     setIsMobileOrTablet(getIsMobileOrTablet());
 
     setVents([]);
@@ -167,19 +178,19 @@ function ProfileSection() {
                 </Container>
 
                 {(Boolean(
-                  new dayjs().year() - new dayjs(userInfo.birth_date).year()
+                  dayjs().year() - dayjs(userInfo.birth_date).year()
                 ) ||
                   userInfo.gender ||
                   userInfo.pronouns) && (
                   <Container>
                     {Boolean(
-                      new dayjs().year() - new dayjs(userInfo.birth_date).year()
+                      dayjs().year() - dayjs(userInfo.birth_date).year()
                     ) && (
                       <Container className="column">
                         <h6>Age</h6>
                         <p>
-                          {new dayjs().diff(
-                            new dayjs(userInfo.birth_date),
+                          {dayjs().diff(
+                            dayjs(userInfo.birth_date),
                             "years"
                           )}
                         </p>
@@ -204,7 +215,7 @@ function ProfileSection() {
                   <Container className="column">
                     <h6>Created Account</h6>
                     <p>
-                      {new dayjs(userBasicInfo.server_timestamp).format(
+                      {dayjs(userBasicInfo.server_timestamp).format(
                         "MMMM D YYYY"
                       )}
                     </p>
@@ -228,30 +239,46 @@ function ProfileSection() {
                   {userInfo.education !== undefined && (
                     <Container className="border-all align-center px8 py4 br4">
                       <FontAwesomeIcon className="mr8" icon={faSchool} />
-                      <p>{educationList[userInfo.education]}</p>
+                      <p>
+                        {typeof userInfo.education === "number"
+                          ? educationList[userInfo.education]
+                          : userInfo.education}
+                      </p>
                     </Container>
                   )}
                   {userInfo.kids !== undefined && (
                     <Container className="border-all align-center px8 py4 br4">
                       <FontAwesomeIcon className="mr8" icon={faBaby} />
-                      <p>{kidsList[userInfo.kids]}</p>
+                      <p>
+                        {typeof userInfo.kids === "number"
+                          ? kidsList[userInfo.kids]
+                          : userInfo.kids}
+                      </p>
                     </Container>
                   )}
                   {userInfo.partying !== undefined && (
                     <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faGlassCheers} />
-                      <p>{partyingList[userInfo.partying]}</p>
+                      <FontAwesomeIcon className="mr8" icon={faChampagneGlasses} />
+                      <p>
+                        {typeof userInfo.partying === "number"
+                          ? partyingList[userInfo.partying]
+                          : userInfo.partying}
+                      </p>
                     </Container>
                   )}
                   {userInfo.politics !== undefined && (
                     <Container className="border-all align-center px8 py4 br4">
                       <FontAwesomeIcon className="mr8" icon={faLandmark} />
-                      <p>{politicalBeliefsList[userInfo.politics]}</p>
+                      <p>
+                        {typeof userInfo.politics === "number"
+                          ? politicalBeliefsList[userInfo.politics]
+                          : userInfo.politics}
+                      </p>
                     </Container>
                   )}
                   {userInfo.religion !== undefined && (
                     <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faPray} />
+                      <FontAwesomeIcon className="mr8" icon={faPersonPraying} />
                       <p>{userInfo.religion}</p>
                     </Container>
                   )}
@@ -302,7 +329,7 @@ function ProfileSection() {
                     >
                       <FontAwesomeIcon
                         className="mr8"
-                        icon={faComet}
+                        icon={faMeteor}
                         size="2x"
                       />
                       <p className="ic ellipsis">
@@ -354,7 +381,7 @@ function ProfileSection() {
                     >
                       <FontAwesomeIcon
                         className="clickable grey-9"
-                        icon={faEllipsisV}
+                        icon={faEllipsisVertical}
                         size="2x"
                         style={{ width: "50px" }}
                       />

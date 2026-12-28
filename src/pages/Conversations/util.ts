@@ -32,12 +32,17 @@ import {
   getEndAtValueTimestamp,
   getEndAtValueTimestampFirst,
 } from "../../util";
+import type { NavigateFunction } from "react-router-dom";
+import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import type { DatabaseReference } from "firebase/database";
+import type { ChatMessage, Conversation, IsMounted } from "../../types";
 
 export const conversationListener = (
-  currentConversation,
-  isMounted,
-  setConversations
+  currentConversation: Conversation,
+  isMounted: boolean | IsMounted,
+  setConversations: Dispatch<SetStateAction<Conversation[]>>
 ) => {
+  if (!currentConversation.id) return () => {};
   const unsubscribe = onSnapshot(
     doc(db, "conversations", currentConversation.id),
     (doc) => {
@@ -49,14 +54,15 @@ export const conversationListener = (
             (conversation) => conversation.id === updatedConversation.id
           );
 
-          for (let index in updatedConversation) {
-            if (!oldConversations[indexOfUpdatedConversation]) continue;
-            oldConversations[indexOfUpdatedConversation][index] =
-              updatedConversation[index];
+          if (oldConversations[indexOfUpdatedConversation]) {
+            oldConversations[indexOfUpdatedConversation] = {
+              ...oldConversations[indexOfUpdatedConversation],
+              ...updatedConversation,
+            };
           }
 
           oldConversations.sort((a, b) =>
-            a.last_updated < b.last_updated ? 1 : -1
+            (a.last_updated || 0) < (b.last_updated || 0) ? 1 : -1
           );
 
           return [...oldConversations];
@@ -68,11 +74,11 @@ export const conversationListener = (
 };
 
 export const deleteConversation = async (
-  conversationID,
-  navigate,
-  setActiveConversation,
-  setConversations,
-  userID
+  conversationID: string,
+  navigate: NavigateFunction,
+  setActiveConversation: Dispatch<SetStateAction<Conversation | false | undefined>>,
+  setConversations: Dispatch<SetStateAction<Conversation[]>>,
+  userID: string
 ) => {
   setConversations((oldConversations) => {
     const deleteIndex = oldConversations.findIndex(
@@ -93,7 +99,11 @@ export const deleteConversation = async (
   message.success("Success :)!");
 };
 
-export const deleteMessage = async (conversationID, messageID, setMessages) => {
+export const deleteMessage = async (
+  conversationID: string,
+  messageID: string,
+  setMessages: Dispatch<SetStateAction<ChatMessage[]>>
+) => {
   await deleteDoc(
     doc(db, "conversation_extra_data", conversationID, "messages", messageID)
   );
@@ -108,7 +118,10 @@ export const deleteMessage = async (conversationID, messageID, setMessages) => {
   message.success("Message deleted!");
 };
 
-export const getConversationPartnerUserID = (members, userID) => {
+export const getConversationPartnerUserID = (
+  members: string[] | undefined,
+  userID?: string
+) => {
   if (members && members.length === 2)
     for (let index in members) {
       if (members[index] !== userID) return members[index];
@@ -117,10 +130,10 @@ export const getConversationPartnerUserID = (members, userID) => {
 };
 
 export const getIsChatMuted = (
-  conversationID,
-  isMounted,
-  setIsMuted,
-  userID
+  conversationID: string,
+  isMounted: IsMounted,
+  setIsMuted: Dispatch<SetStateAction<boolean | undefined>>,
+  userID: string
 ) => {
   get(ref(db2, "muted/" + conversationID + "/" + userID)).then((doc) => {
     if (isMounted()) setIsMuted(doc.val());
@@ -128,16 +141,16 @@ export const getIsChatMuted = (
 };
 
 export const isUserTypingListener = (
-  conversationID,
-  isMounted,
-  isUserTypingTimeout,
-  partnerID,
-  scrollToBottom,
-  setNumberOfUsersTyping,
-  setShowPartnerIsTyping,
-  userID
+  conversationID: string,
+  isMounted: IsMounted,
+  isUserTypingTimeout: MutableRefObject<ReturnType<typeof setTimeout> | undefined>,
+  partnerID: string | false | undefined,
+  scrollToBottom: () => void,
+  setNumberOfUsersTyping: Dispatch<SetStateAction<string[]>>,
+  setShowPartnerIsTyping: Dispatch<SetStateAction<boolean>>,
+  userID: string
 ) => {
-  let dbRef;
+  let dbRef: DatabaseReference;
   if (partnerID) {
     dbRef = ref(db2, "is_typing/" + conversationID + "/" + partnerID);
 
@@ -159,7 +172,7 @@ export const isUserTypingListener = (
       }
     });
   } else {
-    dbRef = ref(db2, conversationID);
+    dbRef = ref(db2, "is_typing/" + conversationID);
 
     onValue(dbRef, (snapshot) => {
       if (isMounted()) {
@@ -198,15 +211,15 @@ export const isUserTypingListener = (
   return dbRef;
 };
 
-export const isTimestampWithinSeconds = (timestamp) => {
+export const isTimestampWithinSeconds = (timestamp: number) => {
   return Timestamp.now().toMillis() - timestamp < 4000;
 };
 
 export const messageListener = (
-  conversationID,
-  isMounted,
-  scrollToBottom,
-  setMessages,
+  conversationID: string,
+  isMounted: IsMounted,
+  scrollToBottom: () => void,
+  setMessages: Dispatch<SetStateAction<ChatMessage[]>>,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -246,10 +259,10 @@ export const messageListener = (
 };
 
 export const getConversations = async (
-  conversations,
-  isMounted,
-  setConversations,
-  userID
+  conversations: Conversation[] | undefined,
+  isMounted: IsMounted,
+  setConversations: (conversations: Conversation[]) => void,
+  userID: string
 ) => {
   const startAt = getEndAtValueTimestamp(conversations);
 
@@ -263,7 +276,7 @@ export const getConversations = async (
     )
   );
 
-  let newConversations = [];
+  let newConversations: Conversation[] = [];
   conversationsQuerySnapshot.docs.forEach((item, i) => {
     newConversations.push({
       id: item.id,
@@ -276,12 +289,12 @@ export const getConversations = async (
 };
 
 export const getMessages = async (
-  conversationID,
-  isMounted,
-  messages,
-  scrollToBottom,
-  setCanLoadMore,
-  setMessages,
+  conversationID: string,
+  isMounted: IsMounted,
+  messages: ChatMessage[] | undefined,
+  scrollToBottom: () => void,
+  setCanLoadMore: Dispatch<SetStateAction<boolean>>,
+  setMessages: Dispatch<SetStateAction<ChatMessage[]>>,
   first = true
 ) => {
   let startAt = getEndAtValueTimestampFirst(messages);
@@ -299,7 +312,7 @@ export const getMessages = async (
   if (!isMounted()) return;
 
   if (snapshot.docs && snapshot.docs.length > 0) {
-    let newMessages = [];
+    let newMessages: ChatMessage[] = [];
     snapshot.docs.forEach((doc) => {
       newMessages.unshift({ id: doc.id, doc, ...doc.data() });
     });
@@ -323,9 +336,9 @@ export const getMessages = async (
 };
 
 export const mostRecentConversationListener = (
-  isMounted,
-  setConversations,
-  userID,
+  isMounted: IsMounted,
+  setConversations: Dispatch<SetStateAction<Conversation[]>>,
+  userID: string,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -365,18 +378,29 @@ export const mostRecentConversationListener = (
   return unsubscribe;
 };
 
-export const muteChat = async (conversationID, userID, value) => {
+export const muteChat = async (
+  conversationID: string,
+  userID: string,
+  value: boolean | null
+) => {
   set(ref(db2, "muted/" + conversationID + "/" + userID), value);
 };
 
-export const readConversation = async (conversation, userID) => {
+export const readConversation = async (
+  conversation: Conversation,
+  userID: string
+) => {
   await updateDoc(doc(db, "conversations", conversation.id), {
     [userID]: true,
     go_to_inbox: false,
   });
 };
 
-export const sendMessage = async (conversationID, message, userID) => {
+export const sendMessage = async (
+  conversationID: string,
+  message: string,
+  userID: string
+) => {
   await addDoc(
     collection(db, "conversation_extra_data", conversationID, "messages"),
     {
@@ -388,9 +412,9 @@ export const sendMessage = async (conversationID, message, userID) => {
 };
 
 export const setConversationIsTyping = (
-  conversationID,
-  finishedTyping,
-  userID
+  conversationID: string | undefined,
+  finishedTyping: boolean,
+  userID: string | undefined
 ) => {
   if (conversationID && userID)
     update(ref(db2, "is_typing/" + conversationID), {
@@ -399,12 +423,12 @@ export const setConversationIsTyping = (
 };
 
 export const setInitialConversationsAndActiveConversation = async (
-  isMounted,
-  newConversations,
-  openFirstChat,
-  setActiveConversation,
-  setCanLoadMore,
-  setConversations
+  isMounted: IsMounted,
+  newConversations: Conversation[],
+  openFirstChat: boolean,
+  setActiveConversation: Dispatch<SetStateAction<Conversation | false | undefined>>,
+  setCanLoadMore: Dispatch<SetStateAction<boolean>>,
+  setConversations: Dispatch<SetStateAction<Conversation[]>>
 ) => {
   if (!isMounted()) return;
 

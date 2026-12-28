@@ -9,8 +9,10 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../../config/db_init";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, Reward } from "../../types";
 
-export const calculateMilestone = (counter, size) => {
+export const calculateMilestone = (counter: number, size: string) => {
   if (size === "tiny") {
     if (counter >= 250) return 10000;
     else if (counter >= 100) return 5000;
@@ -41,7 +43,7 @@ export const calculateMilestone = (counter, size) => {
     else if (counter >= 0) return 5;
   }
 };
-export const getNextMilestone = (counter, size) => {
+export const getNextMilestone = (counter: number, size: string) => {
   if (size === "tiny") {
     if (counter >= 250) return 500;
     else if (counter >= 100) return 250;
@@ -74,9 +76,9 @@ export const getNextMilestone = (counter, size) => {
 };
 
 export const getUserRecentRewards = async (
-  isMounted,
-  setRecentRewards,
-  userID
+  isMounted: IsMounted,
+  setRecentRewards: Dispatch<SetStateAction<Reward[]>>,
+  userID: string
 ) => {
   const recentRewardsSnapshot = await getDocs(
     query(
@@ -87,7 +89,7 @@ export const getUserRecentRewards = async (
     )
   );
 
-  let recentRewards = [];
+  let recentRewards: Reward[] = [];
   if (recentRewardsSnapshot.docs)
     for (let index in recentRewardsSnapshot.docs) {
       const rewardDoc = recentRewardsSnapshot.docs[index];
@@ -101,12 +103,19 @@ export const getUserRecentRewards = async (
 };
 
 export const getUserRewardsProgress = async (
-  isMounted,
-  setUserRewards,
-  userID
+  isMounted: IsMounted,
+  setUserRewards: Dispatch<SetStateAction<Record<string, number> | undefined>>,
+  userID: string
 ) => {
   const userRewardsDoc = await getDoc(doc(db, "user_rewards", userID));
 
   if (userRewardsDoc.exists() && userRewardsDoc.data())
-    setUserRewards(userRewardsDoc.data());
+    setUserRewards(
+      Object.fromEntries(
+        Object.entries(userRewardsDoc.data() || {}).map(([key, value]) => [
+          key,
+          Number(value) || 0,
+        ])
+      )
+    );
 };

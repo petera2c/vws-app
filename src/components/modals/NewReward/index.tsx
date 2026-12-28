@@ -1,16 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { Space } from "antd";
 
-import { faComet } from "@fortawesome/pro-duotone-svg-icons/faComet";
-import { faMeteor } from "@fortawesome/pro-duotone-svg-icons/faMeteor";
-import { faStarShooting } from "@fortawesome/pro-duotone-svg-icons/faStarShooting";
+import { faMeteor } from "@fortawesome/free-solid-svg-icons";
+import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
 import { getIsMobileOrTablet } from "../../../util";
 
-function NewRewardModal({ close, newReward }) {
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+function NewRewardModal({
+  close,
+  newReward,
+}: {
+  close: () => void;
+  newReward: { karma_gained?: number; title?: string };
+}) {
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [canClose, setCanClose] = useState(false);
 
   useEffect(() => {
@@ -39,9 +44,9 @@ function NewRewardModal({ close, newReward }) {
             <p className="blue tac">+ {newReward.karma_gained} Karma Points</p>
           </Container>
           <Space>
-            <FontAwesomeIcon className="blue" icon={faComet} size="5x" />
             <FontAwesomeIcon className="blue" icon={faMeteor} size="5x" />
-            <FontAwesomeIcon className="blue" icon={faStarShooting} size="5x" />
+            <FontAwesomeIcon className="blue" icon={faMeteor} size="5x" />
+            <FontAwesomeIcon className="blue" icon={faStar} size="5x" />
           </Space>
         </Space>
       </Container>

@@ -20,14 +20,17 @@ import utc from "dayjs/plugin/utc";
 import { message } from "antd";
 
 import { getEndAtValueTimestamp } from "../../util";
+import type { User } from "firebase/auth";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, Quote } from "../../types";
 
 dayjs.extend(utc);
 
 export const deleteQuote = async (
-  quoteID,
-  setCanUserCreateQuote,
-  setQuoteID,
-  setQuotes
+  quoteID: string,
+  setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>,
+  setQuoteID: Dispatch<SetStateAction<string | null>>,
+  setQuotes?: Dispatch<SetStateAction<Quote[]>>
 ) => {
   await deleteDoc(doc(db, "quotes", quoteID));
 
@@ -45,11 +48,11 @@ export const deleteQuote = async (
 };
 
 export const getCanUserCreateQuote = async (
-  isMounted,
-  setCanUserCreateQuote,
-  userID
+  isMounted: IsMounted,
+  setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>,
+  userID: string
 ) => {
-  const todaysFormattedDate = new dayjs(Timestamp.now().toMillis())
+  const todaysFormattedDate = dayjs(Timestamp.now().toMillis())
     .utcOffset(0)
     .format("MM-DD-YYYY");
 
@@ -71,26 +74,29 @@ export const getCanUserCreateQuote = async (
   else if (isMounted()) setCanUserCreateQuote(true);
 };
 
-export const getHasUserLikedQuote = async (quoteID, setHasLiked, userID) => {
+export const getHasUserLikedQuote = async (
+  quoteID: string,
+  setHasLiked: Dispatch<SetStateAction<boolean>>,
+  userID: string
+) => {
   const quoteHasLikedDoc = await getDoc(
     doc(db, "quote_likes", quoteID + "|||" + userID)
   );
 
   if (!quoteHasLikedDoc.exists()) return;
-  let value = quoteHasLikedDoc.data();
-  if (value) value = value.liked;
+  const value = quoteHasLikedDoc.data()?.liked;
 
   setHasLiked(Boolean(value));
 };
 
 export const getQuotes = async (
-  isMounted,
-  quotes,
-  setCanLoadMoreQuotes,
-  setQuotes
+  isMounted: IsMounted,
+  quotes: Quote[] | undefined,
+  setCanLoadMoreQuotes: Dispatch<SetStateAction<boolean>>,
+  setQuotes: Dispatch<SetStateAction<Quote[]>>
 ) => {
   let startAt = getEndAtValueTimestamp(quotes);
-  const todaysFormattedDate = new dayjs().utcOffset(0).format("MM-DD-YYYY");
+  const todaysFormattedDate = dayjs().utcOffset(0).format("MM-DD-YYYY");
 
   const quotesSnapshot = await getDocs(
     query(
@@ -104,7 +110,7 @@ export const getQuotes = async (
 
   if (!isMounted()) return;
 
-  let newQuotes = [];
+  let newQuotes: Quote[] = [];
 
   if (quotesSnapshot.docs && quotesSnapshot.docs.length > 0) {
     for (let index in quotesSnapshot.docs) {
@@ -126,7 +132,11 @@ export const getQuotes = async (
   } else setCanLoadMoreQuotes(false);
 };
 
-export const likeOrUnlikeQuote = (hasLiked, quote, user) => {
+export const likeOrUnlikeQuote = (
+  hasLiked: boolean,
+  quote: Quote,
+  user?: User | null
+) => {
   if (!user)
     return message.info(
       "You must sign in or register an account to support a comment!"
@@ -139,7 +149,11 @@ export const likeOrUnlikeQuote = (hasLiked, quote, user) => {
   });
 };
 
-export const reportQuote = (option, quoteID, userID) => {
+export const reportQuote = (
+  option: number,
+  quoteID: string,
+  userID: string
+) => {
   setDoc(doc(db, "quote_reports", quoteID + "|||" + userID), {
     option,
     quoteID,
@@ -150,14 +164,14 @@ export const reportQuote = (option, quoteID, userID) => {
 };
 
 export const saveQuote = async (
-  canUserCreateQuote,
-  isMounted,
-  quote,
-  quoteID,
-  setCanUserCreateQuote,
-  setMyQuote,
-  setQuotes,
-  userID
+  canUserCreateQuote: boolean,
+  isMounted: IsMounted,
+  quote: string,
+  quoteID: string | null | undefined,
+  setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>,
+  setMyQuote: Dispatch<SetStateAction<string>>,
+  setQuotes: Dispatch<SetStateAction<Quote[]>>,
+  userID: string
 ) => {
   if (quote.length > 150)
     return message.error(

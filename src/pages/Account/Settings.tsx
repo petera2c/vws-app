@@ -4,7 +4,7 @@ import { db } from "../../config/db_init";
 import { useDocument } from "react-firebase-hooks/firestore";
 import { Button, message } from "antd";
 
-import { faTimes } from "@fortawesome/pro-solid-svg-icons/faTimes";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -13,6 +13,7 @@ import Page from "../../components/containers/Page";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
+import type { Dispatch, SetStateAction } from "react";
 import {
   getIsMobileOrTablet,
   getUserBasicInfo,
@@ -24,16 +25,18 @@ function SettingsSection() {
   const { user } = useContext(UserContext);
   const isMounted = useIsMounted();
 
-  const [blockedUsers, setBlockedUsers] = useState([]);
+  const [blockedUsers, setBlockedUsers] = useState<string[]>([]);
   const [canLoadMore, setCanLoadMore] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
 
-  const settingsRef = doc(db, "users_settings", user.uid);
-  const [settingsSnapshot] = useDocument(settingsRef, {
-    idField: "id",
-  });
+  const settingsRef = user?.uid ? doc(db, "users_settings", user.uid) : null;
+  const [settingsSnapshot] = useDocument(settingsRef);
 
-  const handleChange = async (name, checked, notify = true) => {
+  const handleChange = async (
+    name: string,
+    checked: boolean,
+    notify = true
+  ) => {
     await updateDoc(settingsRef, { [name]: checked });
     if (notify) message.success("Setting updated!");
   };
@@ -42,7 +45,7 @@ function SettingsSection() {
     if (isMounted()) setIsMobileOrTablet(getIsMobileOrTablet());
   }, [isMounted]);
 
-  if (!settingsSnapshot || !settingsSnapshot.data())
+  if (!user?.uid || !settingsSnapshot)
     return (
       <Container
         className={
@@ -163,51 +166,6 @@ function SettingsSection() {
             />
           </Container>
 
-          <Container className="column pl32">
-            <h6 className="blue bold">Mobile Push Notifications</h6>
-            <Setting
-              description="Send a notification to my phone when I post a new vent"
-              handleChange={handleChange}
-              setting="mobile_vent_new"
-              settingsSnapshot={settingsSnapshot}
-            />
-            <Setting
-              description="Send a notification to my phone when my vent recieves a new comment"
-              handleChange={handleChange}
-              setting="mobile_vent_commented"
-              settingsSnapshot={settingsSnapshot}
-            />
-            <Setting
-              description="Send a notification to my phone when my vent recieves a new like"
-              handleChange={handleChange}
-              setting="mobile_vent_like"
-              settingsSnapshot={settingsSnapshot}
-            />
-            <Setting
-              description="Send a notification to my phone when someone tags me in a vent or comment"
-              handleChange={handleChange}
-              setting="mobile_comment_tagged"
-              settingsSnapshot={settingsSnapshot}
-            />
-            <Setting
-              description="Send a notification to my phone when my comment recieves a new like"
-              handleChange={handleChange}
-              setting="mobile_comment_like"
-              settingsSnapshot={settingsSnapshot}
-            />
-            <Setting
-              description="Send a notification to my phone when my quote recieves a new like"
-              handleChange={handleChange}
-              setting="mobile_quote_like"
-              settingsSnapshot={settingsSnapshot}
-            />
-            <Setting
-              description="Send a notification when a user signs up using my link"
-              handleChange={handleChange}
-              setting="mobile_link_sign_up"
-              settingsSnapshot={settingsSnapshot}
-            />
-          </Container>
           <h6 className="blue bold">Privacy and Content Preferences</h6>
 
           <Container className="column align-start gap16">
@@ -267,9 +225,19 @@ function SettingsSection() {
   );
 }
 
-function UserDisplay({ blockedUserID, setBlockedUsers, userID }) {
+function UserDisplay({
+  blockedUserID,
+  setBlockedUsers,
+  userID,
+}: {
+  blockedUserID: string;
+  setBlockedUsers: Dispatch<SetStateAction<string[]>>;
+  userID: string;
+}) {
   const isMounted = useIsMounted();
-  const [userBasicInfo, setUserBasicInfo] = useState({});
+  const [userBasicInfo, setUserBasicInfo] = useState<{ displayName?: string }>(
+    {}
+  );
 
   useEffect(() => {
     getUserBasicInfo((userBasicInfo) => {
@@ -283,7 +251,7 @@ function UserDisplay({ blockedUserID, setBlockedUsers, userID }) {
       onClick={() => unblockUser(blockedUserID, setBlockedUsers, userID)}
     >
       {userBasicInfo.displayName}
-      <FontAwesomeIcon icon={faTimes} />
+      <FontAwesomeIcon icon={faXmark} />
     </button>
   );
 }
@@ -294,9 +262,14 @@ function Setting({
   setAll,
   settingsSnapshot,
   setting,
+}: {
+  description: string;
+  handleChange: (name: string, checked: boolean, notify?: boolean) => Promise<void>;
+  setAll?: boolean;
+  settingsSnapshot: { data: () => Record<string, boolean> | undefined };
+  setting: string;
 }) {
   const master = "master_" + setting;
-  const mobile = "mobile_" + setting;
   const email = "email_" + setting;
 
   let main = master;
@@ -307,15 +280,14 @@ function Setting({
       className="clickable align-center"
       onClick={() => {
         if (setAll) {
-          handleChange(master, !settingsSnapshot.data()[master]);
-          handleChange(email, !settingsSnapshot.data()[master], false);
-          handleChange(mobile, !settingsSnapshot.data()[master], false);
-        } else handleChange(main, !settingsSnapshot.data()[main]);
+          handleChange(master, !settingsSnapshot.data()?.[master]);
+          handleChange(email, !settingsSnapshot.data()?.[master], false);
+        } else handleChange(main, !settingsSnapshot.data()?.[main]);
       }}
     >
       <input
         className="mr8"
-        checked={settingsSnapshot.data()[main]}
+        checked={!!settingsSnapshot.data()?.[main]}
         style={{ minWidth: "13px" }}
         type="checkbox"
       />

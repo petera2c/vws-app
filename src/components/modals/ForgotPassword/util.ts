@@ -2,7 +2,7 @@ import { getAuth, sendPasswordResetEmail } from "firebase/auth";
 
 import { message } from "antd";
 
-export const sendPasswordReset = ({ email }) => {
+export const sendPasswordReset = ({ email }: { email: string }) => {
   sendPasswordResetEmail(getAuth(), email)
     .then(() => {
       // Email sent.

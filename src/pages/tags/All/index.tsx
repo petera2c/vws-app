@@ -6,16 +6,17 @@ import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 
 import { useIsMounted } from "../../../util";
+import type { VentTag } from "../../../types";
 import { getTags } from "./util";
 
 function AllTags() {
   const isMounted = useIsMounted();
 
-  const [tags, setTags] = useState([]);
+  const [tags, setTags] = useState<VentTag[]>([]);
 
   useEffect(() => {
     getTags(isMounted, setTags);
-  }, [isMounted, setTags, tags]);
+  }, [isMounted]);
 
   return (
     <Page className="br-grey-2 pt32 px16 pb16">
@@ -39,7 +40,7 @@ function AllTags() {
   );
 }
 
-function Tag({ tag }) {
+function Tag({ tag }: { tag: VentTag }) {
   return (
     <Link
       className="button-8 column full-center bg-white br8 gap8 pa32"

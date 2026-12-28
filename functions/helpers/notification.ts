@@ -1,16 +1,16 @@
 const admin = require("firebase-admin");
-const fetch = require("node-fetch");
 const sgMail = require("@sendgrid/mail");
 
 const { sendGridApiKey } = require("../config/keys");
 sgMail.setApiKey(sendGridApiKey);
 
 const createNotification = async (
-  canPushMobileNotification,
-  emailNotificationInformation,
-  link,
-  message,
-  userID
+  emailNotificationInformation:
+    | { html: string; subject: string }
+    | undefined,
+  link: string,
+  message: string,
+  userID: string
 ) => {
   if (!userID) return;
 
@@ -52,40 +52,6 @@ const createNotification = async (
         }
       });
   }*/
-
-  if (canPushMobileNotification)
-    admin
-      .database()
-      .ref("status/" + userID)
-      .once("value", (doc) => {
-        if (doc.val().state !== "online")
-          sendMobilePushNotifications(message, userID);
-      });
 };
 
-const sendMobilePushNotifications = async (message, userID) => {
-  let userExpoTokensDoc = await admin
-    .firestore()
-    .collection("user_expo_tokens")
-    .doc(userID)
-    .get();
-
-  if (userExpoTokensDoc.data())
-    for (let index in userExpoTokensDoc.data().tokens) {
-      await fetch("https://exp.host/--/api/v2/push/send", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          to: userExpoTokensDoc.data().tokens[index],
-          sound: "default",
-          title: "Vent With Strangers",
-          body: message,
-        }),
-      });
-    }
-};
-
-module.exports = { createNotification, sendMobilePushNotifications };
+module.exports = { createNotification };

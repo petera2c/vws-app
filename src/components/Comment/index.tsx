@@ -4,9 +4,9 @@ import { off } from "firebase/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
-import { faClock } from "@fortawesome/pro-regular-svg-icons/faClock";
-import { faHeart } from "@fortawesome/pro-regular-svg-icons/faHeart";
-import { faHeart as faHeart2 } from "@fortawesome/pro-solid-svg-icons/faHeart";
+import { faClock } from "@fortawesome/free-regular-svg-icons";
+import { faHeart } from "@fortawesome/free-regular-svg-icons";
+import { faHeart as faHeart2 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
@@ -15,6 +15,12 @@ import Options from "../Options";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
+import type {
+  Comment as CommentType,
+  StarterModalState,
+  UserBasicInfo,
+} from "../../types";
+import type { Dispatch, SetStateAction } from "react";
 
 import {
   getIsUserOnline,
@@ -34,27 +40,35 @@ import {
 } from "./util";
 dayjs.extend(relativeTime);
 
+type CommentProps = {
+  arrayLength?: number;
+  comment2?: CommentType;
+  commentID?: string;
+  commentIndex?: number;
+  setComments?: Dispatch<SetStateAction<CommentType[]>>;
+};
+
 function Comment({
   arrayLength,
   comment2,
   commentID,
   commentIndex,
   setComments,
-}) {
+}: CommentProps) {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
 
-  const [comment, setComment] = useState(comment2);
+  const [comment, setComment] = useState<CommentType | undefined>(comment2);
   const [commentString, setCommentString] = useState("");
   const [editingComment, setEditingComment] = useState(false);
   const [hasLiked, setHasLiked] = useState(false);
   const [isContentBlocked, setIsContentBlocked] = useState(user ? true : false);
-  const [isUserOnline, setIsUserOnline] = useState(false);
-  const [starterModal, setStarterModal] = useState(false);
-  const [userBasicInfo, setUserBasicInfo] = useState({});
+  const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
+  const [starterModal, setStarterModal] = useState<StarterModalState>(false);
+  const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>({});
 
   useEffect(() => {
-    let isUserOnlineSubscribe;
+    let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
 
     if (user) {
       getCommentHasLiked(
@@ -131,7 +145,7 @@ function Comment({
               objectID={comment.id}
               objectUserID={comment.userID}
               reportFunction={(option) => {
-                reportComment(option, comment.id, user.uid, comment.ventID);
+                reportComment(comment.id, option, user.uid, comment.ventID);
               }}
               userID={user.uid}
             />

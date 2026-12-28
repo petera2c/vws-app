@@ -1,8 +1,12 @@
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "../../../config/db_init";
 import { message } from "antd";
+import type { Dispatch, SetStateAction } from "react";
+import type { Avatar, UserBasicInfo } from "../../../types";
 
-export const getActiveSection = (activeSection) => {
+export const getActiveSection = (
+  activeSection: number
+): keyof Avatar | undefined => {
   if (activeSection === 0) return "topType";
   else if (activeSection === 1) return "accessoriesType";
   else if (activeSection === 2) return "hairColor";
@@ -14,7 +18,11 @@ export const getActiveSection = (activeSection) => {
   else if (activeSection === 8) return "skinColor";
 };
 
-export const saveAvatar = async (avatar, setUserBasicInfo, userID) => {
+export const saveAvatar = async (
+  avatar: Avatar,
+  setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>,
+  userID: string
+) => {
   await updateDoc(doc(db, "users_display_name", userID), { avatar });
 
   setUserBasicInfo((oldInfo) => {

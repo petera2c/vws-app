@@ -3,11 +3,13 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import loadable from "@loadable/component";
 import { useIdleTimer } from "react-idle-timer";
 
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { getAuth, onAuthStateChanged, type User } from "firebase/auth";
 import { OnlineUsersContext, UserContext } from "../context";
+import type { UserBasicInfo } from "../types";
 
 import Container from "../components/containers/Container";
 import LoadingHeart from "../components/views/loaders/Heart";
+import { getIsMobileOrTablet } from "../util";
 
 const BirthdayModal = loadable(() => import("../components/modals/Birthday"));
 const Header = loadable(() => import("../components/Header"));
@@ -55,31 +57,48 @@ const SubSuccessPage = React.lazy(() => import("./Subscribe/Success"));
 const IndividualVentPage = React.lazy(() => import("./Vents/Individual"));
 const VentsPage = React.lazy(() => import("./Vents"));
 
-const GamePage = React.lazy(() => import("./Game"));
-
 function RoutesComp() {
   const isMounted = useRef(false);
 
-  const [firstOnlineUsers, setFirstOnlineUsers] = useState([]);
+  const [firstOnlineUsers, setFirstOnlineUsers] = useState<UserBasicInfo[]>([]);
   const [isUsersBirthday, setIsUsersBirthday] = useState(false);
-  const [newReward, setNewReward] = useState();
-  const [totalOnlineUsers, setTotalOnlineUsers] = useState();
-  const [userBasicInfo, setUserBasicInfo] = useState({});
-  const [userSubscription, setUserSubscription] = useState();
-  const [user, setUser] = useState();
+  const [newReward, setNewReward] = useState<
+    false | { karma_gained?: number; title?: string }
+  >();
+  const [totalOnlineUsers, setTotalOnlineUsers] = useState<number>();
+  const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>({});
+  const [userSubscription, setUserSubscription] = useState<boolean>();
+  const [user, setUser] = useState<User>();
   const [loading, setLoading] = useState(true);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
 
-  onAuthStateChanged(getAuth(), (user) => {
-    if (!isMounted.current) return;
-    if (loading) setLoading(false);
+  useEffect(() => {
+    const handleResize = () => setIsMobileOrTablet(getIsMobileOrTablet());
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-    if (user) setUser(user);
-    else {
-      setUser();
-      setUserSubscription();
-      if (userBasicInfo.displayName) setUserBasicInfo({});
-    }
-  });
+  useEffect(() => {
+    isMounted.current = true;
+    const unsubscribe = onAuthStateChanged(getAuth(), (nextUser) => {
+      if (!isMounted.current) return;
+      setLoading(false);
+
+      if (nextUser) setUser(nextUser);
+      else {
+        setUser(undefined);
+        setUserSubscription(undefined);
+        setUserBasicInfo({});
+      }
+    });
+
+    return () => {
+      isMounted.current = false;
+      unsubscribe();
+    };
+  }, []);
 
   const handleOnIdle = () => {
     if (user && user.uid) {
@@ -127,9 +146,7 @@ function RoutesComp() {
   });
 
   useEffect(() => {
-    isMounted.current = true;
-
-    let newRewardListenerUnsubscribe;
+    let newRewardListenerUnsubscribe: (() => void) | undefined;
     if (user) {
       import("./util").then((functions) => {
         newRewardListenerUnsubscribe = functions.newRewardListener(
@@ -150,8 +167,6 @@ function RoutesComp() {
     }
 
     return () => {
-      isMounted.current = false;
-
       if (newRewardListenerUnsubscribe) newRewardListenerUnsubscribe();
     };
   }, [isMounted, user]);
@@ -176,11 +191,11 @@ function RoutesComp() {
       >
         <Router>
           <Container className="screen-container column">
-            {!(window.screen.width < 940) && <Header />}
-            {window.screen.width < 940 && <MobileHeader />}
+            {!isMobileOrTablet && <Header />}
+            {isMobileOrTablet && <MobileHeader />}
 
             <Container className="flex-fill ov-hidden">
-              {!(window.screen.width < 940) && <Sidebar />}
+              {!isMobileOrTablet && <Sidebar />}
 
               {!loading && (
                 <Suspense
@@ -195,15 +210,14 @@ function RoutesComp() {
                     {!user && <Route path="account" element={<SignUpPage />} />}
                     {user && <Route path="account" element={<AccountPage />} />}
                     {!user && <Route path="avatar" element={<SignUpPage />} />}
+                    {user && <Route path="avatar" element={<AvatarPage />} />}
                     {!user && (
                       <Route path="settings" element={<SignUpPage />} />
                     )}
                     {user && (
                       <Route path="settings" element={<SettingsPage />} />
                     )}
-                    <Route path="*" element={<NotFoundPage />} />
                     <Route path="/" element={<VentsPage />} />
-                    <Route path="avatar" element={<AvatarPage />} />
                     <Route
                       path="birthday-post"
                       element={<BirthdayPostPage />}
@@ -265,7 +279,7 @@ function RoutesComp() {
                       path="verified-email"
                       element={<VerifiedEmailPage />}
                     />
-                    <Route path="game" element={<GamePage />} />
+                    <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
               )}

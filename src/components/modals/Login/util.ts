@@ -1,9 +1,14 @@
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 
-export const login = ({ email, password }, setActiveModal) => {
+import type { Dispatch, SetStateAction } from "react";
+
+export const login = (
+  { email, password }: { email: string; password: string },
+  setActiveModal: Dispatch<SetStateAction<boolean | string>>
+) => {
   signInWithEmailAndPassword(getAuth(), email.replace(/ /g, ""), password)
     .then(() => {
-      setActiveModal();
+      setActiveModal("");
     })
     .catch((error) => {
       alert(error);

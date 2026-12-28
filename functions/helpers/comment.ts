@@ -1,4 +1,9 @@
 const admin = require("firebase-admin");
+import type {
+  EventContext,
+  FirestoreChange,
+  QueryDocumentSnapshot,
+} from "../firebaseTypes";
 const { createNotification } = require("./notification");
 const {
   calculateKarmaUserCanStrip,
@@ -14,7 +19,7 @@ const COMMENT_TRENDING_SCORE_DAY_INCREMENT = 10;
 const COMMENT_TRENDING_SCORE_WEEK_INCREMENT = 10;
 const COMMENT_TRENDING_SCORE_MONTH_INCREMENT = 10;
 
-const commentDeleteListener = async (doc) => {
+const commentDeleteListener = async (doc: QueryDocumentSnapshot) => {
   const commentID = doc.id;
 
   const commentLikesSnapshot = await admin
@@ -41,7 +46,10 @@ const commentDeleteListener = async (doc) => {
     });
 };
 
-const commentLikeListener = async (change, context) => {
+const commentLikeListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
   const { commentIDUserID } = context.params;
   const commentIDuserIDArray = commentIDUserID.split("|||");
 
@@ -123,7 +131,6 @@ const commentLikeListener = async (change, context) => {
 
     if (ventDoc.exists)
       createNotification(
-        userSettingsDoc.data().mobile_comment_like === true,
         userSettingsDoc.data().email_comment_like === true
           ? {
               html: comment_like,
@@ -137,7 +144,7 @@ const commentLikeListener = async (change, context) => {
   }
 };
 
-const createNewCommentNotification = async (doc) => {
+const createNewCommentNotification = async (doc: QueryDocumentSnapshot) => {
   const ventDoc = await admin
     .firestore()
     .collection("vents")
@@ -158,7 +165,6 @@ const createNewCommentNotification = async (doc) => {
 
   if (userSettingsDoc.data() && userSettingsDoc.data().master_vent_commented) {
     return createNotification(
-      userSettingsDoc.data().mobile_vent_commented === true,
       userSettingsDoc.data().email_vent_commented === true
         ? {
             html: comment_on_vent,
@@ -172,16 +178,18 @@ const createNewCommentNotification = async (doc) => {
   }
 };
 
-const createNotificationsToAnyTaggedUsers = async (doc) => {
+const createNotificationsToAnyTaggedUsers = async (
+  doc: QueryDocumentSnapshot
+) => {
   const commentText = doc.data().text;
 
   if (!commentText) return;
   const regexFull = /@\[[\x21-\x5A|\x61-\x7A|\x5f]+\]\([\x21-\x5A|\x61-\x7A]+\)/gi;
   const regexFindID = /\([\x21-\x5A|\x61-\x7A]+\)/gi;
 
-  let listOfTaggedIDs = [];
+  const listOfTaggedIDs: string[] = [];
 
-  commentText.replace(regexFull, (possibleTag) => {
+  commentText.replace(regexFull, (possibleTag: string) => {
     const displayNameArray = possibleTag.match(regexFindID);
 
     if (displayNameArray && displayNameArray[0]) {
@@ -217,7 +225,6 @@ const createNotificationsToAnyTaggedUsers = async (doc) => {
         userSettingsDoc.data().master_comment_tagged
       ) {
         createNotification(
-          userSettingsDoc.data().mobile_comment_tagged === true,
           userSettingsDoc.data().email_comment_tagged === true
             ? {
                 html: comment_tagged,
@@ -233,11 +240,19 @@ const createNotificationsToAnyTaggedUsers = async (doc) => {
   }
 };
 
-const newCommentListener = async (doc, context) => {
-  createNotificationsToAnyTaggedUsers(doc, context);
-  createNewCommentNotification(doc, context);
+const newCommentListener = async (
+  doc: QueryDocumentSnapshot,
+  context: EventContext
+) => {
+  createNotificationsToAnyTaggedUsers(doc);
+  createNewCommentNotification(doc);
 
-  let comment = { ...doc.data() };
+  const comment = {
+    server_timestamp: doc.get("server_timestamp"),
+    userID: doc.get("userID"),
+    ventID: doc.get("ventID"),
+  };
+
 
   await admin
     .firestore()
@@ -267,7 +282,7 @@ const newCommentListener = async (doc, context) => {
     if (ventDoc.data() && ventDoc.data().server_timestamp) {
       let tempObject = {
         comment_counter: admin.firestore.FieldValue.increment(1),
-      };
+      } as any;
       if (canUpdateTrendingScore("day", ventDoc.data().server_timestamp))
         tempObject.trending_score_day = admin.firestore.FieldValue.increment(
           COMMENT_TRENDING_SCORE_DAY_INCREMENT
@@ -290,7 +305,7 @@ const newCommentListener = async (doc, context) => {
   }
 };
 
-const newCommentReportListener = async (doc) => {
+const newCommentReportListener = async (doc: QueryDocumentSnapshot) => {
   const commentID = doc.id.split("|||")[0];
   const userID = doc.id.split("|||")[1];
 

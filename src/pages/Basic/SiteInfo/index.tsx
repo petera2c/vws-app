@@ -159,27 +159,6 @@ function AboutUsPage() {
             </p>
           </Container>
 
-          <Container className="column gap8">
-            <h4>Where Else Can You Access VWS?</h4>
-            <ul className="pl64">
-              <li>
-                <a
-                  className="underline no-bold a-tag-common-link"
-                  href="https://apps.apple.com/us/app/vent-with-strangers/id1509120090"
-                >
-                  Apple App Store
-                </a>
-              </li>
-              <li>
-                <a
-                  className="underline no-bold a-tag-common-link"
-                  href="https://play.google.com/store/apps/details?id=com.commontech.ventwithstrangers&hl=en"
-                >
-                  Google Play Store
-                </a>
-              </li>
-            </ul>
-          </Container>
           <h6 className="bold">Follow Us on Social Media!</h6>
           <Container className="gap16">
             <a

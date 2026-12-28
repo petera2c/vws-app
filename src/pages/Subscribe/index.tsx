@@ -23,17 +23,29 @@ const CheckoutForm = () => {
   const stripe = useStripe();
   const elements = useElements();
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLElement>
+  ) => {
     event.preventDefault();
 
     if (elements == null) {
       return;
     }
 
-    const { paymentMethod } = await stripe.createPaymentMethod({
+    if (!stripe || !user?.email) {
+      message.error("Please log in to subscribe.");
+      return;
+    }
+
+    const { paymentMethod, error } = await stripe.createPaymentMethod({
       type: "card",
       card: elements.getElement(CardElement),
     });
+
+    if (error || !paymentMethod) {
+      message.error(error?.message || "Could not read the card.");
+      return;
+    }
 
     axios
       .post("/subscribe", {
@@ -44,6 +56,9 @@ const CheckoutForm = () => {
         const { success } = res.data;
         if (success) navigate("/subscription-successful");
         else message.error(res.data.message);
+      })
+      .catch(() => {
+        message.error("Subscriptions are unavailable right now.");
       });
   };
 

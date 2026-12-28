@@ -2,13 +2,25 @@ import React, { useEffect, useRef } from "react";
 
 import Container from "../Container";
 
-function HandleOutsideClickContainer(props) {
+type HandleOutsideClickProps = {
+  children?: React.ReactNode;
+  className?: string;
+  close: (value?: boolean) => void;
+  style?: React.CSSProperties;
+};
+
+function HandleOutsideClickContainer(props: HandleOutsideClickProps) {
   const { children, close } = props;
-  const someRef = useRef(null);
+  const someRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (someRef && !someRef.current.contains(event.target)) close();
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        someRef.current &&
+        event.target instanceof Node &&
+        !someRef.current.contains(event.target)
+      )
+        close();
     };
     document.addEventListener("mousedown", handleClickOutside);
 

@@ -1,8 +1,8 @@
 import React from "react";
-import { render } from "react-dom";
+import { createRoot } from "react-dom/client";
 
-import Routes from "./pages/";
 import "./config/firebase_init";
+import Routes from "./pages/";
 
 import "antd/dist/antd.min.css";
 import "emoji-mart/css/emoji-mart.css";
@@ -10,4 +10,6 @@ import "./theme.css";
 
 const rootElement = document.getElementById("root");
 
-render(<Routes />, rootElement);
+if (rootElement) {
+  createRoot(rootElement).render(<Routes />);
+}

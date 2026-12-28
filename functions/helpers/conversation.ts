@@ -1,6 +1,14 @@
 const admin = require("firebase-admin");
+import type {
+  DocumentReference,
+  DocumentSnapshot,
+  EventContext,
+  FirestoreChange,
+  QueryDocumentSnapshot,
+  Transaction,
+} from "../firebaseTypes";
 
-function arraysEqual(a, b) {
+function arraysEqual(a: string[] | undefined, b: string[] | undefined) {
   if (a === b) return true;
   if (a == null || b == null) return false;
   if (a.length !== b.length) return false;
@@ -11,7 +19,10 @@ function arraysEqual(a, b) {
   return true;
 }
 
-const chatQueueListener = async (change, context) => {
+const chatQueueListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
   const { userID } = context.params;
   const doc = change.after.data();
 
@@ -39,16 +50,16 @@ const chatQueueListener = async (change, context) => {
       if (!conversationQuerySnapshot.docs[index].data().is_group) return;
     }
 
-    const partnerDocRef = admin
+    const partnerDocRef: DocumentReference = admin
       .firestore()
       .collection("chat_queue")
       .doc(partnerDoc.id);
 
     return admin
       .firestore()
-      .runTransaction((transaction) => {
+      .runTransaction((transaction: Transaction) => {
         // This code may get re-run multiple times if there are conflicts.
-        return transaction.get(partnerDocRef).then(async (partnerDoc) => {
+        return transaction.get(partnerDocRef).then(async (partnerDoc: DocumentSnapshot) => {
           if (!partnerDoc.exists) {
             throw "Document does not exist!";
           }
@@ -67,13 +78,13 @@ const chatQueueListener = async (change, context) => {
       .then(() => {
         console.log("Transaction successfully committed!");
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         console.log("Transaction failed: ", error);
       });
   }
 };
 
-const startConversation = async (partnerID, userID) => {
+const startConversation = async (partnerID: string, userID: string) => {
   const sortedMemberIDs = [userID, partnerID].sort();
   const conversationQuerySnapshot = await admin
     .firestore()
@@ -81,7 +92,7 @@ const startConversation = async (partnerID, userID) => {
     .where("members", "==", sortedMemberIDs)
     .get();
 
-  const goToPage = async (conversationID) => {
+  const goToPage = async (conversationID: string) => {
     await admin.firestore().collection("conversations").doc(conversationID).set(
       {
         go_to_inbox: true,
@@ -92,11 +103,11 @@ const startConversation = async (partnerID, userID) => {
   };
 
   if (!conversationQuerySnapshot.empty) {
-    conversationQuerySnapshot.forEach(async (conversationDoc) => {
+    conversationQuerySnapshot.forEach(async (conversationDoc: QueryDocumentSnapshot) => {
       return await goToPage(conversationDoc.id);
     });
   } else {
-    let tempHasSeenObject = {};
+    const tempHasSeenObject: Record<string, boolean> = {};
     for (let index in sortedMemberIDs) {
       tempHasSeenObject[sortedMemberIDs[index]] = false;
     }
@@ -114,7 +125,10 @@ const startConversation = async (partnerID, userID) => {
   }
 };
 
-const conversationUpdateListener = async (change, context) => {
+const conversationUpdateListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
   const { conversationID } = context.params;
 
   const conversationBefore = change.before.data();
@@ -162,7 +176,7 @@ const conversationUpdateListener = async (change, context) => {
     ) {
       // If user has deleted conversation code
       let membersDifference = conversationBefore.members.filter(
-        (x) => !conversationAfter.members.includes(x)
+        (x: string) => !conversationAfter.members.includes(x)
       );
 
       for (let index in membersDifference) {

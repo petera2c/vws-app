@@ -30,15 +30,15 @@ function VentsPage() {
   const { pathname, search } = location;
   const [canLoadMore, setCanLoadMore] = useState(true);
 
-  const [whatPage, setWhatPage] = useState();
+  const [whatPage, setWhatPage] = useState<string>();
 
   useEffect(() => {
     const whatPage = getWhatPage(pathname);
     setWhatPage(whatPage);
 
     if (search) {
-      const referral = /referral=([^&]+)/.exec(search)[1];
-      if (referral) cookies.set("referral", referral);
+      const referralMatch = /referral=([^&]+)/.exec(search);
+      if (referralMatch?.[1]) cookies.set("referral", referralMatch[1]);
     }
 
     let newVentListenerUnsubscribe;

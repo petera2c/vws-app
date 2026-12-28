@@ -5,12 +5,12 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import loadable from "@loadable/component";
 import { Space } from "antd";
 
-import { faBaby } from "@fortawesome/pro-solid-svg-icons/faBaby";
-import { faComments } from "@fortawesome/pro-duotone-svg-icons/faComments";
-import { faGlassCheers } from "@fortawesome/pro-solid-svg-icons/faGlassCheers";
-import { faLandmark } from "@fortawesome/pro-solid-svg-icons/faLandmark";
-import { faPray } from "@fortawesome/pro-solid-svg-icons/faPray";
-import { faSchool } from "@fortawesome/pro-solid-svg-icons/faSchool";
+import { faBaby } from "@fortawesome/free-solid-svg-icons";
+import { faComments } from "@fortawesome/free-solid-svg-icons";
+import { faChampagneGlasses } from "@fortawesome/free-solid-svg-icons";
+import { faLandmark } from "@fortawesome/free-solid-svg-icons";
+import { faPersonPraying } from "@fortawesome/free-solid-svg-icons";
+import { faSchool } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
@@ -18,6 +18,7 @@ import DisplayName from "../views/DisplayName";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
+import type { UserBasicInfo } from "../../types";
 
 import { startConversation } from "../../components/Vent/util";
 import {
@@ -38,6 +39,21 @@ const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 dayjs.extend(relativeTime);
 
+const listLabel = (list: string[], value: string | number) => {
+  if (typeof value === "number") return list[value];
+  return value;
+};
+
+type UserComponentProps = {
+  additionalUserInfo?: UserBasicInfo;
+  displayName?: string;
+  isUserOnline?: boolean;
+  lastOnline?: number;
+  showAdditionaluserInformation?: boolean;
+  showMessageUser?: boolean;
+  userID?: string;
+};
+
 function UserComponent({
   additionalUserInfo,
   displayName,
@@ -46,12 +62,12 @@ function UserComponent({
   showAdditionaluserInformation,
   showMessageUser,
   userID,
-}) {
+}: UserComponentProps) {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
   const navigate = useNavigate();
 
-  const [userInfo, setUserInfo] = useState({ displayName });
+  const [userInfo, setUserInfo] = useState<UserBasicInfo>({ displayName });
   const [starterModal, setStarterModal] = useState(false);
 
   const [karmaPoints, setKarmaPoints] = useState(0);
@@ -95,12 +111,12 @@ function UserComponent({
         {(userInfo.birth_date || userInfo.gender || userInfo.pronouns) && (
           <Container className="gap8">
             {Boolean(
-              new dayjs().year() - new dayjs(userInfo.birth_date).year()
+              dayjs().year() - dayjs(userInfo.birth_date).year()
             ) && (
               <Container className="column">
                 <h6 className="fw-400">Age</h6>
                 <h6 className="grey-1 fw-400">
-                  {new dayjs().year() - new dayjs(userInfo.birth_date).year()}
+                  {dayjs().year() - dayjs(userInfo.birth_date).year()}
                 </h6>
               </Container>
             )}
@@ -126,7 +142,7 @@ function UserComponent({
               <Container className="border-all align-center px8 py4 br4">
                 <p>
                   <FontAwesomeIcon className="mr8" icon={faSchool} />
-                  {educationList[additionalUserInfo.education]}
+                  {listLabel(educationList, additionalUserInfo.education)}
                 </p>
               </Container>
             )}
@@ -134,15 +150,15 @@ function UserComponent({
               <Container className="border-all align-center px8 py4 br4">
                 <p>
                   <FontAwesomeIcon className="mr8" icon={faBaby} />
-                  {kidsList[additionalUserInfo.kids]}
+                  {listLabel(kidsList, additionalUserInfo.kids)}
                 </p>
               </Container>
             )}
             {additionalUserInfo.partying !== undefined && (
               <Container className="border-all align-center px8 py4 br4">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faGlassCheers} />
-                  {partyingList[additionalUserInfo.partying]}
+                  <FontAwesomeIcon className="mr8" icon={faChampagneGlasses} />
+                  {listLabel(partyingList, additionalUserInfo.partying)}
                 </p>
               </Container>
             )}
@@ -150,14 +166,14 @@ function UserComponent({
               <Container className="border-all align-center px8 py4 br4">
                 <p>
                   <FontAwesomeIcon className="mr8" icon={faLandmark} />
-                  {politicalBeliefsList[additionalUserInfo.politics]}
+                  {listLabel(politicalBeliefsList, additionalUserInfo.politics)}
                 </p>
               </Container>
             )}
             {additionalUserInfo.religion !== undefined && (
               <Container className="border-all align-center px8 py4 br4">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faPray} />
+                  <FontAwesomeIcon className="mr8" icon={faPersonPraying} />
                   {additionalUserInfo.religion}
                 </p>
               </Container>

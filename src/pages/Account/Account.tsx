@@ -1,16 +1,16 @@
 import React, { useContext, useEffect, useState } from "react";
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import TextArea from "react-textarea-autosize";
 import { Button, message } from "antd";
 import DatePicker from "./DatePicker";
 
-import { faBirthdayCake } from "@fortawesome/pro-duotone-svg-icons/faBirthdayCake";
-import { faEye } from "@fortawesome/pro-solid-svg-icons/faEye";
-import { faLockAlt } from "@fortawesome/pro-solid-svg-icons/faLockAlt";
-import { faMonument } from "@fortawesome/pro-light-svg-icons/faMonument";
-import { faPaperPlane } from "@fortawesome/pro-light-svg-icons/faPaperPlane";
-import { faTransgenderAlt } from "@fortawesome/pro-solid-svg-icons/faTransgenderAlt";
-import { faVenusMars } from "@fortawesome/pro-solid-svg-icons/faVenusMars";
+import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
+import { faEye } from "@fortawesome/free-solid-svg-icons";
+import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { faMonument } from "@fortawesome/free-solid-svg-icons";
+import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
+import { faTransgender } from "@fortawesome/free-solid-svg-icons";
+import { faVenusMars } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -19,6 +19,7 @@ import Page from "../../components/containers/Page";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
+import type { UserBasicInfo } from "../../types";
 
 import {
   educationList,
@@ -35,29 +36,29 @@ function AccountSection() {
   const { user, userBasicInfo, setUserBasicInfo } = useContext(UserContext);
 
   const [bio, setBio] = useState("");
-  const [birthDate, setBirthDate] = useState();
+  const [birthDate, setBirthDate] = useState<Dayjs | null>();
   const [canSeePassword, setCanSeePassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
   const [displayName, setDisplayName] = useState(
     userBasicInfo.displayName ? userBasicInfo.displayName : ""
   );
-  const [email, setEmail] = useState(user.email);
+  const [email, setEmail] = useState(user?.email || "");
   const [gender, setGender] = useState("");
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [newPassword, setNewPassword] = useState("");
   const [pronouns, setPronouns] = useState("");
-  const [userInfo, setUserInfo] = useState({});
+  const [userInfo, setUserInfo] = useState<UserBasicInfo>({});
 
-  const [education, setEducation] = useState();
-  const [kids, setKids] = useState();
-  const [partying, setPartying] = useState();
-  const [politics, setPolitics] = useState();
-  const [religion, setReligion] = useState();
+  const [education, setEducation] = useState<string | number>();
+  const [kids, setKids] = useState<string | number>();
+  const [partying, setPartying] = useState<string | number>();
+  const [politics, setPolitics] = useState<string | number>();
+  const [religion, setReligion] = useState<string | number>();
 
-  const setAccountInfo = (userInfo) => {
+  const setAccountInfo = (userInfo: UserBasicInfo) => {
     if (userInfo.bio) setBio(userInfo.bio);
-    if (userInfo.birth_date) setBirthDate(new dayjs(userInfo.birth_date));
+    if (userInfo.birth_date) setBirthDate(dayjs(userInfo.birth_date));
     if (userInfo.education !== undefined) setEducation(userInfo.education);
     if (userInfo.gender) setGender(userInfo.gender);
     if (userInfo.kids !== undefined) setKids(userInfo.kids);
@@ -73,7 +74,7 @@ function AccountSection() {
     getUser((userInfo) => {
       if (isMounted()) setAccountInfo(userInfo);
       if (userInfo && isMounted()) setUserInfo(userInfo);
-    }, user.uid);
+    }, user?.uid);
   }, [isMounted, user]);
 
   return (
@@ -131,7 +132,7 @@ function AccountSection() {
                   <FontAwesomeIcon className="grey-5 mr8" icon={faVenusMars} />
                   <FontAwesomeIcon
                     className="grey-5 mr8"
-                    icon={faTransgenderAlt}
+                    icon={faTransgender}
                   />
                   <input
                     className="x-fill no-border bg-grey-4 br4"
@@ -159,7 +160,7 @@ function AccountSection() {
                   <FontAwesomeIcon className="grey-5 mr8" icon={faVenusMars} />
                   <FontAwesomeIcon
                     className="grey-5 mr8"
-                    icon={faTransgenderAlt}
+                    icon={faTransgender}
                   />
                   <input
                     autoComplete="off"
@@ -201,7 +202,7 @@ function AccountSection() {
               <Container className="column pr8 mb16">
                 <Container className="align-center justify-start py8">
                   <p className="mr8 mb8">Birthday</p>
-                  <FontAwesomeIcon className="grey-5" icon={faBirthdayCake} />
+                  <FontAwesomeIcon className="grey-5" icon={faCakeCandles} />
                 </Container>
 
                 <Container className="align-center">
@@ -214,9 +215,9 @@ function AccountSection() {
                     format="YYYY/MM/DD"
                     onChange={(dateString) => {
                       if (!dateString) return setBirthDate(null);
-                      const date = new dayjs(dateString);
+                      const date = dayjs(dateString);
 
-                      const diffInYears = new dayjs().diff(date) / 31536000000;
+                      const diffInYears = dayjs().diff(date) / 31536000000;
                       if (diffInYears > 11) setBirthDate(date);
                       else
                         message.error(
@@ -370,7 +371,7 @@ function AccountSection() {
               >
                 <p className="mb8">New Password</p>
                 <Container className="full-center bg-grey-4 py4 px8 br4">
-                  <FontAwesomeIcon className="grey-5 mr8" icon={faLockAlt} />
+                  <FontAwesomeIcon className="grey-5 mr8" icon={faLock} />
 
                   <input
                     autoComplete="off"
@@ -391,7 +392,7 @@ function AccountSection() {
                 <p className="mb8">Confirm Password</p>
                 <Container className="align-center">
                   <Container className="flex-fill full-center bg-grey-4 py4 px8 br4">
-                    <FontAwesomeIcon className="grey-5 mr8" icon={faLockAlt} />
+                    <FontAwesomeIcon className="grey-5 mr8" icon={faLock} />
                     <input
                       autoComplete="off"
                       className="x-fill no-border bg-grey-4 br4"
@@ -459,8 +460,7 @@ function AccountSection() {
             <button
               className="button-1 grey-1"
               onClick={() => setDeleteAccountModal(true)}
-              size="large"
-              type="text"
+              type="button"
             >
               Delete Account and All Data
             </button>

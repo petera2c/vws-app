@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import ReactGA from "react-ga";
 import { Helmet } from "react-helmet";
 
 import Container from "../Container";
+
+type PageProps = {
+  children?: React.ReactNode;
+  className?: string;
+  description?: string;
+  id?: string;
+  keywords?: string;
+  style?: React.CSSProperties;
+  title?: string;
+};
 
 function Page({
   children,
@@ -13,7 +22,7 @@ function Page({
   keywords,
   style,
   title,
-}) {
+}: PageProps) {
   const { pathname, search } = useLocation();
 
   const [description2, setDescription2] = useState("");
@@ -21,9 +30,8 @@ function Page({
   const [title2, settitle2] = useState("");
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") {
-      ReactGA.initialize("UA-140815372-2");
-      ReactGA.pageview(pathname);
+    if (process.env.NODE_ENV !== "development" && window.gtag) {
+      window.gtag("event", "page_view", { page_path: pathname });
     }
 
     import("./util").then((functions) => {

@@ -6,21 +6,23 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../../../config/db_init";
+import type { NavigateFunction } from "react-router-dom";
+import type { Conversation, UserBasicInfo } from "../../../types";
 
 export const saveGroup = async (
-  chatNameString,
-  existingUsers,
-  groupChatEditting,
-  navigate,
-  userID,
-  users
+  chatNameString: string,
+  existingUsers: UserBasicInfo[],
+  groupChatEditting: Conversation | undefined,
+  navigate: NavigateFunction,
+  userID: string,
+  users: UserBasicInfo[]
 ) => {
   const sortedMemberIDs = [
     ...users.map((user) => user.id),
     ...existingUsers.map((user) => user.id),
   ].sort();
 
-  let conversationDoc;
+  let conversationDoc: { id: string } | undefined;
 
   if (groupChatEditting) {
     await updateDoc(doc(db, "conversations", groupChatEditting.id), {
@@ -28,9 +30,10 @@ export const saveGroup = async (
       members: sortedMemberIDs,
     });
   } else {
-    let tempHasSeenObject = {};
+    let tempHasSeenObject: Record<string, boolean> = {};
     for (let index in sortedMemberIDs) {
-      tempHasSeenObject[sortedMemberIDs[index]] = false;
+      const memberID = sortedMemberIDs[index];
+      if (memberID) tempHasSeenObject[memberID] = false;
     }
 
     conversationDoc = await addDoc(collection(db, "conversations"), {
@@ -44,5 +47,5 @@ export const saveGroup = async (
     });
   }
 
-  if (!groupChatEditting) navigate("/chat?" + conversationDoc.id);
+  if (!groupChatEditting && conversationDoc) navigate("/chat?" + conversationDoc.id);
 };

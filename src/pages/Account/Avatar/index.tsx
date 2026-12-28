@@ -1,14 +1,14 @@
 import React, { useContext, useEffect, useState } from "react";
 import loadable from "@loadable/component";
 
-import { faCut } from "@fortawesome/pro-duotone-svg-icons/faCut";
-import { faEye } from "@fortawesome/pro-duotone-svg-icons/faEye";
-import { faHatWinter } from "@fortawesome/pro-duotone-svg-icons/faHatWinter";
-import { faLips } from "@fortawesome/pro-duotone-svg-icons/faLips";
-import { faPalette } from "@fortawesome/pro-duotone-svg-icons/faPalette";
-import { faPencil } from "@fortawesome/pro-duotone-svg-icons/faPencil";
-import { faSunglasses } from "@fortawesome/pro-duotone-svg-icons/faSunglasses";
-import { faUserTie } from "@fortawesome/pro-duotone-svg-icons/faUserTie";
+import { faScissors } from "@fortawesome/free-solid-svg-icons";
+import { faEye } from "@fortawesome/free-solid-svg-icons";
+import { faHatCowboy } from "@fortawesome/free-solid-svg-icons";
+import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
+import { faPalette } from "@fortawesome/free-solid-svg-icons";
+import { faPencil } from "@fortawesome/free-solid-svg-icons";
+import { faGlasses } from "@fortawesome/free-solid-svg-icons";
+import { faUserTie } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../../components/containers/Container";
@@ -16,6 +16,16 @@ import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 
 import { UserContext } from "../../../context";
+import type { Avatar as AvatarInfo } from "../../../types";
+import {
+  toAccessoriesType,
+  toClotheType,
+  toEyeType,
+  toEyebrowType,
+  toFacialHairType,
+  toMouthType,
+  toTopType,
+} from "../../../components/views/MakeAvatar/avatarOption";
 
 import { getUserBasicInfo, useIsMounted } from "../../../util";
 import {
@@ -32,14 +42,14 @@ import {
   topArray,
 } from "./util";
 
-const Avatar = loadable(() => import("avataaars"));
+const Avatar = loadable(() => import("@gamepark/avataaars"));
 
 function AvatarSection() {
   const isMounted = useIsMounted();
   const { setUserBasicInfo, user } = useContext(UserContext);
 
   const [activeSection, setActiveSection] = useState(0);
-  const [avatar, setAvatar] = useState({});
+  const [avatar, setAvatar] = useState<AvatarInfo>({});
   const sectionsArray = [
     topArray,
     accessoriesArray,
@@ -56,7 +66,7 @@ function AvatarSection() {
     getUserBasicInfo((userInfo) => {
       if (userInfo && userInfo.avatar && isMounted())
         setAvatar(userInfo.avatar);
-    }, user.uid);
+    }, user?.uid);
   }, [isMounted, setAvatar, user]);
 
   return (
@@ -75,7 +85,7 @@ function AvatarSection() {
                 }
                 onClick={() => setActiveSection(0)}
               >
-                <FontAwesomeIcon icon={faHatWinter} />
+                <FontAwesomeIcon icon={faHatCowboy} />
                 Hair
               </button>
               <button
@@ -85,7 +95,7 @@ function AvatarSection() {
                 }
                 onClick={() => setActiveSection(1)}
               >
-                <FontAwesomeIcon icon={faSunglasses} />
+                <FontAwesomeIcon icon={faGlasses} />
                 Accessories
               </button>
               <button
@@ -105,7 +115,7 @@ function AvatarSection() {
                 }
                 onClick={() => setActiveSection(3)}
               >
-                <FontAwesomeIcon icon={faCut} />
+                <FontAwesomeIcon icon={faScissors} />
                 Facial Hair
               </button>
               <button
@@ -145,7 +155,7 @@ function AvatarSection() {
                 }
                 onClick={() => setActiveSection(7)}
               >
-                <FontAwesomeIcon icon={faLips} />
+                <FontAwesomeIcon icon={faFaceSmile} />
                 Mouth
               </button>
               <button
@@ -168,13 +178,15 @@ function AvatarSection() {
                       (index !== sectionsArray[activeSection].length - 1
                         ? "border-bottom "
                         : " ") +
-                      (obj.value === avatar[getActiveSection(activeSection)]
+                      (obj.value ===
+                      avatar[getActiveSection(activeSection) || "topType"]
                         ? "blue"
                         : "")
                     }
                     onClick={() => {
-                      avatar[getActiveSection(activeSection)] = obj.value;
-                      setAvatar({ ...avatar });
+                      const field = getActiveSection(activeSection);
+                      if (!field) return;
+                      setAvatar({ ...avatar, [field]: obj.value });
                     }}
                   >
                     {obj.name}
@@ -185,21 +197,21 @@ function AvatarSection() {
           </Container>
           <Container className="align-center justify-between mt16">
             <Avatar
-              avatarStyle={"Circle"}
-              topType={avatar.topType}
-              accessoriesType={avatar.accessoriesType}
+              circle
+              topType={toTopType(avatar.topType)}
+              accessoriesType={toAccessoriesType(avatar.accessoriesType)}
               hairColor={avatar.hairColor}
-              facialHairType={avatar.facialHairType}
-              clotheType={avatar.clotheType}
-              eyeType={avatar.eyeType}
-              eyebrowType={avatar.eyebrowType}
-              mouthType={avatar.mouthType}
+              facialHairType={toFacialHairType(avatar.facialHairType)}
+              clotheType={toClotheType(avatar.clotheType)}
+              eyeType={toEyeType(avatar.eyeType)}
+              eyebrowType={toEyebrowType(avatar.eyebrowType)}
+              mouthType={toMouthType(avatar.mouthType)}
               skinColor={avatar.skinColor}
               style={{ width: "100px", height: "100px" }}
             />
             <button
               className="button-2 px16 py8 br4"
-              onClick={() => saveAvatar(avatar, setUserBasicInfo, user.uid)}
+              onClick={() => saveAvatar(avatar, setUserBasicInfo, user?.uid)}
             >
               Save Avatar
             </button>

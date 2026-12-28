@@ -2,14 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, Space } from "antd";
 
-import { faBirthdayCake } from "@fortawesome/pro-duotone-svg-icons/faBirthdayCake";
+import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
 
 import { getIsMobileOrTablet, useIsMounted } from "../../../util";
 
-function BirthdayModal({ close }) {
+function BirthdayModal({ close }: { close: () => void }) {
   const isMounted = useIsMounted();
 
   const [canClose, setCanClose] = useState(false);
@@ -49,21 +49,21 @@ function BirthdayModal({ close }) {
             </Button>
           </Link>
           <Space>
-            <FontAwesomeIcon className="blue" icon={faBirthdayCake} size="5x" />
+            <FontAwesomeIcon className="blue" icon={faCakeCandles} size="5x" />
             <FontAwesomeIcon
               className="purple"
-              icon={faBirthdayCake}
+              icon={faCakeCandles}
               size="5x"
             />
             <FontAwesomeIcon
               className="orange"
-              icon={faBirthdayCake}
+              icon={faCakeCandles}
               size="5x"
             />
-            <FontAwesomeIcon className="red" icon={faBirthdayCake} size="5x" />
+            <FontAwesomeIcon className="red" icon={faCakeCandles} size="5x" />
             <FontAwesomeIcon
               className="green"
-              icon={faBirthdayCake}
+              icon={faCakeCandles}
               size="5x"
             />
           </Space>

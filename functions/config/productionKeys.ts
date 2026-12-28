@@ -1,11 +1,20 @@
-const functions = require("firebase-functions");
+const functions = require("firebase-functions/v1");
 
-module.exports = {
-  amazonAccessKeyID: functions.config().secret.amazon_access_key_id,
-  amazonSecretAccessKey: functions.config().secret.amazon_secret_access_key,
-  amazonBucket: functions.config().secret.amazon_bucket,
-  sendGridApiKey: functions.config().secret.sendgrid_api_key,
+const readConfig = () => {
+  try {
+    return functions.config();
+  } catch (error) {
+    console.log("functions.config() is unavailable", error);
+    return {};
+  }
 };
 
-// firebase functions:config:set secret.sendgrid_api_key="THE API KEY"
-// functions.config().secret.API_KEY
+const config = readConfig();
+const secret = config.secret || {};
+
+module.exports = {
+  amazonAccessKeyID: secret.amazon_access_key_id || "",
+  amazonSecretAccessKey: secret.amazon_secret_access_key || "",
+  amazonBucket: secret.amazon_bucket || "",
+  sendGridApiKey: secret.sendgrid_api_key || "",
+};

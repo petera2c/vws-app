@@ -1,7 +1,10 @@
 const admin = require("firebase-admin");
-const { sendMobilePushNotifications } = require("./notification");
+import type { EventContext, QueryDocumentSnapshot } from "../firebaseTypes";
 
-const messagesListener = async (messageDoc, context) => {
+const messagesListener = async (
+  messageDoc: QueryDocumentSnapshot,
+  context: EventContext
+) => {
   const { conversationID } = context.params;
 
   if (messageDoc.data().is_notice) return;
@@ -32,16 +35,6 @@ const messagesListener = async (messageDoc, context) => {
         .collection("unread_conversations_count")
         .doc(conversation.members[index])
         .set({ count: admin.firestore.FieldValue.increment(1) });
-      admin
-        .database()
-        .ref("status/" + conversation.members[index])
-        .once("value", (doc) => {
-          if (!doc.val() || (doc.val() && doc.val().state !== "online"))
-            sendMobilePushNotifications(
-              "You have a new message!",
-              conversation.members[index]
-            );
-        });
     }
   }
 

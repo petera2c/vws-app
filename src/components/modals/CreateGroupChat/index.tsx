@@ -5,15 +5,19 @@ import loadable from "@loadable/component";
 import { Divider, message } from "antd";
 import algoliasearch from "algoliasearch";
 
-import { faTimes } from "@fortawesome/pro-solid-svg-icons/faTimes";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
 import KarmaBadge from "../../views/KarmaBadge";
 
 import { UserContext } from "../../../context";
+import type { Dispatch, SetStateAction } from "react";
+import type { DatabaseReference } from "firebase/database";
+import type { UserBasicInfo } from "../../../types";
 
 import { getIsUserOnline, getUserBasicInfo, useIsMounted } from "../../../util";
+import { searchUsers } from "../../../pages/Search/util";
 import { saveGroup } from "./util";
 const MakeAvatar = loadable(() => import("../../views/MakeAvatar"));
 
@@ -25,7 +29,18 @@ const searchClient = algoliasearch(
 const usersIndex = searchClient.initIndex("users");
 const GROUP_MAX = 5;
 
-function GroupChatCreateModal({ close, groupChatEditting }) {
+function GroupChatCreateModal({
+  close,
+  groupChatEditting,
+}: {
+  close: () => void;
+  groupChatEditting?: {
+    chat_name?: string;
+    group_owner?: string;
+    id?: string;
+    members?: string[];
+  };
+}) {
   const isMounted = useIsMounted();
   const navigate = useNavigate();
   const { userBasicInfo } = useContext(UserContext);
@@ -35,9 +50,11 @@ function GroupChatCreateModal({ close, groupChatEditting }) {
       ? groupChatEditting.chat_name
       : ""
   );
-  const [existingUsers, setExistingUsers] = useState([]);
-  const [users, setUsers] = useState(groupChatEditting ? [] : [userBasicInfo]);
-  const [hits, setHits] = useState([]);
+  const [existingUsers, setExistingUsers] = useState<UserBasicInfo[]>([]);
+  const [users, setUsers] = useState<UserBasicInfo[]>(
+    groupChatEditting ? [] : [userBasicInfo]
+  );
+  const [hits, setHits] = useState<UserBasicInfo[]>([]);
   const [userSearchString, setUserSearchString] = useState("");
 
   useEffect(() => {
@@ -112,6 +129,9 @@ function GroupChatCreateModal({ close, groupChatEditting }) {
                     })
                     .then(({ hits }) => {
                       setHits(hits);
+                    })
+                    .catch(() => {
+                      searchUsers(e.target.value, setHits);
                     });
                 }}
                 placeholder="Search for people to add by name or their ID"
@@ -164,7 +184,7 @@ function GroupChatCreateModal({ close, groupChatEditting }) {
                               );
                             }
 
-                            setUsers((users) => {
+                            setUsers((users: UserBasicInfo[]) => {
                               users.splice(
                                 users.findIndex(
                                   (user2) => user2.id === user.id
@@ -192,7 +212,7 @@ function GroupChatCreateModal({ close, groupChatEditting }) {
                             noTooltip={true}
                             userBasicInfo={user}
                           />
-                          <FontAwesomeIcon icon={faTimes} />
+                          <FontAwesomeIcon icon={faXmark} />
                         </button>
                       );
                     })}
@@ -234,9 +254,20 @@ function GroupChatCreateModal({ close, groupChatEditting }) {
   );
 }
 
-function HitDisplay({ existingUsers, hit, setUsers }) {
+function HitDisplay({
+  existingUsers,
+  hit,
+  setUsers,
+}: {
+  existingUsers: UserBasicInfo[];
+  hit: UserBasicInfo;
+  setUsers: Dispatch<SetStateAction<UserBasicInfo[]>>;
+}) {
   const isMounted = useIsMounted();
-  const [userBasicInfo, setUserBasicInfo] = useState();
+  const [userBasicInfo, setUserBasicInfo] = useState<{
+    displayName?: string;
+    id?: string;
+  }>();
 
   useEffect(() => {
     getUserBasicInfo((userBasicInfo) => {
@@ -248,7 +279,7 @@ function HitDisplay({ existingUsers, hit, setUsers }) {
     <Container
       className="button-8 align-center gap8"
       onClick={() => {
-        setUsers((users) => {
+        setUsers((users: UserBasicInfo[]) => {
           if (existingUsers.length + users.length >= GROUP_MAX) {
             message.info(`Groups can have a max of ${GROUP_MAX} people!`);
             return users;
@@ -286,12 +317,22 @@ function DisplayExistingUser({
   setExistingUsers,
   user,
   userBasicInfo,
+}: {
+  groupChatEditting?: {
+    chat_name?: string;
+    group_owner?: string;
+    id?: string;
+    members?: string[];
+  };
+  setExistingUsers: Dispatch<SetStateAction<UserBasicInfo[]>>;
+  user: UserBasicInfo;
+  userBasicInfo: UserBasicInfo;
 }) {
   const isMounted = useIsMounted();
   const [isUserOnline, setIsUserOnline] = useState(false);
 
   useEffect(() => {
-    let isUserOnlineSubscribe;
+    let isUserOnlineSubscribe: DatabaseReference | undefined;
 
     isUserOnlineSubscribe = getIsUserOnline((isUserOnlineObj) => {
       if (isUserOnlineObj && isUserOnlineObj.state && isMounted()) {
@@ -325,13 +366,13 @@ function DisplayExistingUser({
       {groupChatEditting && groupChatEditting.group_owner === userBasicInfo.id && (
         <FontAwesomeIcon
           className="button-9"
-          icon={faTimes}
+          icon={faXmark}
           onClick={() => {
             if (user.id === userBasicInfo.id) {
               return message.error("You can not remove yourself.");
             }
 
-            setExistingUsers((users) => {
+            setExistingUsers((users: UserBasicInfo[]) => {
               users.splice(
                 users.findIndex((user2) => user2.id === user.id),
                 1

@@ -4,20 +4,21 @@ import useState from "react-usestateref";
 import { sendEmailVerification } from "firebase/auth";
 import { Button, Dropdown, message } from "antd";
 
-import { faBell } from "@fortawesome/pro-duotone-svg-icons/faBell";
-import { faChartNetwork } from "@fortawesome/pro-solid-svg-icons/faChartNetwork";
-import { faChevronDown } from "@fortawesome/pro-solid-svg-icons/faChevronDown";
-import { faCog } from "@fortawesome/pro-duotone-svg-icons/faCog";
-import { faComments } from "@fortawesome/pro-duotone-svg-icons/faComments";
-import { faHouse } from "@fortawesome/pro-duotone-svg-icons/faHouse";
-import { faSearch } from "@fortawesome/pro-solid-svg-icons/faSearch";
-import { faSignOut } from "@fortawesome/pro-duotone-svg-icons/faSignOut";
-import { faTimes } from "@fortawesome/pro-solid-svg-icons/faTimes";
-import { faUser } from "@fortawesome/pro-duotone-svg-icons/faUser";
-import { faUserAstronaut } from "@fortawesome/pro-duotone-svg-icons/faUserAstronaut";
+import { faBell } from "@fortawesome/free-solid-svg-icons";
+import { faCircleNodes } from "@fortawesome/free-solid-svg-icons";
+import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import { faGear } from "@fortawesome/free-solid-svg-icons";
+import { faComments } from "@fortawesome/free-solid-svg-icons";
+import { faHouse } from "@fortawesome/free-solid-svg-icons";
+import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
+import { faUserAstronaut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { UserContext } from "../../context";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { isPageActive, useIsMounted, signOut2 } from "../../util";
 import {
   conversationsListener,
@@ -44,12 +45,11 @@ function Header() {
   const { user, userBasicInfo } = useContext(UserContext);
 
   const [activeModal, setActiveModal] = useState("");
-  const [isUserInQueue, setIsUserInQueue, isUserInQueueRef] = useState();
+  const [isUserInQueue, setIsUserInQueue, isUserInQueueRef] = useState<boolean>();
   const [notificationCounter, setNotificationCounter] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [showFeedbackContainer, setShowFeedbackContainer] = useState(false);
-  const [showMobileAppDownload, setShowMobileAppDownload] = useState(false);
-  const [unreadConversationsCount, setUnreadConversationsCount] = useState();
+  const [unreadConversationsCount, setUnreadConversationsCount] = useState<number>();
 
   const [ventSearchString, setVentSearchString] = useState(
     pathname.substring(0, 7) === "/search"
@@ -58,10 +58,10 @@ function Header() {
   );
 
   useEffect(() => {
-    let conversationsUnsubscribe;
-    let isUserInQueueUnsubscribe;
-    let newConversationsListenerUnsubscribe;
-    let newNotificationsListenerUnsubscribe;
+    let conversationsUnsubscribe: (() => void) | undefined;
+    let isUserInQueueUnsubscribe: (() => void) | undefined;
+    let newConversationsListenerUnsubscribe: (() => void) | undefined;
+    let newNotificationsListenerUnsubscribe: (() => void) | undefined;
 
     if (user) {
       if (pathname === "/chat")
@@ -171,7 +171,7 @@ function Header() {
               </Link>
             </Container>
             <Container className="full-center bg-grey-4 py4 px8 br4">
-              <FontAwesomeIcon className="grey-5 mr8" icon={faSearch} />
+              <FontAwesomeIcon className="grey-5 mr8" icon={faMagnifyingGlass} />
               <input
                 autoFocus={
                   pathname.substring(0, 7) === "/search" ? true : false
@@ -182,7 +182,7 @@ function Header() {
 
                   if (
                     e.target.value ||
-                    (!e.target.value && pathname === "search")
+                    (!e.target.value && pathname === "/search")
                   )
                     navigate("/search?" + e.target.value);
                 }}
@@ -220,7 +220,7 @@ function Header() {
                   overlay={
                     <div className="bg-white shadow-2 pa8 br8">
                       <AccountLink
-                        icon={faChartNetwork}
+                        icon={faCircleNodes}
                         link="/profile"
                         pathname={pathname}
                         text="My Public Profile"
@@ -238,13 +238,13 @@ function Header() {
                         text="Avatar"
                       />
                       <AccountLink
-                        icon={faCog}
+                        icon={faGear}
                         link="/settings"
                         pathname={pathname}
                         text="Notification Settings"
                       />
                       <AccountLink
-                        icon={faSignOut}
+                        icon={faRightFromBracket}
                         onClick={() => {
                           signOut2(user.uid);
                         }}
@@ -316,37 +316,6 @@ function Header() {
             )}
           </Container>
         </Container>
-        {showMobileAppDownload && (
-          <Container className="full-center border-top gap8 pa8">
-            <Container className="full-center gap8">
-              <p className="fs-22 tac primary">
-                Download the Mobile App and give us a 5 star rating pretty
-                please 🙏🙌🙏
-              </p>
-              <a
-                className="button-4 fs-22 bold primary border-bottom"
-                href="https://apps.apple.com/us/app/vent-with-strangers/id1509120090"
-                rel="noreferrer"
-                target="_blank"
-              >
-                Apple
-              </a>
-              <a
-                className="button-4 fs-22 bold primary border-bottom"
-                href="https://play.google.com/store/apps/details?id=com.commontech.ventwithstrangers"
-                rel="noreferrer"
-                target="_blank"
-              >
-                Android
-              </a>
-            </Container>
-            <FontAwesomeIcon
-              className="button-9"
-              icon={faTimes}
-              onClick={() => setShowMobileAppDownload(false)}
-            />
-          </Container>
-        )}
         {showFeedbackContainer && (
           <Container className="full-center border-top gap8 pa8">
             <a
@@ -359,7 +328,7 @@ function Header() {
             </a>
             <FontAwesomeIcon
               className="button-9"
-              icon={faTimes}
+              icon={faXmark}
               onClick={() => setShowFeedbackContainer(false)}
             />
           </Container>
@@ -401,7 +370,15 @@ function Header() {
   );
 }
 
-function AccountLink({ icon, link, onClick, pathname, text }) {
+type AccountLinkProps = {
+  icon: IconDefinition;
+  link?: string;
+  onClick?: () => void;
+  pathname: string;
+  text: string;
+};
+
+function AccountLink({ icon, link, onClick, pathname, text }: AccountLinkProps) {
   if (link)
     return (
       <Link

@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 import Container from "../../components/containers/Container";
 import NewVentComponent from "../../components/NewVent";
@@ -11,10 +11,12 @@ import { UserContext } from "../../context";
 
 function NewVentPage() {
   const location = useLocation();
+  const { id } = useParams();
 
   const { user } = useContext(UserContext);
 
   const { search } = location;
+  const ventID = id || (search ? search.substring(1) : null);
   const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ function NewVentPage() {
     <Page className="pa16">
       <Container>
         <Container className="flex-fill">
-          <NewVentComponent ventID={search ? search.substring(1) : null} />
+          <NewVentComponent ventID={ventID} />
         </Container>
         <SubscribeColumn slot="3872937497" />
       </Container>

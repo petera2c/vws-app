@@ -6,6 +6,7 @@ import {
   orderBy,
   query,
   startAfter,
+  where,
 } from "firebase/firestore";
 import {
   endAt,
@@ -17,19 +18,24 @@ import {
 } from "firebase/database";
 import { db, db2 } from "../../config/db_init";
 import { getEndAtValueTimestamp } from "../../util";
+import type { User } from "firebase/auth";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, Vent } from "../../types";
+import type { DataSnapshot } from "firebase/database";
+import type { QuerySnapshot, DocumentData } from "firebase/firestore";
 
 export const getVents = async (
-  isMounted,
-  setCanLoadMore,
-  setVents,
-  user,
-  vents,
-  whatPage
+  isMounted: IsMounted,
+  setCanLoadMore: Dispatch<SetStateAction<boolean>>,
+  setVents: Dispatch<SetStateAction<Vent[]>>,
+  user: User | undefined,
+  vents: Vent[] | undefined,
+  whatPage: string
 ) => {
   let startAt = getEndAtValueTimestamp(vents);
 
-  let snapshot;
-  let snapshotRTDB;
+  let snapshot: QuerySnapshot<DocumentData> | { docs: QuerySnapshot<DocumentData>["docs"] } | undefined;
+  let snapshotRTDB: DataSnapshot | undefined;
   if (whatPage === "recent") {
     snapshot = await getDocs(
       query(
@@ -73,6 +79,10 @@ export const getVents = async (
         limit(10)
       )
     );
+
+    if ((!snapshot.docs || snapshot.docs.length === 0) && !vents) {
+      snapshot = await getTrendingFallback(whatPage);
+    }
   }
   if (!isMounted()) return;
 
@@ -93,7 +103,7 @@ export const getVents = async (
       return setVents(newVents);
     }
   } else if (snapshotRTDB && snapshotRTDB.val()) {
-    let newVents = [];
+    let newVents: Vent[] = [];
 
     snapshotRTDB.forEach((data) => {
       newVents.unshift({
@@ -121,7 +131,33 @@ export const getVents = async (
   } else return setCanLoadMore(false);
 };
 
-export const getWhatPage = (pathname) => {
+const getTrendingWindowMs = (whatPage: string) => {
+  if (whatPage === "trending-week") return 7 * 24 * 60 * 60 * 1000;
+  if (whatPage === "trending-month") return 30 * 24 * 60 * 60 * 1000;
+  return 24 * 60 * 60 * 1000;
+};
+
+const getTrendingFallback = async (whatPage: string) => {
+  const snapshot = await getDocs(
+    query(
+      collection(db, "vents"),
+      where("server_timestamp", ">=", Date.now() - getTrendingWindowMs(whatPage)),
+      orderBy("server_timestamp", "desc"),
+      limit(30)
+    )
+  );
+
+  const docs = [...snapshot.docs].sort((a, b) => {
+    const aScore = (a.data().like_counter || 0) + (a.data().comment_counter || 0);
+    const bScore = (b.data().like_counter || 0) + (b.data().comment_counter || 0);
+    if (bScore !== aScore) return bScore - aScore;
+    return (b.data().server_timestamp || 0) - (a.data().server_timestamp || 0);
+  });
+
+  return { docs: docs.slice(0, 10) };
+};
+
+export const getWhatPage = (pathname: string) => {
   if (pathname === "/") return "recent";
   else if (pathname === "/my-feed") return "my-feed";
   else if (pathname === "/recent") return "recent";
@@ -133,9 +169,9 @@ export const getWhatPage = (pathname) => {
 };
 
 export const newVentListener = (
-  isMounted,
-  setWaitingVents,
-  whatPage,
+  isMounted: IsMounted,
+  setWaitingVents: Dispatch<SetStateAction<Vent[]>>,
+  whatPage: string,
   first = true
 ) => {
   if (whatPage !== "recent") return;

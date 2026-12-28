@@ -9,11 +9,11 @@ import Vent from "../../../components/Vent";
 import { getIsMobileOrTablet } from "../../../util";
 import { getMeta } from "./util";
 
-const getVentIdFromURL = (pathname) => {
+const getVentIdFromURL = (pathname: string) => {
   if (pathname) {
     const ventIdStart = pathname.slice(6, pathname.length);
     let ventID = "";
-    for (let index in ventIdStart) {
+    for (let index = 0; index < ventIdStart.length; index++) {
       if (ventIdStart[index] === "/") break;
       ventID += ventIdStart[index];
     }
@@ -27,13 +27,18 @@ function VentPage() {
   const { pathname } = location;
 
   const [title, setTitle] = useState("");
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
-  const [ventFound, setVentFound] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [ventFound, setVentFound] = useState<boolean>();
 
   const objectFromMetaData = getMeta("vent-data");
   let ventFromMeta;
-  if (objectFromMetaData && objectFromMetaData !== "vent-data-example")
-    ventFromMeta = JSON.parse(objectFromMetaData);
+  if (objectFromMetaData && objectFromMetaData !== "vent-data-example") {
+    try {
+      ventFromMeta = JSON.parse(objectFromMetaData);
+    } catch {
+      ventFromMeta = null;
+    }
+  }
 
   const regexMatch = getVentIdFromURL(pathname);
   let ventID;
@@ -49,7 +54,7 @@ function VentPage() {
     <Page className="px16 pt16" title={title}>
       <Container>
         {ventFound === false && <h4>Vent Not Found</h4>}
-        {ventFound === undefined && ventID && (
+        {ventFound !== false && ventID && (
           <Container
             className="column flex-fill"
             style={{ maxWidth: isMobileOrTablet ? "" : "calc(100% - 316px)" }}

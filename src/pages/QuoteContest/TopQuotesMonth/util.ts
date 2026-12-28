@@ -1,8 +1,13 @@
 import { getDocs, collection, orderBy, query, where } from "firebase/firestore";
 import { db } from "../../../config/db_init";
 import dayjs from "dayjs";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted, Quote } from "../../../types";
 
-export const getQuotes = async (isMounted, setQuotes) => {
+export const getQuotes = async (
+  isMounted: IsMounted,
+  setQuotes: Dispatch<SetStateAction<Quote[]>>
+) => {
   const snapshot = await getDocs(
     query(
       collection(db, "quotes"),

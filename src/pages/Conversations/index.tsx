@@ -11,6 +11,7 @@ import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
 
 import { UserContext } from "../../context";
+import type { Conversation } from "../../types";
 
 import {
   getIsMobileOrTablet,
@@ -27,16 +28,24 @@ function Conversations() {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
 
-  const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState();
-  const [activeConversation, setActiveConversation] = useState();
+  const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState<
+    { displayName?: string; id?: string }[]
+  >();
+  const [activeConversation, setActiveConversation] = useState<{
+    chat_name?: string;
+    id?: string;
+    is_group?: boolean;
+    members?: string[];
+  }>();
   const [canLoadMore, setCanLoadMore] = useState(true);
-  const [conversations, setConversations] = useState([]);
-  const [groupChatEditting, setGroupChatEditting] = useState();
-  const [isCreateGroupModalVisible, setIsCreateGroupModalVisible] = useState();
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [groupChatEditting, setGroupChatEditting] = useState<unknown>();
+  const [isCreateGroupModalVisible, setIsCreateGroupModalVisible] =
+    useState<boolean>();
   const [starterModal, setStarterModal] = useState(!user);
 
   useEffect(() => {
-    let newMessageListenerUnsubscribe;
+    let newMessageListenerUnsubscribe: (() => void) | undefined;
 
     if (user) {
       setStarterModal(false);
@@ -199,7 +208,7 @@ function Conversations() {
   );
 }
 
-let temp;
+let temp: typeof Conversations | undefined;
 
 if (!getIsMobileOrTablet()) temp = Conversations;
 else temp = MobileIndex;

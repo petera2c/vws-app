@@ -2,13 +2,18 @@ import React, { useState } from "react";
 import { Picker } from "emoji-mart";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSmileBeam } from "@fortawesome/pro-regular-svg-icons/faSmileBeam";
+import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
 
 import HandleOutsideClick from "../containers/HandleOutsideClick";
 
-function Emoji({ handleChange, top }) {
+type EmojiProps = {
+  handleChange: (value: string) => void;
+  top?: boolean;
+};
+
+function Emoji({ handleChange, top }: EmojiProps) {
   const [displayEmojiDropdown, setDisplayEmojiDropdown] = useState(false);
-  let style = {
+  let style: React.CSSProperties = {
     position: "absolute",
     top: "100%",
     right: 0,
@@ -31,13 +36,13 @@ function Emoji({ handleChange, top }) {
       close={setDisplayEmojiDropdown}
     >
       <button onClick={() => setDisplayEmojiDropdown(!displayEmojiDropdown)}>
-        <FontAwesomeIcon className="grey-5" icon={faSmileBeam} />
+        <FontAwesomeIcon className="grey-5" icon={faFaceSmile} />
       </button>
       <div style={style}>
         <Picker
           onSelect={(emojiObject) => {
             setDisplayEmojiDropdown(false);
-            handleChange(emojiObject.native);
+            if ("native" in emojiObject) handleChange(emojiObject.native);
           }}
         />
       </div>

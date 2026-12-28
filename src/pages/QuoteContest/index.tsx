@@ -4,8 +4,8 @@ import TextArea from "react-textarea-autosize";
 import dayjs from "dayjs";
 import { Button, message } from "antd";
 
-import { faChevronCircleUp } from "@fortawesome/pro-solid-svg-icons/faChevronCircleUp";
-import { faQuoteLeft } from "@fortawesome/pro-duotone-svg-icons/faQuoteLeft";
+import { faCircleChevronUp } from "@fortawesome/free-solid-svg-icons";
+import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -15,6 +15,9 @@ import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
+import type { User } from "firebase/auth";
+import type { Dispatch, SetStateAction } from "react";
+import type { Quote } from "../../types";
 
 import {
   calculateKarma,
@@ -43,19 +46,19 @@ function QuoteContestPage() {
 
   const [canLoadMoreQuotes, setCanLoadMoreQuotes] = useState(true);
   const [canUserCreateQuote, setCanUserCreateQuote] = useState(true);
-  const [contestTimeLeft, setContestTimeLeft] = useState();
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [contestTimeLeft, setContestTimeLeft] = useState<number>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [myQuote, setMyQuote] = useState("");
-  const [quoteID, setQuoteID] = useState();
-  const [quotes, setQuotes] = useState([]);
-  const [starterModal, setStarterModal] = useState();
+  const [quoteID, setQuoteID] = useState<string>();
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [starterModal, setStarterModal] = useState<boolean | string>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
 
     if (user) getCanUserCreateQuote(isMounted, setCanUserCreateQuote, user.uid);
     getQuotes(isMounted, undefined, setCanLoadMoreQuotes, setQuotes);
-    let timeLeftDayjs = new dayjs().utcOffset(0).add(1, "day");
+    let timeLeftDayjs = dayjs().utcOffset(0).add(1, "day");
     timeLeftDayjs = timeLeftDayjs.set("hour", 0);
     timeLeftDayjs = timeLeftDayjs.set("minute", 0);
     timeLeftDayjs = timeLeftDayjs.set("hour", 0);
@@ -201,12 +204,21 @@ function Quote({
   setQuotes,
   setStarterModal,
   user,
+}: {
+  isLast?: boolean;
+  quote1: Quote;
+  setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>;
+  setMyQuote: Dispatch<SetStateAction<string>>;
+  setQuoteID: Dispatch<SetStateAction<string | undefined>>;
+  setQuotes: Dispatch<SetStateAction<Quote[]>>;
+  setStarterModal: Dispatch<SetStateAction<boolean | string | undefined>>;
+  user?: User;
 }) {
   const isMounted = useIsMounted();
 
-  const [author, setAuthor] = useState({});
-  const [hasLiked, setHasLiked] = useState();
-  const [isContentBlocked, setIsContentBlocked] = useState();
+  const [author, setAuthor] = useState<{ displayName?: string }>({});
+  const [hasLiked, setHasLiked] = useState<boolean>();
+  const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [quote, setQuote] = useState(quote1);
 
   useEffect(() => {
@@ -296,7 +308,7 @@ function Quote({
 
           <FontAwesomeIcon
             className={`clickable button-8 ${hasLiked ? "blue" : "grey-5"}`}
-            icon={faChevronCircleUp}
+            icon={faCircleChevronUp}
             onClick={async () => {
               const userInteractionIssues = userSignUpProgress(user);
 

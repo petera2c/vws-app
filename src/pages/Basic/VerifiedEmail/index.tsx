@@ -8,7 +8,7 @@ import { handleVerifyEmail } from "./util";
 
 function VerifiedEmail() {
   const [verifiedSuccessfully, setVerifiedSuccessly] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const location = useLocation();
   let { search } = location;
@@ -16,7 +16,9 @@ function VerifiedEmail() {
 
   useEffect(() => {
     if (!search) return;
-    const oobCode = /oobCode=([^&]+)/.exec(search)[1];
+    const oobMatch = /oobCode=([^&]+)/.exec(search);
+    if (!oobMatch?.[1]) return;
+    const oobCode = oobMatch[1];
 
     handleVerifyEmail(navigate, oobCode, setErrorMessage, setVerifiedSuccessly);
   }, [navigate, search]);

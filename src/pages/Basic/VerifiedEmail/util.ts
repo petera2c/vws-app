@@ -1,10 +1,13 @@
 import { applyActionCode, getAuth } from "firebase/auth";
 
+import type { NavigateFunction } from "react-router-dom";
+import type { Dispatch, SetStateAction } from "react";
+
 export const handleVerifyEmail = (
-  navigate,
-  oobCode,
-  setErrorMessage,
-  setVerifiedSuccess
+  navigate: NavigateFunction,
+  oobCode: string,
+  setErrorMessage: Dispatch<SetStateAction<string>>,
+  setVerifiedSuccess: Dispatch<SetStateAction<boolean>>
 ) => {
   applyActionCode(getAuth(), oobCode)
     .then(() => {

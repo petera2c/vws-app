@@ -1,4 +1,12 @@
 const admin = require("firebase-admin");
+import type {
+  DataSnapshot,
+  EventContext,
+  FirestoreChange,
+  ListUsersResult,
+  QueryDocumentSnapshot,
+  UserRecord,
+} from "../firebaseTypes";
 const moment = require("moment-timezone");
 const { createNotification } = require("./notification");
 const { createBirthdayLink } = require("./util");
@@ -26,7 +34,6 @@ const checkForBirthdays = async () => {
 
     if (usersBirthday.format("MMDD") === today.format("MMDD")) {
       createNotification(
-        true,
         false,
         createBirthdayLink(),
         "From your friends at VWS, have an amazing Birthday!!! :)",
@@ -36,7 +43,11 @@ const checkForBirthdays = async () => {
   }
 };
 
-const createMilestone = async (reward, title, userID) => {
+const createMilestone = async (
+  reward: number,
+  title: string,
+  userID: string
+) => {
   await admin
     .firestore()
     .collection("users_display_name")
@@ -57,11 +68,11 @@ const createMilestone = async (reward, title, userID) => {
 };
 
 const checkIfCanCreateMilestone = async (
-  counter,
-  size,
-  title,
-  secondTitle,
-  userID
+  counter: number,
+  size: string,
+  title: (number: number) => string,
+  secondTitle: string | undefined,
+  userID: string
 ) => {
   let reward;
   let first;
@@ -124,7 +135,7 @@ const checkIfCanCreateMilestone = async (
   }
 };
 
-const newUserSetup = async (user) => {
+const newUserSetup = async (user: UserRecord) => {
   await admin.firestore().collection("user_rewards").doc(user.uid).set({
     created_comment_supports_counter: 0,
     created_comments_counter: 0,
@@ -149,14 +160,14 @@ const newUserSetup = async (user) => {
     .add({ primary_uid: user.uid });
 };
 
-const sendCheckUpEmail = (nextPageToken) => {
+const sendCheckUpEmail = (nextPageToken?: string) => {
   let counter = 0;
 
   admin
     .auth()
     .listUsers(50, nextPageToken)
-    .then((listUsersResult) => {
-      listUsersResult.users.forEach(async (userRecord) => {
+    .then((listUsersResult: ListUsersResult) => {
+      listUsersResult.users.forEach(async (userRecord: UserRecord) => {
         const days = Math.floor(
           new moment().diff(new moment(userRecord.metadata.lastSignInTime)) /
             1000 /
@@ -186,7 +197,11 @@ const sendCheckUpEmail = (nextPageToken) => {
                 .ref("has_been_sent_checkup_email/" + userRecord.uid)
                 .set(true);
             })
-            .catch(({ response }) => {
+            .catch(({
+              response,
+            }: {
+              response: { body: { errors: unknown } };
+            }) => {
               console.log(response.body.errors);
             });
         } else {
@@ -198,7 +213,7 @@ const sendCheckUpEmail = (nextPageToken) => {
         if (counter < 100) sendCheckUpEmail(listUsersResult.pageToken);
       }
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       console.log("Error listing users:", error);
     });
 };
@@ -207,7 +222,7 @@ const signPeopleOut = () => {
   admin
     .database()
     .ref("total_online_users2")
-    .once("value", (doc) => {
+    .once("value", (doc: DataSnapshot) => {
       const totalOnlineUser = doc.val();
       if (totalOnlineUser)
         admin
@@ -215,10 +230,10 @@ const signPeopleOut = () => {
           .ref("status")
           .limitToLast(totalOnlineUser)
           .orderByChild("state")
-          .once("value", (snapshot) => {
+          .once("value", (snapshot: DataSnapshot) => {
             //let numberOfUsersOnline = 0;
 
-            snapshot.forEach((data) => {
+            snapshot.forEach((data: DataSnapshot) => {
               //if (data.val().status === "online") numberOfUsersOnline++;
 
               const hoursInactive = Math.floor(
@@ -258,7 +273,7 @@ const signPeopleOut = () => {
     });
 };
 
-const userDelete = async (user) => {
+const userDelete = async (user: UserRecord) => {
   let counter = 0;
   const batch = admin.firestore().batch();
 
@@ -442,7 +457,7 @@ const userDelete = async (user) => {
     .collection("invite_uid")
     .where("primary_uid", "==", user.uid)
     .get();
-  if (inviteUIDSnapshot.doc && inviteUIDSnapshot.docs[0]) {
+  if (inviteUIDSnapshot.docs && inviteUIDSnapshot.docs[0]) {
     const invitedUsersSnapshot = await admin
       .firestore()
       .collection("invited_users")
@@ -506,17 +521,7 @@ const userDelete = async (user) => {
 
   counter++;
   if (counter === 500) await batch.commit();
-  batch.delete(admin.firestore().collection("user_expo_tokens").doc(user.uid));
-
-  counter++;
-  if (counter === 500) await batch.commit();
   batch.delete(admin.firestore().collection("user_matches").doc(user.uid));
-
-  counter++;
-  if (counter === 500) await batch.commit();
-  batch.delete(
-    admin.firestore().collection("user_mobile_app_rating").doc(user.uid)
-  );
 
   counter++;
   if (counter === 500) await batch.commit();
@@ -553,10 +558,59 @@ const userDelete = async (user) => {
     .remove();
 };
 
-const userRewardsListener = async (change, context) => {
+const userRewardsListener = async (
+  change: FirestoreChange,
+  context: EventContext
+) => {
   const { userID } = context.params;
-  const afterUserRewards = { id: change.after.id, ...change.after.data() };
-  const beforeUserRewards = { id: change.before.id, ...change.before.data() };
+  const afterUserRewards = {
+    created_comment_supports_counter: change.after.get(
+      "created_comment_supports_counter"
+    ),
+    created_comments_counter: change.after.get("created_comments_counter"),
+    created_quote_supports_counter: change.after.get(
+      "created_quote_supports_counter"
+    ),
+    created_quotes_counter: change.after.get("created_quotes_counter"),
+    created_vent_supports_counter: change.after.get(
+      "created_vent_supports_counter"
+    ),
+    created_vents_counter: change.after.get("created_vents_counter"),
+    quote_contests_won_counter: change.after.get("quote_contests_won_counter"),
+    received_comment_supports_counter: change.after.get(
+      "received_comment_supports_counter"
+    ),
+    received_quote_supports_counter: change.after.get(
+      "received_quote_supports_counter"
+    ),
+    received_vent_supports_counter: change.after.get(
+      "received_vent_supports_counter"
+    ),
+  };
+  const beforeUserRewards = {
+    created_comment_supports_counter: change.before.get(
+      "created_comment_supports_counter"
+    ),
+    created_comments_counter: change.before.get("created_comments_counter"),
+    created_quote_supports_counter: change.before.get(
+      "created_quote_supports_counter"
+    ),
+    created_quotes_counter: change.before.get("created_quotes_counter"),
+    created_vent_supports_counter: change.before.get(
+      "created_vent_supports_counter"
+    ),
+    created_vents_counter: change.before.get("created_vents_counter"),
+    quote_contests_won_counter: change.before.get("quote_contests_won_counter"),
+    received_comment_supports_counter: change.before.get(
+      "received_comment_supports_counter"
+    ),
+    received_quote_supports_counter: change.before.get(
+      "received_quote_supports_counter"
+    ),
+    received_vent_supports_counter: change.before.get(
+      "received_vent_supports_counter"
+    ),
+  };
 
   if (afterUserRewards && beforeUserRewards) {
     if (
@@ -566,7 +620,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.quote_contests_won_counter,
         "tiny",
-        (number) => "You have won " + number + " quote contests!",
+        (number: number) => "You have won " + number + " quote contests!",
         "You have won your first quote contest! You are amazing!!!",
         userID
       );
@@ -577,7 +631,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.created_comment_supports_counter,
         "medium",
-        (number) => "You have supported " + number + " comments!",
+        (number: number) => "You have supported " + number + " comments!",
         undefined,
         userID
       );
@@ -588,7 +642,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.created_comments_counter,
         "small",
-        (number) => "You have created " + number + " comments!",
+        (number: number) => "You have created " + number + " comments!",
         "You have created your first comment!!!",
         userID
       );
@@ -599,7 +653,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.created_vent_supports_counter,
         "medium",
-        (number) => "You have supported " + number + " vents!",
+        (number: number) => "You have supported " + number + " vents!",
         undefined,
         userID
       );
@@ -610,7 +664,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.created_vents_counter,
         "small",
-        (number) => "You have created " + number + " vents!",
+        (number: number) => "You have created " + number + " vents!",
         "You have created your first vent!!!",
         userID
       );
@@ -621,7 +675,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.received_comment_supports_counter,
         "medium",
-        (number) => "Your comments have received " + number + " supports!",
+        (number: number) => "Your comments have received " + number + " supports!",
         undefined,
         userID
       );
@@ -632,7 +686,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.received_vent_supports_counter,
         "medium",
-        (number) => "Your vents have received " + number + " supports!",
+        (number: number) => "Your vents have received " + number + " supports!",
         undefined,
         userID
       );
@@ -643,7 +697,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.created_quotes_counter,
         "small",
-        (number) => "You have created " + number + " quotes!",
+        (number: number) => "You have created " + number + " quotes!",
         "You have created your first quote!",
         userID
       );
@@ -655,7 +709,7 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.received_quote_supports_counter,
         "medium",
-        (number) => "Your quotes have received " + number + " supports!",
+        (number: number) => "Your quotes have received " + number + " supports!",
         undefined,
         userID
       );
@@ -666,14 +720,14 @@ const userRewardsListener = async (change, context) => {
       checkIfCanCreateMilestone(
         afterUserRewards.created_quote_supports_counter,
         "medium",
-        (number) => "You have supported " + number + " quotes!",
+        (number: number) => "You have supported " + number + " quotes!",
         undefined,
         userID
       );
   }
 };
 
-const userWasInvited = async (doc) => {
+const userWasInvited = async (doc: QueryDocumentSnapshot) => {
   // Check we have all information that we need
   if (!doc.exists) return;
 
@@ -717,7 +771,6 @@ const userWasInvited = async (doc) => {
   // Make notification
   if (userSettingsDoc.data() && userSettingsDoc.data().master_link_sign_up)
     createNotification(
-      userSettingsDoc.data().mobile_link_sign_up === true,
       userSettingsDoc.data().email_link_sign_up === true
         ? {
             html: link_sign_up,

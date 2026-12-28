@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 
-import { faHandsHelping } from "@fortawesome/pro-duotone-svg-icons/faHandsHelping";
-import { faPersonToDoor } from "@fortawesome/pro-duotone-svg-icons/faPersonToDoor";
+import { faHandshakeAngle } from "@fortawesome/free-solid-svg-icons";
+import { faPersonWalkingArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -26,14 +26,14 @@ function ChatWithStrangersPage() {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
-  const [isUserInQueue, setIsUserInQueue] = useState();
-  const [starterModal, setStarterModal] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isUserInQueue, setIsUserInQueue] = useState<boolean>();
+  const [starterModal, setStarterModal] = useState<boolean | string>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
 
-    let isUserInQueueUnsubscribe;
+    let isUserInQueueUnsubscribe: (() => void) | undefined;
 
     if (user)
       isUserInQueueUnsubscribe = isUserInQueueListener(
@@ -80,7 +80,7 @@ function ChatWithStrangersPage() {
               >
                 <FontAwesomeIcon
                   className="blue mb8"
-                  icon={faPersonToDoor}
+                  icon={faPersonWalkingArrowRight}
                   size="2x"
                 />
                 <h2 className="ic tac">Leave Queue</h2>
@@ -108,7 +108,7 @@ function ChatWithStrangersPage() {
               >
                 <FontAwesomeIcon
                   className="blue mb8"
-                  icon={faHandsHelping}
+                  icon={faHandshakeAngle}
                   size="2x"
                 />
                 <h2 className="ic tac">Start Chatting</h2>

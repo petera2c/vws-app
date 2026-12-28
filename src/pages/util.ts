@@ -19,21 +19,23 @@ import {
 } from "firebase/database";
 import { db, db2 } from "../config/db_init";
 import dayjs from "dayjs";
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMountedRef, Reward } from "../types";
 
 export const getIsUsersBirthday = async (
-  isMounted,
-  setIsUsersBirthday,
-  userID
+  isMounted: IsMountedRef,
+  setIsUsersBirthday: Dispatch<SetStateAction<boolean>>,
+  userID: string
 ) => {
   const userInfoDoc = await getDoc(doc(db, "users_info", userID));
 
   if (
     userInfoDoc.data() &&
     userInfoDoc.data().birth_date &&
-    new dayjs(userInfoDoc.data().birth_date).format("MMDD") ===
-      new dayjs().format("MMDD") &&
+    dayjs(userInfoDoc.data().birth_date).format("MMDD") ===
+      dayjs().format("MMDD") &&
     (!userInfoDoc.data().last_birthday ||
-      new dayjs().diff(new dayjs(userInfoDoc.data().last_birthday), "day") >=
+      dayjs().diff(dayjs(userInfoDoc.data().last_birthday), "day") >=
         365)
   ) {
     if (isMounted.current) setIsUsersBirthday(true);
@@ -44,22 +46,22 @@ export const getIsUsersBirthday = async (
 };
 
 export const getIsUserSubscribed = async (
-  isMounted,
-  setUserSubscription,
-  userID
+  isMounted: IsMountedRef,
+  setUserSubscription: Dispatch<SetStateAction<boolean | undefined>>,
+  userID: string
 ) => {
   const userSubscriptionDoc = await getDoc(
     doc(db, "user_subscription", userID)
   );
 
   if (userSubscriptionDoc.data() && isMounted.current)
-    setUserSubscription(userSubscriptionDoc.data());
+    setUserSubscription(Boolean(userSubscriptionDoc.data()));
 };
 
 export const newRewardListener = (
-  isMounted,
-  setNewReward,
-  userID,
+  isMounted: IsMountedRef,
+  setNewReward: Dispatch<SetStateAction<false | Reward | undefined>>,
+  userID: string,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -90,7 +92,10 @@ export const newRewardListener = (
   return unsubscribe;
 };
 
-export const setUserOnlineStatus = async (status, uid) => {
+export const setUserOnlineStatus = async (
+  status: string,
+  uid?: string
+) => {
   if (status === "online")
     await set(ref(db2, "status/" + uid), {
       index: serverTimestamp(),
@@ -105,7 +110,7 @@ export const setUserOnlineStatus = async (status, uid) => {
   return;
 };
 
-export const setIsUserOnlineToDatabase = (uid) => {
+export const setIsUserOnlineToDatabase = (uid?: string) => {
   if (!uid) return;
 
   const connectedRef = ref(db2, ".info/connected");
@@ -114,7 +119,7 @@ export const setIsUserOnlineToDatabase = (uid) => {
   onValue(connectedRef, (snap) => {
     if (snap.val() === true) {
       set(userStatusDatabaseRef, {
-        index: new dayjs().valueOf(),
+        index: dayjs().valueOf(),
         state: "online",
       });
       onDisconnect(userStatusDatabaseRef).set({

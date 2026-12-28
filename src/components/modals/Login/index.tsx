@@ -2,18 +2,25 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEye } from "@fortawesome/pro-solid-svg-icons/faEye";
+import { faEye } from "@fortawesome/free-solid-svg-icons";
 
 import Container from "../../containers/Container";
 
 import { getIsMobileOrTablet } from "../../../util";
 import { login } from "./util";
 
-function LoginModal({ setActiveModal }) {
-  const { register, handleSubmit } = useForm();
+type LoginModalProps = {
+  setActiveModal: (value?: string) => void;
+};
+
+function LoginModal({ setActiveModal }: LoginModalProps) {
+  const { register, handleSubmit } = useForm<{
+    email: string;
+    password: string;
+  }>();
 
   const [canSeePassword, setCanSeePassword] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

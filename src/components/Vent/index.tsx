@@ -6,11 +6,12 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import loadable from "@loadable/component";
 
 import { MentionsInput, Mention } from "react-mentions";
+import type { SuggestionDataItem } from "react-mentions";
 import { Button, Dropdown, message } from "antd";
 
-import { faBirthdayCake } from "@fortawesome/pro-duotone-svg-icons/faBirthdayCake";
-import { faClock } from "@fortawesome/pro-regular-svg-icons/faClock";
-import { faComments } from "@fortawesome/pro-duotone-svg-icons/faComments";
+import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
+import { faClock } from "@fortawesome/free-regular-svg-icons";
+import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../Comment";
@@ -21,6 +22,7 @@ import Options from "../Options";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
+import type { Comment as CommentType, StarterModalState, UserBasicInfo, Vent as VentType } from "../../types";
 import {
   capitolizeFirstChar,
   getIsUserOnline,
@@ -51,7 +53,17 @@ const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 dayjs.extend(relativeTime);
 
-const SmartLink = ({ children, className, disablePostOnClick, to }) => {
+const SmartLink = ({
+  children,
+  className,
+  disablePostOnClick,
+  to,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+  disablePostOnClick?: boolean;
+  to?: string;
+}) => {
   if (disablePostOnClick || !to) {
     return <Container className={className}>{children}</Container>;
   } else {
@@ -63,6 +75,21 @@ const SmartLink = ({ children, className, disablePostOnClick, to }) => {
   }
 };
 
+type VentProps = {
+  disablePostOnClick?: boolean;
+  displayCommentField?: boolean;
+  isOnSingleVentPage?: boolean;
+  previewMode?: boolean;
+  searchPreviewMode?: boolean;
+  setTitle?: (title: string) => void;
+  setVentFound?: (found: boolean) => void;
+  navigate?: unknown;
+  showVentHeader?: boolean;
+  ventID?: string;
+  ventIndex?: number;
+  ventInit?: VentType;
+};
+
 function Vent({
   disablePostOnClick,
   displayCommentField,
@@ -70,9 +97,10 @@ function Vent({
   previewMode,
   searchPreviewMode,
   setTitle,
+  setVentFound,
   ventID,
   ventInit,
-}) {
+}: VentProps) {
   const isMounted = useIsMounted();
   const navigate = useNavigate();
   const textInput = useRef(null);
@@ -80,26 +108,28 @@ function Vent({
   const { user, userBasicInfo } = useContext(UserContext);
 
   const [activeSort, setActiveSort] = useState("First");
-  const [author, setAuthor] = useState({});
+  const [author, setAuthor] = useState<UserBasicInfo>({});
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
-  const [comments, setComments] = useState([]);
+  const [comments, setComments] = useState<CommentType[]>([]);
   const [commentString, setCommentString] = useState("");
   const [hasLiked, setHasLiked] = useState(false);
   const [isContentBlocked, setIsContentBlocked] = useState(user ? true : false);
-  const [isUserOnline, setIsUserOnline] = useState(false);
-  const [starterModal, setStarterModal] = useState(false);
-  const [vent, setVent] = useState(ventInit);
+  const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
+  const [starterModal, setStarterModal] = useState<StarterModalState>(false);
+  const [vent, setVent] = useState<VentType | null | undefined>(ventInit);
 
-  const [isUserAccountNewLocal, setIsUserAccountNewLocal] = useState();
-  const [signUpProgressFunction, setSignUpProgressFunction] = useState();
+  const [isUserAccountNewLocal, setIsUserAccountNewLocal] = useState<boolean>();
+  const [signUpProgressFunction, setSignUpProgressFunction] = useState<
+    false | (() => void)
+  >();
   const [partialLink, setPartialLink] = useState("");
   const [ventPreview, setVentPreview] = useState("");
 
   useEffect(() => {
-    let isUserOnlineSubscribe;
-    let newCommentListenerUnsubscribe;
+    let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
+    let newCommentListenerUnsubscribe: (() => void) | undefined;
 
-    const ventSetUp = (newVent) => {
+    const ventSetUp = (newVent: VentType) => {
       isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
         if (isMounted()) setIsUserOnline(isUserOnline.state);
       }, newVent.userID);
@@ -124,7 +154,7 @@ function Vent({
 
       setIsUserAccountNewLocal(isUserAccountNew(userBasicInfo));
 
-      setSignUpProgressFunction(
+      setSignUpProgressFunction(() =>
         userSignUpProgressFunction(setStarterModal, user)
       );
 
@@ -132,8 +162,18 @@ function Vent({
     };
 
     if (!ventInit) {
-      getVent(ventSetUp, ventID);
-    } else ventSetUp(ventInit);
+      getVent((newVent) => {
+        if (!newVent) {
+          if (setVentFound) setVentFound(false);
+          return;
+        }
+        if (setVentFound) setVentFound(true);
+        ventSetUp(newVent);
+      }, ventID);
+    } else {
+      if (setVentFound) setVentFound(true);
+      ventSetUp(ventInit);
+    }
 
     if (!searchPreviewMode && displayCommentField)
       newCommentListenerUnsubscribe = newVentCommentListener(
@@ -175,6 +215,7 @@ function Vent({
     previewMode,
     searchPreviewMode,
     setTitle,
+    setVentFound,
     user,
     userBasicInfo,
     ventInit,
@@ -224,12 +265,12 @@ function Vent({
                 <Container className="align-center gap8">
                   <FontAwesomeIcon
                     className="orange"
-                    icon={faBirthdayCake}
+                    icon={faCakeCandles}
                     size="3x"
                   />
                   <FontAwesomeIcon
                     className="purple"
-                    icon={faBirthdayCake}
+                    icon={faCakeCandles}
                     size="3x"
                   />
                 </Container>
@@ -496,7 +537,7 @@ function Vent({
             >
               {isUserAccountNewLocal && (
                 <Link to="/rules">
-                  <button className="blue ml8 mb8" size="large" type="link">
+                  <button className="blue ml8 mb8" type="button">
                     Read Our VWS Rules
                   </button>
                 </Link>
@@ -530,19 +571,26 @@ function Vent({
                         );
                       }}
                       markup="@[__display__](__id__)"
-                      renderSuggestion={(entry) => {
+                      renderSuggestion={(entry: SuggestionDataItem) => {
+                        const mentionedUser = {
+                          displayName: entry.display,
+                          id: String(entry.id),
+                        };
                         return (
                           <Container className="flex-fill align-center pa8 gap8">
                             <MakeAvatar
-                              displayName={entry.displayName}
-                              userBasicInfo={entry}
+                              displayName={mentionedUser.displayName}
+                              userBasicInfo={mentionedUser}
                             />
                             <Container className="button-7">
                               <h5 className="ellipsis fw-400 mr8">
-                                {capitolizeFirstChar(entry.displayName)}
+                                {capitolizeFirstChar(mentionedUser.displayName)}
                               </h5>
                             </Container>
-                            <KarmaBadge userBasicInfo={entry} noOnClick />
+                            <KarmaBadge
+                              userBasicInfo={mentionedUser}
+                              noOnClick
+                            />
                           </Container>
                         );
                       }}
@@ -580,7 +628,7 @@ function Vent({
   );
 }
 
-function Tag({ tag }) {
+function Tag({ tag }: { tag: string }) {
   return (
     <Link
       className="button-4 fs-16"

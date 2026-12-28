@@ -8,8 +8,8 @@ import {
   query,
 } from "firebase/firestore";
 import {
+  equalTo,
   get,
-  limitToLast,
   onValue,
   orderByChild,
   query as query2,
@@ -21,34 +21,48 @@ import { db, db2 } from "./config/db_init";
 import reactStringReplace from "react-string-replace";
 import dayjs from "dayjs";
 import { message, Modal } from "antd";
+import type { User } from "firebase/auth";
+import type { Dayjs } from "dayjs";
+import type { Dispatch, SetStateAction } from "react";
+import type {
+  IsMounted,
+  OnlineUser,
+  PaginatedItem,
+  StarterModalState,
+  UserBasicInfo,
+  UserStatus,
+} from "./types";
 
-export const blockUser = async (userID, userIDToBlock) => {
+export const blockUser = async (userID: string, userIDToBlock: string) => {
   await set(ref(db2, "block_check_new/" + userID + "/" + userIDToBlock), true);
 
   return message.success("User has been blocked");
 };
 
-export const calculateKarma = (usereBasicInfo) => {
+export const calculateKarma = (usereBasicInfo: UserBasicInfo) => {
   return usereBasicInfo.karma ? usereBasicInfo.karma : 0;
 };
 
-export const isUserKarmaSufficient = (userBasicInfo) => {
+export const isUserKarmaSufficient = (userBasicInfo: UserBasicInfo) => {
   if (calculateKarma(userBasicInfo) <= -50) return false;
   else return true;
 };
 
-export const capitolizeFirstChar = (string) => {
+export const capitolizeFirstChar = (string?: string) => {
   if (string) return string.charAt(0).toUpperCase() + string.slice(1);
   else return;
 };
 
-export const capitolizeFirstLetterOfEachWord = (string) => {
+export const capitolizeFirstLetterOfEachWord = (string: string) => {
   return string
     .toLowerCase()
-    .replace(/(^\w{1})|(\s{1}\w{1})/g, (match) => match.toUpperCase());
+    .replace(/(^\w{1})|(\s{1}\w{1})/g, (match: string) => match.toUpperCase());
 };
 
-export const chatQueueEmptyListener = (isMounted, setQueueLength) => {
+export const chatQueueEmptyListener = (
+  isMounted: IsMounted,
+  setQueueLength: Dispatch<SetStateAction<number>>
+) => {
   const unsubscribe = onSnapshot(
     query(collection(db, "chat_queue"), limit(10)),
     (snapshot) => {
@@ -63,29 +77,32 @@ export const chatQueueEmptyListener = (isMounted, setQueueLength) => {
   return unsubscribe;
 };
 
-export const combineObjectWithID = (id, object) => {
+export const combineObjectWithID = <T extends { id?: string }>(
+  id: string,
+  object: T
+) => {
   object.id = id;
   return object;
 };
 
 export const countdown = (
-  isMounted,
-  dayjsTimeout,
-  setTimeout,
-  setTimeOutFormatted
+  isMounted: IsMounted,
+  dayjsTimeout: Dayjs | number | false | undefined,
+  setTimeout: Dispatch<SetStateAction<number | false | undefined>>,
+  setTimeOutFormatted?: Dispatch<SetStateAction<string>>
 ) => {
   if (isMounted()) {
-    setTimeout((oldUserVentTimeOut) => {
+    setTimeout((oldUserVentTimeOut: number | false | undefined) => {
       if (setTimeOutFormatted) {
         setTimeOutFormatted(formatSeconds(oldUserVentTimeOut));
       }
       if (oldUserVentTimeOut) return oldUserVentTimeOut - 1;
-      else return Math.round(new dayjs(dayjsTimeout).diff(new dayjs()) / 1000);
+      else return Math.round(dayjs(dayjsTimeout || undefined).diff(dayjs()) / 1000);
     });
   }
 };
 
-export const displayNameErrors = (displayName) => {
+export const displayNameErrors = (displayName: string) => {
   if (getInvalidCharacters(displayName)) {
     return message.error(
       "These characters are not allowed in your display name. " +
@@ -96,10 +113,11 @@ export const displayNameErrors = (displayName) => {
   else return false;
 };
 
-export const formatSeconds = (userVentTimeOut) => {
-  const hours = Math.floor(userVentTimeOut / 3600);
-  const minutes = Math.floor((userVentTimeOut % 3600) / 60);
-  const seconds = (userVentTimeOut % 3600) % 60;
+export const formatSeconds = (userVentTimeOut: number | false) => {
+  const timeout = userVentTimeOut || 0;
+  const hours = Math.floor(timeout / 3600);
+  const minutes = Math.floor((timeout % 3600) / 60);
+  const seconds = (timeout % 3600) % 60;
 
   return (
     (hours < 10 ? "0" + hours : hours) +
@@ -110,14 +128,14 @@ export const formatSeconds = (userVentTimeOut) => {
   );
 };
 
-export const getEndAtValueTimestamp = (array) => {
-  const recurse = (myArray) => {
+export const getEndAtValueTimestamp = (array?: PaginatedItem[]) => {
+  const recurse = (myArray?: PaginatedItem[]) => {
     if (
       myArray &&
       myArray[myArray.length - 1] &&
       myArray[myArray.length - 1].useToPaginate === false
     ) {
-      return recurse(array.slice(0, -1));
+      return recurse(array?.slice(0, -1));
     } else if (myArray && myArray[myArray.length - 1])
       return myArray[myArray.length - 1].doc;
     else return 10000000000000;
@@ -128,14 +146,14 @@ export const getEndAtValueTimestamp = (array) => {
   return startAt;
 };
 
-export const getEndAtValueTimestampAsc = (array) => {
-  const recurse = (myArray) => {
+export const getEndAtValueTimestampAsc = (array?: PaginatedItem[]) => {
+  const recurse = (myArray?: PaginatedItem[]) => {
     if (
       myArray &&
       myArray[myArray.length - 1] &&
       myArray[myArray.length - 1].useToPaginate === false
     ) {
-      return recurse(array.slice(0, -1));
+      return recurse(array?.slice(0, -1));
     } else if (myArray && myArray[myArray.length - 1])
       return myArray[myArray.length - 1].doc;
     else return 0;
@@ -146,14 +164,12 @@ export const getEndAtValueTimestampAsc = (array) => {
   return startAt;
 };
 
-export const getEndAtValueTimestampFirst = (array) => {
-  let startAt = 10000000000000;
-
-  if (array && array[0] && array[0].doc) startAt = array[0].doc;
-  return startAt;
+export const getEndAtValueTimestampFirst = (array?: PaginatedItem[]) => {
+  if (array && array[0] && array[0].doc) return array[0].doc;
+  return 10000000000000;
 };
 
-const getInvalidCharacters = (displayName) => {
+const getInvalidCharacters = (displayName: string) => {
   const invalidCharactersArray = displayName.split(
     /[\x30-\x39|\x41-\x5A|\x61-\x7a|\x5F]+/gi
   );
@@ -165,7 +181,10 @@ const getInvalidCharacters = (displayName) => {
   return invalidCharacters;
 };
 
-export const getIsUserOnline = (setIsUserOnline, userID) => {
+export const getIsUserOnline = (
+  setIsUserOnline: (status: UserStatus) => void,
+  userID?: string
+) => {
   const dbRef = ref(db2, "status/" + userID);
 
   onValue(dbRef, (snapshot) => {
@@ -179,15 +198,24 @@ export const getIsUserOnline = (setIsUserOnline, userID) => {
   return dbRef;
 };
 
-export const getTotalOnlineUsers = (callback) => {
-  get(ref(db2, "total_online_users2")).then((doc) => {
-    callback(doc.val());
-  });
+export const getTotalOnlineUsers = (callback: (totalOnlineUsers: number) => void) => {
+  get(query2(ref(db2, "status"), orderByChild("state"), equalTo("online"))).then(
+    (snapshot) => {
+      let totalOnlineUsers = 0;
+      snapshot.forEach((data) => {
+        if (isRecentlyOnline(data.val())) totalOnlineUsers += 1;
+      });
+      callback(totalOnlineUsers);
+    }
+  );
 
   return;
 };
 
-export const getUserBasicInfo = async (callback, userID) => {
+export const getUserBasicInfo = async (
+  callback: (userBasicInfo: UserBasicInfo) => void,
+  userID?: string
+) => {
   if (!userID) return {};
 
   const authorDoc = await getDoc(doc(db, "users_display_name", userID));
@@ -195,44 +223,50 @@ export const getUserBasicInfo = async (callback, userID) => {
   callback(authorDoc.exists() ? { ...authorDoc.data(), id: authorDoc.id } : {});
 };
 
-export const getUserAvatars = (isMounted, setFirstOnlineUsers) => {
-  get(query2(ref(db2, "status"), limitToLast(3), orderByChild("index"))).then(
-    async (snapshot) => {
-      let usersOnline = [];
+export const getUserAvatars = (
+  isMounted: IsMounted,
+  setFirstOnlineUsers: Dispatch<SetStateAction<UserBasicInfo[]>>
+) => {
+  get(
+    query2(ref(db2, "status"), orderByChild("state"), equalTo("online"))
+  ).then(async (snapshot) => {
+    let usersOnline: OnlineUser[] = [];
 
-      snapshot.forEach((data) => {
-        if (data.val().state === "online") {
-          usersOnline.push({
-            lastOnline: data.val().last_online,
-            userID: data.key,
-          });
-        }
-      });
-
-      const onlineUsersAvatars = [];
-
-      for (let i in usersOnline) {
-        const userBasicInfoDoc = await getDoc(
-          doc(db, "users_display_name", usersOnline[i].userID)
-        );
-
-        if (userBasicInfoDoc.data())
-          onlineUsersAvatars.unshift({
-            id: userBasicInfoDoc.id,
-            ...userBasicInfoDoc.data(),
-          });
+    snapshot.forEach((data) => {
+      if (isRecentlyOnline(data.val())) {
+        usersOnline.push({
+          lastOnline: data.val().index,
+          userID: data.key,
+        });
       }
+    });
 
-      if (isMounted()) setFirstOnlineUsers(onlineUsersAvatars);
+    usersOnline.sort((a, b) => (b.lastOnline || 0) - (a.lastOnline || 0));
+    usersOnline = usersOnline.slice(0, 3);
+
+    const onlineUsersAvatars: UserBasicInfo[] = [];
+
+    for (let i in usersOnline) {
+      const userBasicInfoDoc = await getDoc(
+        doc(db, "users_display_name", usersOnline[i].userID || "")
+      );
+
+      if (userBasicInfoDoc.data())
+        onlineUsersAvatars.unshift({
+          id: userBasicInfoDoc.id,
+          ...userBasicInfoDoc.data(),
+        });
     }
-  );
+
+    if (isMounted()) setFirstOnlineUsers(onlineUsersAvatars);
+  });
 };
 
 export const hasUserBlockedUser = async (
-  isMounted,
-  userID,
-  userID2,
-  callback
+  isMounted: IsMounted,
+  userID: string,
+  userID2: string,
+  callback: (blocked: boolean) => void
 ) => {
   const block1 = await get(
     ref(db2, "block_check_new/" + userID + "/" + userID2)
@@ -247,19 +281,26 @@ export const hasUserBlockedUser = async (
   else return callback(false);
 };
 
-export const getIsMobileOrTablet = () => window.screen.width < 940;
+const ONLINE_WINDOW_MS = 8 * 60 * 60 * 1000;
 
-export const isPageActive = (page, pathname) => {
+export const isRecentlyOnline = (status?: UserStatus | null) => {
+  if (!status || status.state !== "online" || !status.index) return false;
+  return Date.now() - status.index < ONLINE_WINDOW_MS;
+};
+
+export const getIsMobileOrTablet = () => window.innerWidth < 940;
+
+export const isPageActive = (page: string, pathname: string) => {
   if (page === pathname) return " active ";
   else return "";
 };
 
-export const getIsPageActive = (page, pathname) => {
+export const getIsPageActive = (page: string, pathname: string) => {
   if (page === pathname) return " active ";
   else return "";
 };
 
-export const isUserAccountNew = (userBasicInfo) => {
+export const isUserAccountNew = (userBasicInfo?: UserBasicInfo) => {
   if (!userBasicInfo) return false;
 
   const seconds = Math.round(
@@ -272,7 +313,7 @@ export const isUserAccountNew = (userBasicInfo) => {
   else return true;
 };
 
-export const signOut2 = (userID) => {
+export const signOut2 = (userID?: string) => {
   setTimeout(() => {
     import("./pages/util").then(async (functions) => {
       await functions.setUserOnlineStatus("offline", userID);
@@ -290,8 +331,8 @@ export const soundNotify = (sound = "bing") => {
   audio.play();
 };
 
-export const urlify = (text) =>
-  reactStringReplace(text, /(https?:\/\/[^\s]+)/g, (match) => (
+export const urlify = (text: string) =>
+  reactStringReplace(text, /(https?:\/\/[^\s]+)/g, (match: string) => (
     <a
       className="button-1 no-bold no-hover"
       href={match}
@@ -313,7 +354,7 @@ export const useIsMounted = () => {
   return isMounted;
 };
 
-export const userSignUpProgress = (user, noAlert) => {
+export const userSignUpProgress = (user?: User | null, noAlert?: boolean) => {
   if (!user) {
     return "NSI";
   } else if (!user.emailVerified) {
@@ -338,11 +379,14 @@ export const userSignUpProgress = (user, noAlert) => {
   } else return false;
 };
 
-export const userSignUpProgressFunction = (setStarterModal, user) => {
+export const userSignUpProgressFunction = (
+  setStarterModal: Dispatch<SetStateAction<StarterModalState>>,
+  user?: User | null
+) => {
   if (!user) {
-    return () => () => setStarterModal(true);
+    return () => setStarterModal(true);
   } else if (!user.emailVerified) {
-    return () => () => {
+    return () => {
       user.reload();
       sendEmailVerification(user)
         .then(() => {
@@ -362,7 +406,7 @@ export const userSignUpProgressFunction = (setStarterModal, user) => {
   } else return false;
 };
 
-export const viewTagFunction = (tag) => {
+export const viewTagFunction = (tag?: string) => {
   if (!tag) return;
   else return capitolizeFirstLetterOfEachWord(tag.replace(/_/g, " "));
 };

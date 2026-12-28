@@ -22,21 +22,29 @@ import {
   getEndAtValueTimestampAsc,
   userSignUpProgress,
 } from "../../util";
+import type { User } from "firebase/auth";
+import type { NavigateFunction } from "react-router-dom";
+import type { Dispatch, SetStateAction } from "react";
+import type { Comment, IsMounted, UserBasicInfo, Vent } from "../../types";
 
-const incrementVentCounter = (attributeToIncrement, shouldIncrease, vent) => {
+const incrementVentCounter = (
+  attributeToIncrement: "comment_counter" | "like_counter",
+  shouldIncrease: boolean,
+  vent: Vent
+) => {
   const newVent = { ...vent };
   if (shouldIncrease)
-    newVent[attributeToIncrement] = newVent[attributeToIncrement] + 1;
-  else newVent[attributeToIncrement] = newVent[attributeToIncrement] - 1;
+    newVent[attributeToIncrement] = (newVent[attributeToIncrement] || 0) + 1;
+  else newVent[attributeToIncrement] = (newVent[attributeToIncrement] || 0) - 1;
   return newVent;
 };
 
 export const commentVent = async (
-  commentString,
-  setVent,
-  user,
-  vent,
-  ventID
+  commentString: string,
+  setVent: Dispatch<SetStateAction<Vent | null | undefined>>,
+  user: User,
+  vent: Vent,
+  ventID: string
 ) => {
   let commentObj = {
     like_counter: 0,
@@ -53,16 +61,19 @@ export const commentVent = async (
   return true;
 };
 
-export const deleteVent = async (navigate, ventID) => {
+export const deleteVent = async (
+  navigate: NavigateFunction,
+  ventID: string
+) => {
   await deleteDoc(doc(db, "vents", ventID));
   message.success("Vent deleted!");
   navigate("/");
 };
 
 export const findPossibleUsersToTag = async (
-  currentTypingWord,
-  ventID,
-  callback
+  currentTypingWord: string,
+  ventID?: string,
+  callback?: (users: { display?: string; id: string }[]) => void
 ) => {
   if (currentTypingWord) {
     const snapshot = await getDocs(
@@ -73,28 +84,27 @@ export const findPossibleUsersToTag = async (
         limit(10)
       )
     );
-    let users;
+    let users: { display?: string; id: string }[] | undefined;
 
     if (snapshot && snapshot.docs && snapshot.docs.length > 0)
       users = snapshot.docs.map((doc) => ({
         ...doc.data(),
         id: doc.id,
+        display: doc.data().displayName,
         doc,
       }));
 
-    if (users)
-      callback(
-        users.map((user) => {
-          return { id: user.id, display: user.displayName, ...user };
-        })
-      );
+    if (users && callback) callback(users);
   }
 };
 
-export const getVent = async (setVent, ventID) => {
+export const getVent = async (
+  setVent: (vent: Vent | null) => void,
+  ventID: string
+) => {
   const ventDoc = await getDoc(doc(db, "vents", ventID));
 
-  if (!ventDoc.exists()) return;
+  if (!ventDoc.exists()) return setVent(null);
   const newVent = ventDoc.data();
 
   setVent({
@@ -103,31 +113,31 @@ export const getVent = async (setVent, ventID) => {
   });
 };
 
-export const getVentDescription = (previewMode, vent) => {
-  let description = vent.description;
+export const getVentDescription = (previewMode: boolean | undefined, vent: Vent) => {
+  let description = vent.description || "";
   if (previewMode && description.length > 240)
     description = description.slice(0, 240) + "... Read More";
   return description;
 };
 
-export const getVentFullLink = (vent) => {
+export const getVentFullLink = (vent: Vent) => {
   const partialLink =
     "/vent/" +
     vent.id +
     "/" +
-    vent.title
+    (vent.title || "")
       .replace(/[^a-zA-Z ]/g, "")
       .replace(/ /g, "-")
       .toLowerCase();
   return "https://www.ventwithstrangers.com" + partialLink;
 };
 
-export const getVentPartialLink = (vent) => {
+export const getVentPartialLink = (vent: Vent) => {
   return (
     "/vent/" +
     vent.id +
     "/" +
-    vent.title
+    (vent.title || "")
       .replace(/[^a-zA-Z ]/g, "")
       .replace(/ /g, "-")
       .toLowerCase()
@@ -135,11 +145,11 @@ export const getVentPartialLink = (vent) => {
 };
 
 export const newVentCommentListener = (
-  isMounted,
-  setCanLoadMoreComments,
-  setComments,
-  userID,
-  ventID,
+  isMounted: IsMounted,
+  setCanLoadMoreComments: Dispatch<SetStateAction<boolean>>,
+  setComments: Dispatch<SetStateAction<Comment[]>>,
+  userID: string | undefined,
+  ventID: string,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -180,15 +190,15 @@ export const newVentCommentListener = (
 };
 
 export const getVentComments = async (
-  activeSort,
-  comments,
-  isMounted,
-  setCanLoadMoreComments,
-  setComments,
-  useOldComments,
-  ventID
+  activeSort: string,
+  comments: Comment[] | undefined,
+  isMounted: boolean | IsMounted,
+  setCanLoadMoreComments: Dispatch<SetStateAction<boolean>>,
+  setComments: Dispatch<SetStateAction<Comment[]>>,
+  useOldComments: boolean,
+  ventID: string
 ) => {
-  let snapshot;
+  let snapshot: Awaited<ReturnType<typeof getDocs>> | undefined;
   if (activeSort === "First") {
     snapshot = await getDocs(
       query(
@@ -221,17 +231,22 @@ export const getVentComments = async (
     );
   }
 
-  if (snapshot.docs && snapshot.docs.length > 0) {
-    let newComments = [];
+  if (snapshot?.docs && snapshot.docs.length > 0) {
+    let newComments: Comment[] = [];
     snapshot.docs.forEach((doc) => {
       if (comments && comments.find((comment) => comment.id === doc.id)) return;
-      else
-        newComments.push({
-          ...doc.data(),
-          id: doc.id,
-          doc,
-          useToPaginate: true,
-        });
+      newComments.push({
+        id: doc.id,
+        doc,
+        useToPaginate: true,
+        comment: doc.get("comment"),
+        last_updated: doc.get("last_updated"),
+        like_counter: doc.get("like_counter"),
+        server_timestamp: doc.get("server_timestamp"),
+        text: doc.get("text"),
+        userID: doc.get("userID"),
+        ventID: doc.get("ventID"),
+      });
     });
 
     if (newComments.length < 10) setCanLoadMoreComments(false);
@@ -242,25 +257,25 @@ export const getVentComments = async (
         if (oldComments && useOldComments) {
           let returnComments = [...oldComments, ...newComments];
 
-          if (activeSort === "first") {
+          if (activeSort === "First" || activeSort === "first") {
             returnComments.sort((a, b) => {
-              if (a.server_timestamp < b.server_timestamp) return -1;
-              if (a.server_timestamp > b.server_timestamp) return 1;
+              if ((a.server_timestamp || 0) < (b.server_timestamp || 0)) return -1;
+              if ((a.server_timestamp || 0) > (b.server_timestamp || 0)) return 1;
               return 0;
             });
-          } else if (activeSort === "best") {
+          } else if (activeSort === "Best" || activeSort === "best") {
             returnComments.sort((a, b) => {
-              if (a.like_counter < b.like_counter) return 1;
-              if (a.like_counter > b.like_counter) return -1;
+              if ((a.like_counter || 0) < (b.like_counter || 0)) return 1;
+              if ((a.like_counter || 0) > (b.like_counter || 0)) return -1;
 
-              if (a.server_timestamp < b.server_timestamp) return -1;
-              if (a.server_timestamp > b.server_timestamp) return 1;
+              if ((a.server_timestamp || 0) < (b.server_timestamp || 0)) return -1;
+              if ((a.server_timestamp || 0) > (b.server_timestamp || 0)) return 1;
               return 0;
             });
-          } else if (activeSort === "last") {
+          } else if (activeSort === "Last" || activeSort === "last") {
             returnComments.sort((a, b) => {
-              if (a.server_timestamp < b.server_timestamp) return 1;
-              if (a.server_timestamp > b.server_timestamp) return -1;
+              if ((a.server_timestamp || 0) < (b.server_timestamp || 0)) return 1;
+              if ((a.server_timestamp || 0) > (b.server_timestamp || 0)) return -1;
               return 0;
             });
           }
@@ -273,24 +288,27 @@ export const getVentComments = async (
   }
 };
 
-export const ventHasLiked = async (setHasLiked, userID, ventID) => {
+export const ventHasLiked = async (
+  setHasLiked: Dispatch<SetStateAction<boolean>>,
+  userID: string,
+  ventID: string
+) => {
   const ventHasLikedDoc = await getDoc(
     doc(db, "vent_likes", ventID + "|||" + userID)
   );
 
   if (!ventHasLikedDoc.exists()) return;
-  let value = ventHasLikedDoc.data();
-  if (value) value = value.liked;
+  const value = ventHasLikedDoc.data()?.liked;
 
   setHasLiked(Boolean(value));
 };
 
 export const likeOrUnlikeVent = async (
-  hasLiked,
-  setHasLiked,
-  setVent,
-  user,
-  vent
+  hasLiked: boolean,
+  setHasLiked: Dispatch<SetStateAction<boolean>>,
+  setVent: Dispatch<SetStateAction<Vent | null | undefined>>,
+  user: User,
+  vent: Vent
 ) => {
   setHasLiked(!hasLiked);
 
@@ -303,7 +321,11 @@ export const likeOrUnlikeVent = async (
   });
 };
 
-export const reportVent = async (option, userID, ventID) => {
+export const reportVent = async (
+  option: number,
+  userID: string,
+  ventID: string
+) => {
   await setDoc(doc(db, "vent_reports", ventID + "|||" + userID), {
     option,
     userID,
@@ -314,11 +336,17 @@ export const reportVent = async (option, userID, ventID) => {
 };
 
 export const tagUser = (
-  callback,
-  commentString,
-  currentTypingIndex,
-  taggedUsers,
-  user
+  callback:
+    | ((value: {
+        commentString: string;
+        possibleUsersToTag: undefined;
+        taggedUsers: { display: string; id: string }[];
+      }) => void)
+    | undefined,
+  commentString: string,
+  currentTypingIndex: number,
+  taggedUsers: { display: string; id: string }[],
+  user: { _id: string }
 ) => {
   if (!callback || !commentString || !currentTypingIndex || !user) return;
 
@@ -336,7 +364,11 @@ export const tagUser = (
   });
 };
 
-export const startConversation = async (navigate, user, ventUserID) => {
+export const startConversation = async (
+  navigate: NavigateFunction,
+  user: User,
+  ventUserID?: string
+) => {
   const userInteractionIssues = userSignUpProgress(user);
   if (userInteractionIssues) return false;
 
@@ -348,11 +380,11 @@ export const startConversation = async (navigate, user, ventUserID) => {
     )
   );
 
-  const goToPage = (conversationID) => {
+  const goToPage = (conversationID: string) => {
     navigate("/chat?" + conversationID);
   };
 
-  let found;
+  let found: string | undefined;
   for (let index in conversationQuerySnapshot.docs) {
     if (!conversationQuerySnapshot.docs[index].data().is_group)
       found = conversationQuerySnapshot.docs[index].id;
@@ -361,9 +393,10 @@ export const startConversation = async (navigate, user, ventUserID) => {
   if (found) {
     goToPage(found);
   } else {
-    let tempHasSeenObject = {};
+    let tempHasSeenObject: Record<string, boolean> = {};
     for (let index in sortedMemberIDs) {
-      tempHasSeenObject[sortedMemberIDs[index]] = false;
+      const memberID = sortedMemberIDs[index];
+      if (memberID) tempHasSeenObject[memberID] = false;
     }
 
     const conversationDocNew = await addDoc(collection(db, "conversations"), {

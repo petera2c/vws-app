@@ -25,6 +25,7 @@ import {
   getAuth,
   sendEmailVerification,
   updateEmail,
+  updatePassword,
   updateProfile,
 } from "firebase/auth";
 
@@ -33,25 +34,31 @@ import { db, db2 } from "../../config/db_init";
 import { message } from "antd";
 
 import { displayNameErrors, getEndAtValueTimestamp } from "../../util";
+import type { User } from "firebase/auth";
+import type { Dayjs } from "dayjs";
+import type { Dispatch, SetStateAction } from "react";
+import type { Comment, IsMounted, UserBasicInfo, Vent } from "../../types";
 
-const deleteAccountField = async (field, userID) => {
+const deleteAccountField = async (field: string, userID: string) => {
   await updateDoc(doc(db, "users_info", userID), {
     [field]: deleteField(),
   });
 };
 
 export const deleteAccountAndAllData = async () => {
-  await getAuth().currentUser.delete();
+  const currentUser = getAuth().currentUser;
+  if (!currentUser) return;
+  await currentUser.delete();
 
   message.success("Your account is deleted");
 };
 
 export const followOrUnfollowUser = async (
-  isMounted,
-  option,
-  setIsFollowing,
-  userID,
-  userIDToFollow
+  isMounted: IsMounted,
+  option: boolean,
+  setIsFollowing: Dispatch<SetStateAction<boolean | undefined>>,
+  userID: string,
+  userIDToFollow: string
 ) => {
   await set(
     ref(db2, "following/" + userID + "/" + userIDToFollow),
@@ -65,11 +72,11 @@ export const followOrUnfollowUser = async (
 };
 
 export const getBlockedUsers = async (
-  blockedUsers,
-  isMounted,
-  setBlockedUsers,
-  setCanLoadMore,
-  userID
+  blockedUsers: string[] | undefined,
+  isMounted: IsMounted,
+  setBlockedUsers: Dispatch<SetStateAction<string[]>>,
+  setCanLoadMore: Dispatch<SetStateAction<boolean>>,
+  userID: string
 ) => {
   const snapshot = await get(
     query2(
@@ -86,10 +93,10 @@ export const getBlockedUsers = async (
 
   if (!isMounted()) return;
 
-  let newBlockedUsers = [];
+  let newBlockedUsers: string[] = [];
 
   for (let index in snapshot.val()) {
-    if (index === 0 && blockedUsers && blockedUsers.length > 0) continue;
+    if (index === "0" && blockedUsers && blockedUsers.length > 0) continue;
     newBlockedUsers.push(index);
   }
 
@@ -109,20 +116,22 @@ export const getBlockedUsers = async (
 };
 
 export const getIsFollowing = async (
-  isMounted,
-  setIsFollowing,
-  userID,
-  userIDToFollow
+  isMounted: IsMounted,
+  setIsFollowing: Dispatch<SetStateAction<boolean | undefined>>,
+  userID: string,
+  userIDToFollow: string
 ) => {
   const isFollowingDoc = await get(
-    ref(db2, "following/" + userID + "/" + userIDToFollow),
-    true
+    ref(db2, "following/" + userID + "/" + userIDToFollow)
   );
 
   if (isMounted()) setIsFollowing(isFollowingDoc.val());
 };
 
-export const getUser = async (callback, userID) => {
+export const getUser = async (
+  callback: (userInfo: UserBasicInfo) => void,
+  userID?: string
+) => {
   if (!userID) {
     message.error("Reload the page please. An unexpected error has occurred.");
     return {};
@@ -134,11 +143,11 @@ export const getUser = async (callback, userID) => {
 };
 
 export const getUsersComments = async (
-  isMounted,
-  search,
-  setCanLoadMoreComments,
-  setComments,
-  comments
+  isMounted: IsMounted,
+  search: string,
+  setCanLoadMoreComments: Dispatch<SetStateAction<boolean>>,
+  setComments: Dispatch<SetStateAction<Comment[]>>,
+  comments?: Comment[]
 ) => {
   let startAt = getEndAtValueTimestamp(comments);
 
@@ -174,11 +183,11 @@ export const getUsersComments = async (
 };
 
 export const getUsersVents = async (
-  isMounted,
-  search,
-  setCanLoadMoreVents,
-  setVents,
-  vents
+  isMounted: IsMounted,
+  search: string,
+  setCanLoadMoreVents: Dispatch<SetStateAction<boolean>>,
+  setVents: Dispatch<SetStateAction<Vent[]>>,
+  vents?: Vent[]
 ) => {
   let startAt = getEndAtValueTimestamp(vents);
 
@@ -213,7 +222,11 @@ export const getUsersVents = async (
   } else return setCanLoadMoreVents(false);
 };
 
-export const unblockUser = async (blockedUserID, setBlockedUsers, userID) => {
+export const unblockUser = async (
+  blockedUserID: string,
+  setBlockedUsers: Dispatch<SetStateAction<string[]>>,
+  userID: string
+) => {
   await set(ref(db2, "block_check_new/" + userID + "/" + blockedUserID), null);
 
   setBlockedUsers((blockedUsers) => {
@@ -229,22 +242,22 @@ export const unblockUser = async (blockedUserID, setBlockedUsers, userID) => {
 };
 
 export const updateUser = async (
-  bio,
-  birthDate,
-  confirmPassword,
-  displayName,
-  education,
-  email,
-  gender,
-  kids,
-  newPassword,
-  partying,
-  politics,
-  pronouns,
-  religion,
-  setUserBasicInfo,
-  user,
-  userInfo
+  bio: string | undefined,
+  birthDate: Dayjs | null | undefined,
+  confirmPassword: string | undefined,
+  displayName: string | undefined,
+  education: string | number | undefined,
+  email: string | undefined,
+  gender: string | undefined,
+  kids: string | number | undefined,
+  newPassword: string | undefined,
+  partying: string | number | undefined,
+  politics: string | number | undefined,
+  pronouns: string | undefined,
+  religion: string | number | undefined,
+  setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>,
+  user: User,
+  userInfo: UserBasicInfo
 ) => {
   let changesFound = false;
   let birthdayChanged = false;
@@ -348,12 +361,11 @@ export const updateUser = async (
     if (newPassword === confirmPassword) {
       changesFound = true;
 
-      user
-        .updatePassword(newPassword)
+      updatePassword(user, newPassword)
         .then(() => {
           message.success("Changed password successfully!");
         })
-        .catch((error) => {
+        .catch((error: { message?: string }) => {
           message.error(error.message);
         });
     } else message.error("Passwords are not the same!");
@@ -362,14 +374,20 @@ export const updateUser = async (
 };
 
 const whatInformationHasChanged = (
-  education,
-  kids,
-  partying,
-  politics,
-  religion,
-  userInfo
+  education: string | number | undefined,
+  kids: string | number | undefined,
+  partying: string | number | undefined,
+  politics: string | number | undefined,
+  religion: string | number | undefined,
+  userInfo: UserBasicInfo
 ) => {
-  let temp = {};
+  let temp: {
+    education?: string | number;
+    kids?: string | number;
+    partying?: string | number;
+    politics?: string | number;
+    religion?: string | number;
+  } = {};
 
   if (userInfo.education !== education && education !== undefined)
     temp.education = education;

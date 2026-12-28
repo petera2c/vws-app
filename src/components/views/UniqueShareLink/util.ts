@@ -1,7 +1,10 @@
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../../../config/db_init";
 
-export const createShareLink = (secondUID) => {
+import type { Dispatch, SetStateAction } from "react";
+import type { IsMounted } from "../../../types";
+
+export const createShareLink = (secondUID?: string) => {
   let link = "https://www.ventwithstrangers.com?referral=" + secondUID;
   if (process.env.NODE_ENV === "development")
     link = "http://localhost:3000?referral=" + secondUID;
@@ -9,7 +12,11 @@ export const createShareLink = (secondUID) => {
   return link;
 };
 
-export const getSecondUID = async (isMounted, setSecondUID, uid) => {
+export const getSecondUID = async (
+  isMounted: IsMounted,
+  setSecondUID: Dispatch<SetStateAction<string | undefined>>,
+  uid: string
+) => {
   const snapshot = await getDocs(
     query(collection(db, "invite_uid"), where("primary_uid", "==", uid))
   );

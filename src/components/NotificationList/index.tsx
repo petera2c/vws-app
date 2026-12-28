@@ -7,7 +7,15 @@ import Container from "../containers/Container";
 
 dayjs.extend(relativeTime);
 
-function NotificationList({ notifications }) {
+function NotificationList({
+  notifications,
+}: {
+  notifications: {
+    link?: string;
+    message?: string;
+    server_timestamp?: number;
+  }[];
+}) {
   return (
     <Container className="column x-fill">
       {notifications.map((notification, index) => {

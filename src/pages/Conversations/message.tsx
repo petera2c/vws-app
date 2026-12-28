@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faExclamationTriangle } from "@fortawesome/pro-solid-svg-icons/faExclamationTriangle";
-import { faTrash } from "@fortawesome/pro-solid-svg-icons/faTrash";
+import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
 
 import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
 
+import type { Dispatch, SetStateAction } from "react";
+import type { ChatMessage, UserBasicInfo } from "../../types";
 import { urlify } from "../../util";
 import { deleteMessage } from "./util";
 
@@ -18,6 +20,13 @@ function Message({
   setMessages,
   shouldShowDisplayName,
   userID,
+}: {
+  activeChatUserBasicInfos?: UserBasicInfo[];
+  activeConversationID?: string;
+  message: ChatMessage;
+  setMessages: Dispatch<SetStateAction<ChatMessage[]>>;
+  shouldShowDisplayName?: boolean;
+  userID?: string;
 }) {
   const [deleteMessageConfirm, setDeleteMessageConfirm] = useState(false);
   const [displayName, setDisplayName] = useState("");
@@ -34,7 +43,7 @@ function Message({
       setDisplayName(
         activeChatUserBasicInfos.find(
           (userBasicInfo) => userBasicInfo.id === message.userID
-        ).displayName
+        )?.displayName || ""
       );
   }, [activeChatUserBasicInfos, message]);
 
@@ -123,7 +132,7 @@ function Message({
                       icon={
                         message.userID === userID
                           ? faTrash
-                          : faExclamationTriangle
+                          : faTriangleExclamation
                       }
                     />
                   </Container>

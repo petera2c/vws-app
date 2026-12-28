@@ -15,7 +15,9 @@ function OnlineUsers() {
   const isMounted = useIsMounted();
 
   const [canLoadMoreUsers, setCanLoadMoreUsers] = useState(true);
-  const [onlineUsers, setOnlineUsers] = useState([]);
+  const [onlineUsers, setOnlineUsers] = useState<
+    { lastOnline?: number; userID?: string }[]
+  >([]);
   const [userLoadCount, setUserLoadCount] = useState(FETCH_USER_INIT_COUNT);
 
   const { setFirstOnlineUsers, setTotalOnlineUsers } = useContext(
@@ -58,6 +60,9 @@ function OnlineUsers() {
           );
         })}
       </Container>
+      {onlineUsers.length === 0 && !canLoadMoreUsers && (
+        <h4 className="fw-400">No one is online right now.</h4>
+      )}
       {canLoadMoreUsers && (
         <Button
           onClick={() =>
