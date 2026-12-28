@@ -39,4 +39,4 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
-          npx firebase-tools deploy --project vent-with-strangers-2acc6 --non-interactive --force
+          npx firebase-tools deploy --only hosting --project vent-with-strangers-2acc6 --non-interactive --force
