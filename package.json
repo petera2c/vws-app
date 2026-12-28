@@ -16,7 +16,6 @@
     "@loadable/component": "^5.16.7",
     "@stripe/react-stripe-js": "^5.6.0",
     "@stripe/stripe-js": "^8.6.0",
-    "algoliasearch": "^4.27.0",
     "antd": "^4.24.16",
     "axios": "^1.13.2",
     "dayjs": "^1.11.19",
@@ -54,7 +53,6 @@
     "@vitejs/plugin-react": "^6.4.0",
     "concurrently": "^10.1.0",
     "firebase-tools": "^16.0.1",
-    "less": "^4.9.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

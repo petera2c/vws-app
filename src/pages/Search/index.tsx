@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import algoliasearch from "algoliasearch";
 import { Space } from "antd";
 
 import Container from "../../components/containers/Container";
@@ -11,12 +10,6 @@ import Vent from "../../components/Vent";
 
 import { capitolizeFirstChar, getIsMobileOrTablet } from "../../util";
 import { searchUsers, searchVents } from "./util";
-
-const searchClient = algoliasearch(
-  "N7KIA5G22X",
-  "a2fa8c0a85b2020696d2da1780d7dfdb"
-);
-const usersIndex = searchClient.initIndex("users");
 
 function SearchPage() {
   const location = useLocation();
@@ -38,16 +31,7 @@ function SearchPage() {
     setIsMobileOrTablet(getIsMobileOrTablet());
 
     if (isUsers) {
-      usersIndex
-        .search(search, {
-          hitsPerPage: 5,
-        })
-        .then(({ hits }) => {
-          setUsers(hits);
-        })
-        .catch(() => {
-          searchUsers(search, setUsers);
-        });
+      searchUsers(search, setUsers);
     } else {
       searchVents(search, setVents);
     }

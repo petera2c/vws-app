@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { off } from "firebase/database";
 import loadable from "@loadable/component";
 import { Divider, message } from "antd";
-import algoliasearch from "algoliasearch";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -21,12 +20,6 @@ import { searchUsers } from "../../../pages/Search/util";
 import { saveGroup } from "./util";
 const MakeAvatar = loadable(() => import("../../views/MakeAvatar"));
 
-const searchClient = algoliasearch(
-  "N7KIA5G22X",
-  "a2fa8c0a85b2020696d2da1780d7dfdb"
-);
-
-const usersIndex = searchClient.initIndex("users");
 const GROUP_MAX = 5;
 
 function GroupChatCreateModal({
@@ -123,16 +116,7 @@ function GroupChatCreateModal({
                 className="fs-22 br4 pa8"
                 onChange={(e) => {
                   setUserSearchString(e.target.value);
-                  usersIndex
-                    .search(e.target.value, {
-                      hitsPerPage: 10,
-                    })
-                    .then(({ hits }) => {
-                      setHits(hits);
-                    })
-                    .catch(() => {
-                      searchUsers(e.target.value, setHits);
-                    });
+                  searchUsers(e.target.value, setHits);
                 }}
                 placeholder="Search for people to add by name or their ID"
                 value={userSearchString}
