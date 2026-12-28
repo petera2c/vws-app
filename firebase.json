@@ -19,10 +19,6 @@
         "function": "app"
       },
       {
-        "source": "/subscribe",
-        "function": "app"
-      },
-      {
         "source": "**",
         "destination": "/index.html"
       }

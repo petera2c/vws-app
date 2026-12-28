@@ -1,5 +1,4 @@
-import React, { useContext } from "react";
-import AdSense from "react-adsense";
+import React, { useContext, useEffect } from "react";
 
 import { UserContext } from "../../context";
 
@@ -12,6 +11,48 @@ type MakeAdProps = {
   slot: string;
 };
 
+type GoogleAdProps = {
+  className?: string;
+  client: string;
+  format: string;
+  layoutKey?: string;
+  responsive: string;
+  slot: string;
+  style: React.CSSProperties;
+};
+
+function GoogleAd({
+  className,
+  client,
+  format,
+  layoutKey = "",
+  responsive,
+  slot,
+  style,
+}: GoogleAdProps) {
+  useEffect(() => {
+    const adsbygoogle = window.adsbygoogle || [];
+    window.adsbygoogle = adsbygoogle;
+    try {
+      adsbygoogle.push({});
+    } catch (error) {
+      console.error(error);
+    }
+  }, []);
+
+  return (
+    <ins
+      className={className}
+      data-ad-client={client}
+      data-ad-format={format}
+      data-ad-layout-key={layoutKey}
+      data-ad-slot={slot}
+      data-full-width-responsive={responsive}
+      style={style}
+    />
+  );
+}
+
 function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
   const { userSubscription } = useContext(UserContext);
 
@@ -19,7 +60,7 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
     if (!userSubscription && process.env.NODE_ENV === "production")
       return (
         <Container className={"x-fill column " + className}>
-          <AdSense.Google
+          <GoogleAd
             className="adsbygoogle"
             client="ca-pub-5185907024931065"
             format="fluid"
@@ -58,7 +99,7 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
     if (!userSubscription && process.env.NODE_ENV === "production")
       return (
         <Container className={"x-fill " + className}>
-          <AdSense.Google
+          <GoogleAd
             className="adsbygoogle"
             client="ca-pub-5185907024931065"
             format=""
