@@ -115,7 +115,7 @@ function Header() {
   return (
     <Container className="flex-col w-full">
       <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
-        <Container className="grid grid-cols-[250px_1fr_250px] w-full items-center px-8 py-2">
+        <Container className="grid grid-cols-[250px_minmax(0,1fr)_auto] w-full items-center px-8 py-2">
           <Container className="items-center justify-center">
             <Link to="/">
               <img
@@ -247,12 +247,14 @@ function Header() {
                   placement="bottomRight"
                   trigger={["click"]}
                 >
-                  <Container className="flex-1 items-center overflow-hidden cursor-pointer gap-2">
+                  <Container className="items-center cursor-pointer gap-2">
                     <DisplayName
                       displayName={userBasicInfo.displayName}
                       isLink={false}
                       noBadgeOnClick
+                      noShrink
                       noTooltip
+                      size="small"
                       userBasicInfo={userBasicInfo}
                     />
                     <FontAwesomeIcon icon={faChevronDown} />

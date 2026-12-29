@@ -17,7 +17,9 @@ type DisplayNameProps = {
   isUserOnline?: boolean | string;
   noAvatar?: boolean;
   noBadgeOnClick?: boolean;
+  noShrink?: boolean;
   noTooltip?: boolean;
+  size?: string;
   userBasicInfo?: UserBasicInfo;
   userID?: string;
 };
@@ -29,7 +31,9 @@ function DisplayName({
   isUserOnline,
   noAvatar,
   noBadgeOnClick,
+  noShrink,
   noTooltip,
+  size,
   userBasicInfo,
   userID,
 }: DisplayNameProps) {
@@ -75,19 +79,40 @@ function DisplayName({
     );
   else
     return (
-      <Container className="items-center flex-1 overflow-hidden">
-        <Container className="flex-1 items-center overflow-hidden gap-1">
+      <Container
+        className={
+          noShrink
+            ? "items-center overflow-hidden"
+            : "items-center flex-1 overflow-hidden"
+        }
+      >
+        <Container
+          className={
+            noShrink
+              ? "items-center overflow-hidden gap-1"
+              : "flex-1 items-center overflow-hidden gap-1"
+          }
+        >
           {!noAvatar && (
             <MakeAvatar
               displayName={userBasicInfo.displayName}
+              size={size}
               userBasicInfo={userBasicInfo}
             />
           )}
           {userBasicInfo && (
-            <Container className="items-center justify-center flex-1 overflow-hidden gap-1">
+            <Container
+              className={
+                noShrink
+                  ? "items-center justify-center overflow-hidden gap-1"
+                  : "items-center justify-center flex-1 overflow-hidden gap-1"
+              }
+            >
               <h5
                 className={
-                  "truncate font-normal " + (big ? "text-2xl !text-primary" : "text-secondary")
+                  "truncate font-normal " +
+                  (big ? "text-2xl !text-primary" : "text-secondary") +
+                  (noShrink ? " max-w-[20ch] leading-none" : "")
                 }
               >
                 {capitolizedDisplayName}
