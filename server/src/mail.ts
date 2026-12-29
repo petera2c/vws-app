@@ -3,23 +3,25 @@ export const sendAuthEmail = async (
   subject: string,
   link: string
 ) => {
-  const apiKey = process.env.SENDGRID_API_KEY;
+  const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.log(`Auth email to ${to}: ${subject} ${link}`);
     return;
   }
 
-  const response = await fetch("https://api.sendgrid.com/v3/mail/send", {
+  const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      personalizations: [{ to: [{ email: to }] }],
-      from: { email: process.env.MAIL_FROM || "ventwithstrangers@gmail.com" },
+      from:
+        process.env.MAIL_FROM ||
+        "Vent With Strangers <noreply@ventwithstrangers.com>",
+      to: [to],
       subject,
-      content: [{ type: "text/plain", value: `${subject}\n\n${link}` }],
+      text: `${subject}\n\n${link}`,
     }),
   });
 
