@@ -200,6 +200,11 @@ function PrivacyPage() {
         encourage you to contact us immediately and we will do our best efforts
         to promptly remove such information from our records.
       </p>
+      <p>
+        Video chat is only for people 18 and older. We use birthday to keep
+        video chat limited to adults. Video chat is for conversation. Nudity
+        and sexual behavior are not allowed.
+      </p>
     </Page>
   );
 }

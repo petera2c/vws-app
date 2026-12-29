@@ -1,5 +1,6 @@
 import type { Server, Socket } from "socket.io";
 import { cleanIp } from "./accountOrigin";
+import { canUseVideoChat } from "./age";
 import { verifyIdToken } from "./auth";
 import {
   isAccountBanned,
@@ -124,6 +125,16 @@ const matchWaiting = async (io: Server, uid: string) => {
   emitWaitingCount(io);
 };
 
+const readVideoChatAgeError = async (uid: string) => {
+  const userInfo = await getRawDoc("users_info", uid);
+  const birthDate = userInfo?.birth_date;
+  if (typeof birthDate !== "number")
+    return "Add your birthday on your account to video chat";
+  if (!canUseVideoChat(birthDate))
+    return "You must be 18 or older to video chat";
+  return "";
+};
+
 const readUid = async (socket: Socket, token: unknown) => {
   if (typeof token === "string" && token) {
     const user = await verifyIdToken(token);
@@ -159,6 +170,11 @@ export const attachVideoChat = (io: Server) => {
           socket.emit("video:error", "Your karma is too low to video chat");
           return;
         }
+        const ageError = await readVideoChatAgeError(uid);
+        if (ageError) {
+          socket.emit("video:error", ageError);
+          return;
+        }
 
         const previous = peers.get(uid);
         if (previous && previous.socketId !== socket.id)
@@ -180,6 +196,13 @@ export const attachVideoChat = (io: Server) => {
     socket.on("video:next", async () => {
       const uid = typeof socket.data.uid === "string" ? socket.data.uid : "";
       if (!uid || !peers.has(uid)) return;
+      const ageError = await readVideoChatAgeError(uid);
+      if (ageError) {
+        leaveVideo(io, uid, true);
+        peers.delete(uid);
+        socket.emit("video:error", ageError);
+        return;
+      }
       leaveVideo(io, uid, true);
       await matchWaiting(io, uid);
     });

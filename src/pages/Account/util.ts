@@ -34,7 +34,11 @@ import { db, db2 } from "../../config/db_init";
 import { message } from "antd";
 import { trackEvent } from "../../analytics";
 
-import { displayNameErrors, getEndAtValueTimestamp } from "../../util";
+import {
+  displayNameErrors,
+  getAgeFromBirthDate,
+  getEndAtValueTimestamp,
+} from "../../util";
 import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
@@ -275,6 +279,14 @@ export const updateUser = async (
   if (userInfo.birth_date && !birthDate) birthdayChanged = true;
   if (birthDate)
     if (userInfo.birth_date !== birthDate.valueOf()) birthdayChanged = true;
+
+  if (
+    birthdayChanged &&
+    typeof userInfo.birth_date === "number" &&
+    getAgeFromBirthDate(userInfo.birth_date) < 18 &&
+    (!birthDate || getAgeFromBirthDate(birthDate.valueOf()) >= 18)
+  )
+    return message.error("Birthday cannot be changed to 18 or older");
 
   if (
     birthdayChanged ||

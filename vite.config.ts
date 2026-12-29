@@ -1,6 +1,10 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "fs";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+
+import { renderIndexHtml, notFoundSeo } from "./src/seo/html.ts";
+import { getPageSeo, normalizePath } from "./src/seo/pages.ts";
 
 const proxyToApi = {
   target: "http://127.0.0.1:4000",
@@ -20,8 +24,43 @@ const addCreateRoot = {
   },
 };
 
+const seoHtml: Plugin = {
+  name: "seo-html",
+  configureServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      if (req.method !== "GET") return next();
+      const url = req.url || "/";
+      if (
+        url.startsWith("/api") ||
+        url.startsWith("/src") ||
+        url.startsWith("/@") ||
+        url.startsWith("/node_modules") ||
+        url.startsWith("/socket.io") ||
+        url.includes(".")
+      )
+        return next();
+      const accept = req.headers.accept || "";
+      if (accept && !accept.includes("text/html") && accept !== "*/*")
+        return next();
+
+      try {
+        const pathname = normalizePath(url.split("?")[0] || "/");
+        const seo = getPageSeo(pathname) || notFoundSeo;
+        const raw = readFileSync("index.html", "utf8");
+        const transformed = await server.transformIndexHtml(url, raw);
+        const html = renderIndexHtml(transformed, seo, pathname);
+        res.statusCode = getPageSeo(pathname) ? 200 : 404;
+        res.setHeader("Content-Type", "text/html");
+        res.end(html);
+      } catch {
+        next();
+      }
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), addCreateRoot],
+  plugins: [react(), tailwindcss(), addCreateRoot, seoHtml],
   resolve: {
     dedupe: ["react", "react-dom"],
   },
@@ -33,6 +72,8 @@ export default defineConfig({
     port: 3000,
     proxy: {
       "/api": proxyToApi,
+      "/sitemap.xml": proxyToApi,
+      "/robots.txt": proxyToApi,
       "/subscribe": {
         ...proxyToApi,
         bypass(req) {

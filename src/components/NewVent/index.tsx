@@ -350,7 +350,7 @@ function NewVentComponent({
               <h1
                 className={
                   "text-lg !font-normal text-secondary fill-secondary italic text-center " +
-                  (getIsMobileOrTablet() ? "flex-1" : "relative min-w-[280px] w-[35vw] basis-auto")
+                  (getIsMobileOrTablet() ? "flex-1" : "relative min-w-0 w-full basis-auto")
                 }
               >
                 {quote.value}

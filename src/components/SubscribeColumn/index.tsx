@@ -20,7 +20,7 @@ function SubscribeColumn({
 
   if (!getIsMobileOrTablet())
     return (
-      <Container className="relative min-w-[320px] w-[320px] max-w-[320px] flex-col pl-4">
+      <Container className="relative min-w-0 w-[320px] max-w-[320px] flex-col pl-4">
         <Container className="sticky z-[1] top-0 flex-col w-full gap-4">
           {uniqueShareLink && <UniqueShareLink user={user} />}
           <MakeAd slot={slot} />

@@ -1,4 +1,5 @@
 import { existsSync } from "fs";
+import { readFile } from "fs/promises";
 import { createServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -25,7 +26,14 @@ import {
 import { connectMongo } from "./mongo";
 import { emitCollection, emitDoc, emitPath, setIo } from "./realtime";
 import { canReadDoc, canReadQuery, canWriteDoc } from "./rules";
+import {
+  readRequestSeo,
+  renderIndexHtml,
+  renderSitemapXml,
+  robotsTxt,
+} from "./seoHtml";
 import { attachVideoChat, readIceServers } from "./videoChat";
+import { normalizePath } from "../../src/seo/pages";
 import { readPath, updatePath, writePath } from "./rtdb";
 import type { DocData, QueryFilter, QueryOrder, QueryRequest } from "./types";
 
@@ -114,6 +122,23 @@ const start = async () => {
 
   const app = express();
   app.set("trust proxy", true);
+  app.use((req, res, next) => {
+    const host = String(req.headers.host || "");
+    const hostname = host.split(":")[0];
+    if (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname === ""
+    )
+      return next();
+    const proto = String(req.headers["x-forwarded-proto"] || req.protocol);
+    const needsHttps = proto !== "https";
+    const needsCanonicalHost =
+      hostname === "ventwithstrangers.com" ||
+      hostname.endsWith(".herokuapp.com");
+    if (!needsHttps && !needsCanonicalHost) return next();
+    return res.redirect(301, "https://www.ventwithstrangers.com" + req.originalUrl);
+  });
   app.use(cors({ origin: true, credentials: true }));
   app.use(express.json({ limit: "2mb" }));
 
@@ -296,14 +321,24 @@ const start = async () => {
     });
   });
 
+  app.get("/robots.txt", (_req, res) => {
+    res.type("text/plain").send(robotsTxt);
+  });
+  app.get("/sitemap.xml", async (_req, res) => {
+    res.type("application/xml").send(await renderSitemapXml());
+  });
+
   const distPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../../dist",
   );
   if (existsSync(distPath)) {
-    app.use(express.static(distPath));
-    app.get("/{*splat}", (_req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+    app.use(express.static(distPath, { index: false }));
+    app.get("/{*splat}", async (req, res) => {
+      const html = await readFile(path.join(distPath, "index.html"), "utf8");
+      const pathname = normalizePath(req.path);
+      const { seo, status } = await readRequestSeo(pathname);
+      res.status(status).type("html").send(renderIndexHtml(html, seo, pathname));
     });
   }
 

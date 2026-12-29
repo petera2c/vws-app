@@ -22,6 +22,7 @@ import {
   userSignUpProgress,
 } from "../../util";
 import {
+  getVideoChatBirthDateError,
   joinVideoChat,
   leaveVideoChat,
   loadIceServers,
@@ -138,6 +139,19 @@ function ChatWithStrangersPage() {
     const userInteractionIssues = userSignUpProgress(user);
     if (userInteractionIssues) {
       if (userInteractionIssues === "NSI") setStarterModal(true);
+      return;
+    }
+
+    if (!user) return;
+
+    try {
+      const birthDateError = await getVideoChatBirthDateError(user.uid);
+      if (birthDateError) {
+        message.error(birthDateError);
+        return;
+      }
+    } catch {
+      message.error("Could not check your birthday");
       return;
     }
 
@@ -263,10 +277,14 @@ function ChatWithStrangersPage() {
 
   return (
     <Page className="p-4">
-      <Container className="">
-        <Container className="flex-col flex-1 items-center justify-center gap-4">
-          <Container className="relative min-w-[280px] w-[70vw] max-w-[960px] basis-auto flex-col items-center bg-surface rounded-lg p-4 gap-4">
-            <h1 className="text-center">Video Chat With Strangers</h1>
+      <Container className="w-full min-w-0">
+        <Container className="flex-col flex-1 min-w-0 items-center justify-center gap-4">
+          <Container className="relative w-full max-w-[960px] basis-auto flex-col items-center bg-surface rounded-lg p-4 gap-4">
+            <h1 className="text-center">Talk With Strangers on Video</h1>
+            <p className="text-center">
+              18+ video chat for lonely people who want a conversation. This is
+              not an adult site. Nudity and sexual behavior are banned.
+            </p>
             <p className="text-center">{statusText}</p>
             <Container
               className={

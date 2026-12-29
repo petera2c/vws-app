@@ -345,6 +345,10 @@ export const useIsMounted = () => {
   return isMounted;
 };
 
+export const getAgeFromBirthDate = (birthDate: number) => {
+  return dayjs().diff(dayjs(birthDate), "year");
+};
+
 export const userSignUpProgress = (user?: User | null, noAlert?: boolean) => {
   if (!user) {
     return "NSI";

@@ -40,6 +40,10 @@ function RulesPage() {
                 To protect from predators, we do not allow advertising of any
                 social media profiles or pages.
               </li>
+              <li>
+                Video chat is 18+ and for conversation. No nudity, sexual
+                behavior, or sexual talk.
+              </li>
 
               <li>Have fun! :)</li>
             </Space>

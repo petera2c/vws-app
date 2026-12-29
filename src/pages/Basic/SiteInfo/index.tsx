@@ -106,6 +106,11 @@ function AboutUsPage() {
             <h4>What Can You Do on VWS?</h4>
             <ul className="pl-16">
               <Container className="flex-col gap-2">
+                <li>
+                  <Link className="!font-normal" to="/chat-with-strangers">
+                    Talk with strangers on video if you are 18 or older
+                  </Link>
+                </li>
                 <li>Chat anonymously with strangers</li>
                 <li>
                   <Link

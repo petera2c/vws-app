@@ -1,6 +1,9 @@
 import { apiPost, getSocket } from "../../config/api";
 import { getAuth } from "../../auth";
+import { db } from "../../config/db_init";
+import { doc, getDoc } from "../../db/firestore";
 import { trackEvent } from "../../analytics";
+import { getAgeFromBirthDate } from "../../util";
 
 export type VideoChatMessage = {
   fromSelf: boolean;
@@ -38,6 +41,16 @@ export const startLocalStream = async () => {
 export const stopStream = (stream?: MediaStream | null) => {
   if (!stream) return;
   for (const track of stream.getTracks()) track.stop();
+};
+
+export const getVideoChatBirthDateError = async (userID: string) => {
+  const userInfoDoc = await getDoc(doc(db, "users_info", userID));
+  const birthDate = userInfoDoc.data()?.birth_date;
+  if (typeof birthDate !== "number")
+    return "Add your birthday on your account to video chat";
+  if (getAgeFromBirthDate(birthDate) < 18)
+    return "You must be 18 or older to video chat";
+  return "";
 };
 
 export const joinVideoChat = async () => {

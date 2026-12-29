@@ -64,6 +64,32 @@ function VentsPage() {
     <Page className="p-4" id="scrollable-div">
       <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 gap-4">
+          {pathname === "/" && (
+            <Container className="flex-col bg-surface rounded-lg gap-2 p-4">
+              <h1>Vent With Strangers</h1>
+              <p>
+                An anonymous place to vent, get support, and talk with people
+                who will listen. If you feel lonely and want a conversation,
+                adults 18 and older can talk on video. This is not an adult
+                site.
+              </p>
+              <p>
+                <Link
+                  className="!text-accent !fill-accent"
+                  to="/chat-with-strangers"
+                >
+                  Talk with strangers on video
+                </Link>
+                {" · "}
+                <Link
+                  className="!text-accent !fill-accent"
+                  to="/omegle-alternative"
+                >
+                  Omegle alternative for conversation
+                </Link>
+              </p>
+            </Container>
+          )}
           <NewVentComponent miniVersion />
 
           <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">

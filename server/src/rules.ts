@@ -1,3 +1,4 @@
+import { isUnder18 } from "./age";
 import { getRawDoc } from "./docs";
 import type { AuthUser, DocData } from "./types";
 
@@ -176,7 +177,13 @@ export const canWriteDoc = async (
     if (!before || !after) return true;
     return !changedKeys(before, after).some((key) => key === "karma" || key === "is_admin");
   }
-  if (collection === "users_info") return isOwner(user, id);
+  if (collection === "users_info") {
+    if (!isOwner(user, id)) return false;
+    if (!after) return true;
+    if (isUnder18(before?.birth_date) && !isUnder18(after.birth_date))
+      return false;
+    return true;
+  }
   if (collection === "vents") {
     if (!after && before) return before.userID === user.uid;
     if (!(await karmaAllowsPost(user))) return false;

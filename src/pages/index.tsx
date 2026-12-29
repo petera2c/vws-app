@@ -38,6 +38,7 @@ const BirthdayPostPage = React.lazy(() => import("./NewVent/BirthdayPost"));
 const NewVentPage = React.lazy(() => import("./NewVent"));
 
 const ChatWithStrangersPage = React.lazy(() => import("./ChatWithStrangers"));
+const OmegleAlternativePage = React.lazy(() => import("./OmegleAlternative"));
 const ConversationsPage = React.lazy(() => import("./Conversations"));
 const MakeFriendsPage = React.lazy(() => import("./MakeFriends"));
 const OnlineUsersPage = React.lazy(() => import("./OnlineUsers"));
@@ -228,6 +229,10 @@ function RoutesComp() {
                     <Route
                       path="chat-with-strangers"
                       element={<ChatWithStrangersPage />}
+                    />
+                    <Route
+                      path="omegle-alternative"
+                      element={<OmegleAlternativePage />}
                     />
                     <Route path="chat" element={<ConversationsPage />} />
                     <Route
