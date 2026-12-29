@@ -19,7 +19,7 @@ export default defineConfig({
     ],
   },
   build: {
-    outDir: "functions/build",
+    outDir: "dist",
     emptyOutDir: true,
   },
   server: {

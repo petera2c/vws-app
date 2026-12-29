@@ -1,4 +1,7 @@
+import { existsSync } from "fs";
 import { createServer } from "http";
+import path from "path";
+import { fileURLToPath } from "url";
 import cors from "cors";
 import express from "express";
 import { Server } from "socket.io";
@@ -284,6 +287,17 @@ const start = async () => {
       success: false,
     });
   });
+
+  const distPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../dist",
+  );
+  if (existsSync(distPath)) {
+    app.use(express.static(distPath));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(distPath, "index.html"));
+    });
+  }
 
   const httpServer = createServer(app);
   const io = new Server(httpServer, { cors: { origin: true } });
