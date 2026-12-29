@@ -208,7 +208,11 @@ function Header() {
               </button>
             )}
             {!user && (
-              <Button onClick={() => setActiveModal("signUp")} type="primary">
+              <Button
+                onClick={() => setActiveModal("signUp")}
+                size="large"
+                type="primary"
+              >
                 Sign Up
               </Button>
             )}
