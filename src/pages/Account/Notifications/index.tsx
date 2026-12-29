@@ -17,7 +17,7 @@ function NotificationsPage() {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
 
-  const [canShowLoadMore, setCanShowLoadMore] = useState(true);
+  const [canShowLoadMore, setCanShowLoadMore] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [notifications, setNotifications] = useState([]);
 
@@ -68,7 +68,7 @@ function NotificationsPage() {
         <Container className="bg-surface ov-hidden br8">
           <NotificationList notifications={notifications} />
         </Container>
-        {canShowLoadMore && (
+        {canShowLoadMore && notifications.length > 0 && (
           <Button
             onClick={() =>
               getNotifications(

@@ -76,8 +76,7 @@ export const getNotifications = async (
   }
   if (setNotificationCounter) setNotificationCounter(notificationCounter);
 
-  if (newNotifications.length < 10 && setCanShowLoadMore)
-    setCanShowLoadMore(false);
+  if (setCanShowLoadMore) setCanShowLoadMore(newNotifications.length >= 10);
 
   setNotifications((oldNotifications) => {
     if (

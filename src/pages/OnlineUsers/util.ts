@@ -30,6 +30,7 @@ export const getOnlineUsers = (
 
       if (isMounted()) {
         if (usersArray.length <= fetchUsersCount) setCanLoadMoreUsers(false);
+        else setCanLoadMoreUsers(true);
         setOnlineUsers(usersArray.slice(0, fetchUsersCount));
       }
     });

@@ -14,7 +14,7 @@ const FETCH_USER_INIT_COUNT = 6;
 function OnlineUsers() {
   const isMounted = useIsMounted();
 
-  const [canLoadMoreUsers, setCanLoadMoreUsers] = useState(true);
+  const [canLoadMoreUsers, setCanLoadMoreUsers] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState<
     { lastOnline?: number; userID?: string }[]
   >([]);
@@ -63,7 +63,7 @@ function OnlineUsers() {
       {onlineUsers.length === 0 && !canLoadMoreUsers && (
         <h4 className="fw-400">No one is online right now.</h4>
       )}
-      {canLoadMoreUsers && (
+      {canLoadMoreUsers && onlineUsers.length > 0 && (
         <Button
           onClick={() =>
             setUserLoadCount(

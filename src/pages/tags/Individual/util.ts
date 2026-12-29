@@ -45,9 +45,8 @@ export const getTagVents = async (
     });
   }
 
-  if (newVents.length < 10) {
-    setCanLoadMoreVents(false);
-  }
+  if (newVents.length < 10) setCanLoadMoreVents(false);
+  else setCanLoadMoreVents(true);
 
   if (vents)
     return setVents((oldVents) => {

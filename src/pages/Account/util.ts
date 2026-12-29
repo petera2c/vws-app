@@ -176,6 +176,7 @@ export const getUsersComments = async (
     }));
 
     if (newComments.length < 10) setCanLoadMoreComments(false);
+    else setCanLoadMoreComments(true);
     if (comments) {
       return setComments((oldComments) => {
         if (oldComments) return [...oldComments, ...newComments];
@@ -216,6 +217,7 @@ export const getUsersVents = async (
     }));
 
     if (newVents.length < 10) setCanLoadMoreVents(false);
+    else setCanLoadMoreVents(true);
     if (vents) {
       return setVents((oldVents) => {
         if (oldVents) return [...oldVents, ...newVents];
