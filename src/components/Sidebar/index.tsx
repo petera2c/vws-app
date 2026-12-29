@@ -28,7 +28,7 @@ import {
 const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 const sidebarLinkClassName =
-  "flex w-full items-center gap-3 cursor-pointer !font-normal !text-primary hover:bg-surface-muted [&.active]:bg-surface-muted rounded-md px-3 py-2";
+  "flex w-full items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
 
 function Sidebar() {
   const isMounted = useIsMounted();
@@ -150,7 +150,7 @@ function SideBarLink({
         className={sidebarLinkClassName + isPageActive(link, pathname)}
         to={link}
       >
-        <FontAwesomeIcon className="w-4 text-[14px] !text-muted" icon={icon} />
+        <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
         <p className="!text-inherit !text-[15px] font-normal flex-1">{text}</p>
         {hasOnlineAvatars && firstOnlineUsers && (
           <Container className="items-center">
@@ -187,7 +187,7 @@ function SideBarLink({
   if (onClick)
     return (
       <Container className={sidebarLinkClassName} onClick={onClick}>
-        <FontAwesomeIcon className="w-4 text-[14px] !text-muted" icon={icon} />
+        <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
         <p className="!text-inherit !text-[15px] font-normal flex-1">{text}</p>
       </Container>
     );
