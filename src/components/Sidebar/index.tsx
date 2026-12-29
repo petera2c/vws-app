@@ -27,6 +27,9 @@ import {
 
 const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
+const sidebarLinkClassName =
+  "flex w-full items-center gap-3 cursor-pointer !font-normal !text-primary hover:bg-surface-muted [&.active]:bg-surface-muted rounded-md px-3 py-2";
+
 function Sidebar() {
   const isMounted = useIsMounted();
   const { pathname } = useLocation();
@@ -61,8 +64,9 @@ function Sidebar() {
 
   return (
     <Space
-      className="relative min-w-[320px] w-[20vw] max-w-[500px] flex-col overflow-auto bg-surface border-t border-line [&.active]:border-accent p-4"
+      className="relative min-w-[280px] w-[20vw] max-w-[320px] flex-col overflow-auto bg-surface border-r border-line py-3 px-2"
       direction="vertical"
+      size={2}
     >
       <SideBarLink
         icon={faUserGroup}
@@ -139,28 +143,24 @@ function SideBarLink({
   totalOnlineUsers,
 }: SideBarLinkProps) {
   const hasOnlineAvatars = Boolean(firstOnlineUsers?.length);
-  let gridClass = "grid grid-cols-[48px_5fr]";
-  if (hasOnlineAvatars) gridClass = "grid grid-cols-[48px_1fr_112px]";
+  const extraOnlineUsers =
+    totalOnlineUsers && firstOnlineUsers
+      ? totalOnlineUsers - firstOnlineUsers.length
+      : 0;
 
   if (link)
     return (
       <Link
-        className={
-          "items-center cursor-pointer text-secondary hover:bg-accent-soft [&.active]:bg-accent-soft [&.active]:text-accent rounded-lg py-2 " +
-          gridClass +
-          isPageActive(link, pathname)
-        }
+        className={sidebarLinkClassName + isPageActive(link, pathname)}
         to={link}
       >
-        <Container className="w-full items-center justify-center">
-          <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
-        </Container>
-        <h5 className="!text-inherit">{text}</h5>
+        <FontAwesomeIcon className="w-4 text-[14px] !text-muted" icon={icon} />
+        <p className="!text-inherit !text-[15px] font-normal flex-1">{text}</p>
         {hasOnlineAvatars && firstOnlineUsers && (
-          <Container className="flex-1 items-end">
+          <Container className="items-center">
             {firstOnlineUsers.map((userBasicInfo, index) => (
               <Container
-                className="flex shrink-0 items-center justify-center rounded-full !min-w-12 !size-12 items-end"
+                className="flex shrink-0 items-center justify-center rounded-full"
                 key={userBasicInfo.id}
                 style={{
                   transform: `translateX(-${index * 28}px)`,
@@ -173,15 +173,15 @@ function SideBarLink({
                 />
               </Container>
             ))}
-            {totalOnlineUsers - firstOnlineUsers.length > 0 && (
-              <Container
-                className="flex shrink-0 items-center justify-center rounded-full !min-w-[42px] !size-[42px] !text-accent !fill-accent bg-page"
+            {extraOnlineUsers > 0 && (
+              <p
+                className="!text-[12px] font-normal text-muted"
                 style={{
                   transform: `translateX(-${firstOnlineUsers.length * 28}px)`,
                 }}
               >
-                +{totalOnlineUsers - firstOnlineUsers.length}
-              </Container>
+                +{extraOnlineUsers}
+              </p>
             )}
           </Container>
         )}
@@ -190,14 +190,9 @@ function SideBarLink({
 
   if (onClick)
     return (
-      <Container
-        className="w-full items-center grid grid-cols-[48px_5fr] cursor-pointer text-secondary hover:bg-accent-soft [&.active]:bg-accent-soft [&.active]:text-accent rounded-lg py-2"
-        onClick={onClick}
-      >
-        <Container className="flex w-full items-center justify-center">
-          <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
-        </Container>
-        <h5 className="!text-inherit">{text}</h5>
+      <Container className={sidebarLinkClassName} onClick={onClick}>
+        <FontAwesomeIcon className="w-4 text-[14px] !text-muted" icon={icon} />
+        <p className="!text-inherit !text-[15px] font-normal flex-1">{text}</p>
       </Container>
     );
 }
