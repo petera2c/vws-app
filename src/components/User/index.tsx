@@ -83,7 +83,7 @@ function UserComponent({
 
   return (
     <Link
-      className="cursor-pointer border-4 border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent flex flex-col relative min-w-[min(280px,100%)] w-[20vw] max-w-full overflow-hidden bg-surface rounded-lg p-4"
+      className="cursor-pointer border-4 border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent flex flex-col relative box-border min-w-[min(280px,100%)] w-[20vw] max-w-full overflow-hidden bg-surface rounded-lg p-4"
       to={"/profile?" + userID}
     >
       <Container className="flex-col w-full flex-1 gap-2">
