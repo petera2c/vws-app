@@ -10,8 +10,8 @@ import type { SuggestionDataItem } from "react-mentions";
 import { Button, Dropdown, message } from "antd";
 
 import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
-import { faClock } from "@fortawesome/free-regular-svg-icons";
-import { faComments } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faHeart } from "@fortawesome/free-regular-svg-icons";
+import { faComment, faComments, faHeart as faHeartSolid } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../Comment";
@@ -364,9 +364,9 @@ function Vent({
             >
               <Container className="items-center gap-4">
                 <Container className="items-center gap-1">
-                  <img
-                    alt="Support"
+                  <FontAwesomeIcon
                     className={`cursor-pointer hover:text-danger ${hasLiked ? "text-danger" : "text-muted"}`}
+                    icon={hasLiked ? faHeartSolid : faHeart}
                     onClick={(e) => {
                       e.preventDefault();
 
@@ -375,12 +375,6 @@ function Vent({
 
                       likeOrUnlikeVent(hasLiked, setHasLiked, user, vent);
                     }}
-                    src={
-                      hasLiked
-                        ? "/svgs/support-active.svg"
-                        : "/svgs/support.svg"
-                    }
-                    style={{ height: "32px", width: "32px" }}
                     title="Give Support :)"
                   />
                   <p className="text-muted">
@@ -394,12 +388,11 @@ function Vent({
                   to={vent && vent.title && vent.id ? partialLink : ""}
                 >
                   <FontAwesomeIcon
-                    className="cursor-pointer !text-accent !fill-accent"
-                    icon={faComments}
+                    className="cursor-pointer text-muted"
+                    icon={faComment}
                     onClick={() => {
                       if (disablePostOnClick) textInput.current.focus();
                     }}
-                    size="2x"
                   />
                   <p className="text-muted">
                     {vent.comment_counter ? vent.comment_counter : 0}
@@ -408,8 +401,7 @@ function Vent({
               </Container>
 
               {(!user || (user && user.uid !== vent.userID && author.id)) && (
-                <Container
-                  className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent shrink-0 flex-wrap px-4 py-2 rounded-lg"
+                <Button
                   onClick={() => {
                     if (signUpProgressFunction) return signUpProgressFunction();
 
@@ -417,10 +409,8 @@ function Vent({
                   }}
                 >
                   <FontAwesomeIcon className="mr-2" icon={faComments} />
-                  <p className="!text-inherit truncate">
-                    Message {capitolizeFirstChar(author.displayName)}
-                  </p>
-                </Container>
+                  Message {capitolizeFirstChar(author.displayName)}
+                </Button>
               )}
             </Container>
           )}
