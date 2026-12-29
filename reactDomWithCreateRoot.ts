@@ -1,5 +1,10 @@
-import ReactDOM from "./node_modules/react-dom";
-import ReactDOMClient from "react-dom/client";
+import * as ReactDOMImport from "./node_modules/react-dom";
+import * as ReactDOMClientImport from "react-dom/client";
+
+const ReactDOM = ReactDOMImport.default ?? ReactDOMImport;
+const ReactDOMClient = ReactDOMClientImport.createRoot
+  ? ReactDOMClientImport
+  : ReactDOMClientImport.default;
 
 export const createRoot = ReactDOMClient.createRoot;
 export const hydrateRoot = ReactDOMClient.hydrateRoot;
