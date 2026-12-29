@@ -28,7 +28,7 @@ import {
 const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 const sidebarLinkClassName =
-  "flex w-full items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
+  "flex w-full min-w-0 box-border items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
 
 function Sidebar() {
   const isMounted = useIsMounted();
@@ -61,7 +61,7 @@ function Sidebar() {
 
   return (
     <Space
-      className="relative min-w-[280px] w-[20vw] max-w-[320px] flex-col overflow-auto bg-surface py-3 px-2"
+      className="relative min-w-[280px] w-[20vw] max-w-[320px] box-border flex-col overflow-x-hidden overflow-y-auto bg-surface py-3 px-2"
       direction="vertical"
       size={2}
     >
@@ -82,14 +82,14 @@ function Sidebar() {
         link="/chat-with-strangers"
         pathname={pathname}
         text={
-          "Video Chat" + (waitingCount > 0 ? ` (${waitingCount})` : "")
+          "Talk on Video" + (waitingCount > 0 ? ` (${waitingCount})` : "")
         }
       />
       <SideBarLink
         icon={faQuoteLeft}
         link="/quote-contest"
         pathname={pathname}
-        text="Monthly Quote Contest"
+        text="Feel Good Quote Contest"
       />
       <SideBarLink
         icon={faStar}
@@ -113,7 +113,7 @@ function Sidebar() {
         icon={faInfo}
         link="/site-info"
         pathname={pathname}
-        text="VWS Info"
+        text="About"
       />
     </Space>
   );
@@ -151,7 +151,7 @@ function SideBarLink({
         to={link}
       >
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal flex-1">{text}</p>
+        <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0">{text}</p>
         {hasOnlineAvatars && firstOnlineUsers && (
           <Container className="items-center">
             {firstOnlineUsers.map((userBasicInfo, index) => (
@@ -188,7 +188,7 @@ function SideBarLink({
     return (
       <Container className={sidebarLinkClassName} onClick={onClick}>
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal flex-1">{text}</p>
+        <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0">{text}</p>
       </Container>
     );
 }

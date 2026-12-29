@@ -386,7 +386,7 @@ function Header() {
             >
               <FontAwesomeIcon className="mr-2" icon={faComments} />
               <p className="!text-inherit">
-                {"Video Chat" + (waitingCount > 0 ? ` (${waitingCount})` : "")}
+                {"Talk on Video" + (waitingCount > 0 ? ` (${waitingCount})` : "")}
               </p>
             </Link>
             <Link
@@ -407,7 +407,7 @@ function Header() {
               to="/quote-contest"
             >
               <FontAwesomeIcon className="mr-2" icon={faQuoteLeft} />
-              <p className="!text-inherit">Monthly Quote Contest</p>
+              <p className="!text-inherit">Feel Good Quote Contest</p>
             </Link>
             <Link
               className={
@@ -428,7 +428,7 @@ function Header() {
               to="/site-info"
             >
               <FontAwesomeIcon className="mr-2" icon={faInfo} />
-              <p className="!text-inherit">Site Info</p>
+              <p className="!text-inherit">About</p>
             </Link>
           </Space>
           {!user && (
