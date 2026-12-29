@@ -4,7 +4,7 @@ import TextArea from "react-textarea-autosize";
 import dayjs from "dayjs";
 import { Button, message } from "antd";
 
-import { faCircleChevronUp } from "@fortawesome/free-solid-svg-icons";
+import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -299,8 +299,8 @@ function Quote({
             userID={user.uid}
           />
         )}
-        <Container
-          className="cursor-pointer items-center gap-1"
+        <Button
+          icon={<FontAwesomeIcon icon={faChevronUp} />}
           onClick={async () => {
             const userInteractionIssues = userSignUpProgress(user);
 
@@ -320,16 +320,11 @@ function Quote({
 
             setQuote({ ...quote });
           }}
+          size="large"
+          type={hasLiked ? "primary" : "default"}
         >
-          <FontAwesomeIcon
-            className={`text-secondary hover:text-accent ${hasLiked ? "!text-accent !fill-accent" : "text-muted"}`}
-            icon={faCircleChevronUp}
-            size="2x"
-          />
-          <h4 className="text-muted" style={{ lineHeight: 1.1 }}>
-            {Math.max(quote.like_counter || 0, 0)}
-          </h4>
-        </Container>
+          {Math.max(quote.like_counter || 0, 0)}
+        </Button>
       </Container>
     </Container>
   );
