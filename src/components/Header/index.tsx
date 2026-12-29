@@ -209,7 +209,7 @@ function Header() {
               <Container className="items-center gap-4">
                 <Dropdown
                   popupRender={() => (
-                    <div className="bg-surface shadow-[var(--shadow)] p-2 rounded-lg">
+                    <div className="bg-surface shadow-[var(--shadow)] p-1 rounded-lg">
                       <AccountLink
                         icon={faCircleNodes}
                         link="/profile"
@@ -234,6 +234,7 @@ function Header() {
                         pathname={pathname}
                         text="Notification Settings"
                       />
+                      <div className="my-1 border-t border-line" />
                       <AccountLink
                         icon={faRightFromBracket}
                         onClick={() => {
@@ -371,33 +372,26 @@ type AccountLinkProps = {
   text: string;
 };
 
+const accountLinkClassName =
+  "box-border flex w-full items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
+
 function AccountLink({ icon, link, onClick, pathname, text }: AccountLinkProps) {
   if (link)
     return (
       <Link
-        className={
-          "w-full items-center grid grid-cols-[48px_5fr] cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2 " +
-          isPageActive(link, pathname)
-        }
+        className={accountLinkClassName + isPageActive(link, pathname)}
         to={link}
       >
-        <Container className="flex !text-accent !fill-accent w-full items-center justify-center">
-          <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
-        </Container>
-        <h5 className="text-secondary fill-secondary !text-inherit">{text}</h5>
+        <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
+        <p className="!text-inherit !text-[15px] font-normal">{text}</p>
       </Link>
     );
 
   if (onClick)
     return (
-      <div
-        className="w-full items-center grid grid-cols-[48px_5fr] cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
-        onClick={onClick}
-      >
-        <Container className="items-center justify-center">
-          <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
-        </Container>
-        <h5 className="text-secondary fill-secondary !text-inherit">{text}</h5>
+      <div className={accountLinkClassName} onClick={onClick}>
+        <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
+        <p className="!text-inherit !text-[15px] font-normal">{text}</p>
       </div>
     );
 }
