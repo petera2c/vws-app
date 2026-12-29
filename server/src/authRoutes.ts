@@ -40,11 +40,11 @@ const passwordMatches = async (
 ) => {
   if (account.passwordHash)
     return verifyLocalPassword(password, account.passwordHash);
-  if (account.firebasePasswordHash && account.firebaseSalt)
+  if (account.firebasePasswordHash)
     return verifyFirebasePassword(
       password,
       account.firebasePasswordHash,
-      account.firebaseSalt
+      account.firebaseSalt || ""
     );
   return false;
 };

@@ -49,7 +49,7 @@ const start = async () => {
       emailVerified: Boolean(user.emailVerified),
       displayName: user.displayName || "",
       firebasePasswordHash: user.passwordHash || undefined,
-      firebaseSalt: user.salt || undefined,
+      firebaseSalt: typeof user.salt === "string" ? user.salt : undefined,
       createdAt: Number(user.createdAt) || Date.now(),
     });
   }
