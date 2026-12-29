@@ -1,5 +1,8 @@
+import { message } from "antd";
+
 import { getAuth, signInWithEmailAndPassword } from "../../../auth";
 import { trackEvent } from "../../../analytics";
+import { readErrorMessage } from "../../../util";
 
 import type { Dispatch, SetStateAction } from "react";
 
@@ -13,6 +16,6 @@ export const login = (
       setActiveModal("");
     })
     .catch((error) => {
-      alert(error);
+      message.error(readErrorMessage(error));
     });
 };

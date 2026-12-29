@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ConfigProvider, theme as antdTheme } from "antd";
+import { App, ConfigProvider, theme as antdTheme } from "antd";
 
 import { ThemeContext } from "../../context";
 import {
@@ -64,7 +64,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
           },
         }}
       >
-        {children}
+        <App component={false}>{children}</App>
       </ConfigProvider>
     </ThemeContext.Provider>
   );

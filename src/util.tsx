@@ -78,6 +78,12 @@ export const countdown = (
   }
 };
 
+export const readErrorMessage = (error: unknown) => {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === "string" && error) return error;
+  return "Request failed";
+};
+
 export const displayNameErrors = (displayName: string) => {
   if (getInvalidCharacters(displayName)) {
     return message.error(
@@ -366,7 +372,7 @@ export const userSignUpProgress = (user?: User | null, noAlert?: boolean) => {
         .catch((err) => {
           Modal.error({
             title: "Verify Email",
-            content: err,
+            content: readErrorMessage(err),
           });
         });
     }
@@ -394,7 +400,7 @@ export const userSignUpProgressFunction = (
         .catch((err) => {
           return Modal.error({
             title: "Verify Email",
-            content: err,
+            content: readErrorMessage(err),
           });
         });
     };

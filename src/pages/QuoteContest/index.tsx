@@ -146,7 +146,7 @@ function QuoteContestPage() {
                   if (userInteractionIssues) return;
 
                   if (calculateKarma(userBasicInfo) < 20)
-                    return message.info(
+                    return message.error(
                       "You need 20 karma points to interact with this :)"
                     );
 

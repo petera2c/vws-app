@@ -224,7 +224,7 @@ function NewVentComponent({
                 if (postingDisableFunction) return postingDisableFunction();
 
                 if (e.target.value.length > TITLE_LENGTH_MAXIMUM) {
-                  return message.info(
+                  return message.error(
                     "Vent titles can't have more than " +
                       TITLE_LENGTH_MAXIMUM +
                       " characters :("
@@ -306,7 +306,7 @@ function NewVentComponent({
                   if (postingDisableFunction) return postingDisableFunction();
 
                   if (!description) {
-                    return message.info("You need to enter a description :)");
+                    return message.error("You need to enter a description :)");
                   }
                   if (!checkVentTitle(title)) {
                     return;
@@ -462,7 +462,7 @@ function Tag({
         if (postingDisableFunction) return postingDisableFunction();
 
         if (tags && tags.length >= 3) {
-          return message.info("You can not set more than 3 tags in a vent!");
+          return message.error("You can not set more than 3 tags in a vent!");
         }
         updateTags(setTags, tagHit);
       }}

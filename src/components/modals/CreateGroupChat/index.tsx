@@ -264,7 +264,7 @@ function HitDisplay({
       onClick={() => {
         setUsers((users: UserBasicInfo[]) => {
           if (existingUsers.length + users.length >= GROUP_MAX) {
-            message.info(`Groups can have a max of ${GROUP_MAX} people!`);
+            message.error(`Groups can have a max of ${GROUP_MAX} people!`);
             return users;
           }
           users.push(userBasicInfo);

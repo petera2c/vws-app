@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Form } from "antd";
 
 import Container from "../../containers/Container";
 
@@ -12,7 +12,7 @@ type ForgotPasswordModalProps = {
 };
 
 function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
-  const { register, handleSubmit } = useForm<{ email: string }>();
+  const [form] = Form.useForm<{ email: string }>();
 
   const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
 
@@ -45,29 +45,31 @@ function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
             </p>
           </Container>
 
-          <form
+          <Form
             className="w-full flex-col"
-            onSubmit={handleSubmit((data) => {
+            form={form}
+            onFinish={(data) => {
               sendPasswordReset(data);
-            })}
+            }}
           >
             <Container className="w-full flex-col px-8 py-4">
-              <input
-                className="py-2 px-4 mb-2 rounded"
-                type="text"
+              <Form.Item
                 name="email"
-                placeholder="Email Address"
-                {...register("email", {
-                  required: "Required",
-                })}
-              />
+                rules={[{ required: true, message: "Required" }]}
+              >
+                <input
+                  className="py-2 px-4 mb-2 rounded"
+                  type="text"
+                  placeholder="Email Address"
+                />
+              </Form.Item>
             </Container>
             <Container className="w-full items-center justify-center border-t border-line [&.active]:border-accent px-8 py-4">
               <button className="w-full bg-accent text-on-accent fill-on-accent py-2 rounded" type="submit">
                 Send Email Password Reset Link
               </button>
             </Container>
-          </form>
+          </Form>
         </Container>
       </Container>
       <Container

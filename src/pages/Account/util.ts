@@ -38,6 +38,7 @@ import {
   displayNameErrors,
   getAgeFromBirthDate,
   getEndAtValueTimestamp,
+  readErrorMessage,
 } from "../../util";
 import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
@@ -377,7 +378,7 @@ export const updateUser = async (
             message.success("Verification email sent! :)");
           })
           .catch((error) => {
-            message.error(error);
+            message.error(readErrorMessage(error));
           });
       })
       .catch((error) => {

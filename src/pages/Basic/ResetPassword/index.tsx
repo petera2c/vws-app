@@ -1,16 +1,19 @@
-import React, { useState } from "react";
+import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Space, message } from "antd";
+import { Button, Form, Space, message } from "antd";
 
 import Page from "../../../components/containers/Page";
 
 import { resetPassword } from "../../../auth";
+import { readErrorMessage } from "../../../util";
 
 function ResetPassword() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [form] = Form.useForm<{
+    password: string;
+    confirmPassword: string;
+  }>();
 
   const oobMatch = /oobCode=([^&]+)/.exec(location.search);
   const oobCode = oobMatch?.[1] || "";
@@ -25,24 +28,9 @@ function ResetPassword() {
           size="small"
         >
           <h1 className="text-center">Reset Password</h1>
-          <input
-            className="py-2 px-4 mb-2 rounded"
-            type="password"
-            placeholder="New password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <input
-            className="py-2 px-4 mb-2 rounded"
-            type="password"
-            placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-          />
-          <Button
-            size="large"
-            type="primary"
-            onClick={async () => {
+          <Form
+            form={form}
+            onFinish={async ({ password, confirmPassword }) => {
               if (!oobCode) return message.error("Invalid reset link");
               if (password !== confirmPassword)
                 return message.error("Passwords do not match.");
@@ -51,12 +39,34 @@ function ResetPassword() {
                 message.success("Password updated");
                 navigate("/");
               } catch (error) {
-                if (error instanceof Error) message.error(error.message);
+                message.error(readErrorMessage(error));
               }
             }}
           >
-            Save Password
-          </Button>
+            <Form.Item
+              name="password"
+              rules={[{ required: true, message: "Required" }]}
+            >
+              <input
+                className="py-2 px-4 mb-2 rounded"
+                type="password"
+                placeholder="New password"
+              />
+            </Form.Item>
+            <Form.Item
+              name="confirmPassword"
+              rules={[{ required: true, message: "Required" }]}
+            >
+              <input
+                className="py-2 px-4 mb-2 rounded"
+                type="password"
+                placeholder="Confirm password"
+              />
+            </Form.Item>
+            <Button htmlType="submit" size="large" type="primary">
+              Save Password
+            </Button>
+          </Form>
         </Space>
       </Space>
     </Page>

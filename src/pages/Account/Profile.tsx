@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
 import loadable from "@loadable/component";
-import { Button, Dropdown, Space } from "antd";
+import { Button, Dropdown, Modal, Space } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -19,7 +19,6 @@ import { faUserLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../../components/Comment";
-import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
@@ -73,7 +72,6 @@ function ProfileSection() {
   const location = useLocation();
   let { search } = location;
 
-  const [blockModal, setBlockModal] = useState(false);
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
   const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
   const [isFollowing, setIsFollowing] = useState<boolean>();
@@ -368,7 +366,15 @@ function ProfileSection() {
                             className="cursor-pointer text-secondary hover:text-accent items-center"
                             onClick={(e) => {
                               e.preventDefault();
-                              setBlockModal(!blockModal);
+                              Modal.confirm({
+                                title: "Block User",
+                                content:
+                                  "Blocking this user will remove you from all conversations with this user and you will no longer see any of their vents or comments. Are you sure you would like to block this user?",
+                                centered: true,
+                                onOk: () => {
+                                  blockUser(user.uid, search);
+                                },
+                              });
                             }}
                           >
                             <p className=" flex-1">Block Person</p>
@@ -518,16 +524,6 @@ function ProfileSection() {
 
         <SubscribeColumn slot="8314288538" />
       </Container>
-      {blockModal && (
-        <ConfirmAlertModal
-          close={() => setBlockModal(false)}
-          message="Blocking this user will remove you from all conversations with this user and you will no longer see any of their vents or comments. Are you sure you would like to block this user?"
-          submit={() => {
-            blockUser(user.uid, search);
-          }}
-          title="Block User"
-        />
-      )}
       {starterModal && (
         <StarterModal
           activeModal={starterModal}

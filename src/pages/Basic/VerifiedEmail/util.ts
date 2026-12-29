@@ -1,4 +1,5 @@
 import { applyActionCode, getAuth } from "../../../auth";
+import { readErrorMessage } from "../../../util";
 
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
@@ -17,7 +18,6 @@ export const handleVerifyEmail = (
       }, 2000);
     })
     .catch((error) => {
-      console.log(error);
-      setErrorMessage(error.message);
+      setErrorMessage(readErrorMessage(error));
     });
 };

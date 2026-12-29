@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { message } from "antd";
+import { Alert, message } from "antd";
 
 import { faHandshakeAngle } from "@fortawesome/free-solid-svg-icons";
 import { faPersonWalkingArrowRight } from "@fortawesome/free-solid-svg-icons";
@@ -285,7 +285,15 @@ function ChatWithStrangersPage() {
               18+ video chat for lonely people who want a conversation. This is
               not an adult site. Nudity and sexual behavior are banned.
             </p>
-            <p className="text-center">{statusText}</p>
+            {callStatus === "banned" && (
+              <Alert title={statusText} showIcon type="error" />
+            )}
+            {callStatus === "partnerLeft" && (
+              <Alert title={statusText} showIcon type="info" />
+            )}
+            {callStatus !== "banned" && callStatus !== "partnerLeft" && (
+              <p className="text-center">{statusText}</p>
+            )}
             <Container
               className={
                 "w-full gap-4 " +

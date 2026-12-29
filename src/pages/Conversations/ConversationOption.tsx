@@ -4,7 +4,7 @@ import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import loadable from "@loadable/component";
-import { Dropdown, message } from "antd";
+import { Dropdown, message, Modal } from "antd";
 
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -13,7 +13,6 @@ import { faVolumeHigh } from "@fortawesome/free-solid-svg-icons";
 import { faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
 import KarmaBadge from "../../components/views/KarmaBadge";
 
@@ -59,10 +58,6 @@ function ConversationOption({
 
   const unsubFromConversationUpdates = useRef<false | (() => void)>(false);
 
-  const [blockModal, setBlockModal] = useState(false);
-  const [deleteConversationConfirm, setDeleteConversationConfirm] = useState(
-    false
-  );
   const [isMuted, setIsMuted] = useState<boolean>();
   const [userBasicInfoArray, setUserBasicInfoArray] = useState<UserBasicInfo[]>(
     []
@@ -215,7 +210,21 @@ function ConversationOption({
             <Container
               className="cursor-pointer text-secondary hover:text-accent items-center"
               onClick={() => {
-                setBlockModal(!blockModal);
+                Modal.confirm({
+                  title: "Block User",
+                  content:
+                    "Blocking this user will remove you from all conversations with this user and you will no longer see any of their vents or comments. Are you sure you would like to block this user?",
+                  centered: true,
+                  onOk: () => {
+                    blockUser(
+                      userID,
+                      conversation.members.find((memberID) => {
+                        if (memberID !== userID) return memberID;
+                        else return undefined;
+                      })
+                    );
+                  },
+                });
               }}
             >
               <p className="!text-inherit font-normal flex-1">Block User</p>
@@ -224,7 +233,24 @@ function ConversationOption({
             <Container
               className="cursor-pointer text-secondary hover:border-danger hover:text-danger items-center"
               onClick={() => {
-                setDeleteConversationConfirm(true);
+                Modal.confirm({
+                  title: "Delete Conversation",
+                  content:
+                    "Deleting this conversation will be permanent. Are you sure you would like to delete this conversation?",
+                  centered: true,
+                  onOk: () => {
+                    if (unsubFromConversationUpdates.current)
+                      unsubFromConversationUpdates.current();
+
+                    deleteConversation(
+                      conversation.id,
+                      navigate,
+                      setActiveConversation,
+                      setConversations,
+                      userID
+                    );
+                  },
+                });
               }}
             >
               <p className="flex-1 !text-inherit">Leave Chat</p>
@@ -239,41 +265,6 @@ function ConversationOption({
           <FontAwesomeIcon className="text-muted" icon={faEllipsisVertical} />
         </div>
       </Dropdown>
-      {deleteConversationConfirm && (
-        <ConfirmAlertModal
-          close={() => setDeleteConversationConfirm(false)}
-          message="Deleting this conversation will be permanent. Are you sure you would like to delete this conversation?"
-          submit={() => {
-            if (unsubFromConversationUpdates.current)
-              unsubFromConversationUpdates.current();
-
-            deleteConversation(
-              conversation.id,
-              navigate,
-              setActiveConversation,
-              setConversations,
-              userID
-            );
-          }}
-          title="Delete Conversation"
-        />
-      )}
-      {blockModal && (
-        <ConfirmAlertModal
-          close={() => setBlockModal(false)}
-          message="Blocking this user will remove you from all conversations with this user and you will no longer see any of their vents or comments. Are you sure you would like to block this user?"
-          submit={() => {
-            blockUser(
-              userID,
-              conversation.members.find((memberID) => {
-                if (memberID !== userID) return memberID;
-                else return undefined;
-              })
-            );
-          }}
-          title="Block User"
-        />
-      )}
     </Container>
   );
 }

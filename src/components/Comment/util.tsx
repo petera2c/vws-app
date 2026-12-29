@@ -90,7 +90,7 @@ export const likeOrUnlikeComment = async (
   user?: User | null
 ) => {
   if (!user)
-    return message.info(
+    return message.error(
       "You must sign in or register an account to support a comment!"
     );
 

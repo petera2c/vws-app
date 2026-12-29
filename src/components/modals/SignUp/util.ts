@@ -11,7 +11,7 @@ import { message } from "antd";
 import Cookies from "universal-cookie";
 
 import { trackEvent } from "../../../analytics";
-import { displayNameErrors } from "../../../util";
+import { displayNameErrors, readErrorMessage } from "../../../util";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
 import type { UserBasicInfo } from "../../../types";
@@ -87,6 +87,6 @@ export const signUp = (
       }
     })
     .catch((e) => {
-      alert(e);
+      message.error(readErrorMessage(e));
     });
 };

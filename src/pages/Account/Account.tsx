@@ -138,7 +138,7 @@ function AccountSection() {
                     className="w-full !border-none outline-none bg-surface-muted rounded"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
-                        return message.info(
+                        return message.error(
                           "You can not write more than 50 characters for your gender"
                         );
 
@@ -167,7 +167,7 @@ function AccountSection() {
                     className="w-full !border-none outline-none bg-surface-muted rounded"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
-                        return message.info(
+                        return message.error(
                           "You can not write more than 50 characters for your pronoun"
                         );
 
@@ -187,7 +187,7 @@ function AccountSection() {
               className="w-full py-2 px-4 rounded"
               onChange={(event) => {
                 if (calculateKarma(userBasicInfo) < 20)
-                  return message.info(
+                  return message.error(
                     "You need 20 karma points to interact with this :)"
                   );
 

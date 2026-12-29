@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Dropdown } from "antd";
+import { Dropdown, Modal } from "antd";
 
 import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
@@ -9,7 +9,6 @@ import { faUserLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
-import ConfirmAlertModal from "../modals/ConfirmAlert";
 import ReportModal from "../modals/Report";
 
 import { blockUser } from "../../util";
@@ -33,7 +32,6 @@ function OptionsComponent({
   reportFunction,
   userID,
 }: OptionsComponentProps) {
-  const [blockModal, setBlockModal] = useState<boolean>();
   const [reportModal, setReportModal] = useState<boolean>();
 
   return (
@@ -91,7 +89,18 @@ function OptionsComponent({
                   e.preventDefault();
                   if (canUserInteractFunction) return canUserInteractFunction();
 
-                  setBlockModal(!blockModal);
+                  Modal.confirm({
+                    title: "Block User",
+                    content:
+                      "Blocking this user will remove you from all conversations with this user and you will no longer see any of their content. Are you sure you would like to block this user?",
+                    centered: true,
+                    onOk: () => {
+                      if (canUserInteractFunction)
+                        return canUserInteractFunction();
+
+                      blockUser(userID, objectUserID);
+                    },
+                  });
                 }}
               >
                 <p className="!text-inherit">Block User</p>
@@ -116,18 +125,6 @@ function OptionsComponent({
 
             if (option !== undefined) reportFunction?.(option);
           }}
-        />
-      )}
-      {blockModal && (
-        <ConfirmAlertModal
-          close={() => setBlockModal(false)}
-          message="Blocking this user will remove you from all conversations with this user and you will no longer see any of their content. Are you sure you would like to block this user?"
-          submit={() => {
-            if (canUserInteractFunction) return canUserInteractFunction();
-
-            blockUser(userID, objectUserID);
-          }}
-          title="Block User"
         />
       )}
     </Container>

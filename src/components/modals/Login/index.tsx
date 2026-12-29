@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Form } from "antd";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye } from "@fortawesome/free-solid-svg-icons";
@@ -14,7 +14,7 @@ type LoginModalProps = {
 };
 
 function LoginModal({ setActiveModal }: LoginModalProps) {
-  const { register, handleSubmit } = useForm<{
+  const [form] = Form.useForm<{
     email: string;
     password: string;
   }>();
@@ -38,32 +38,36 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
           <h4 className="text-center text-on-accent fill-on-accent">Sign In</h4>
         </Container>
         <Container className="w-full flex-col">
-          <form
+          <Form
             className="w-full flex-col"
-            onSubmit={handleSubmit((formData) => {
+            form={form}
+            onFinish={(formData) => {
               login(formData, setActiveModal);
-            })}
+            }}
           >
             <Container className="w-full flex-col px-8 py-4">
-              <input
-                className="py-2 px-4 mb-2 rounded"
-                type="text"
+              <Form.Item
                 name="email"
-                placeholder="Email Address"
-                {...register("email", {
-                  required: "Required",
-                })}
-              />
-              <Container className="w-full items-center justify-center">
+                rules={[{ required: true, message: "Required" }]}
+              >
                 <input
-                  className="flex-1 py-2 px-4 mb-2 rounded"
-                  name="password"
-                  type={canSeePassword ? "" : "password"}
-                  placeholder="Password"
-                  {...register("password", {
-                    required: "Required",
-                  })}
+                  className="py-2 px-4 mb-2 rounded"
+                  type="text"
+                  placeholder="Email Address"
                 />
+              </Form.Item>
+              <Container className="w-full items-center justify-center">
+                <Form.Item
+                  className="flex-1"
+                  name="password"
+                  rules={[{ required: true, message: "Required" }]}
+                >
+                  <input
+                    className="flex-1 py-2 px-4 mb-2 rounded"
+                    type={canSeePassword ? "" : "password"}
+                    placeholder="Password"
+                  />
+                </Form.Item>
                 <FontAwesomeIcon
                   className={"cursor-pointer ml-2 " + (canSeePassword ? "!text-accent !fill-accent" : "")}
                   icon={faEye}
@@ -100,7 +104,7 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
                 </span>
               </p>
             </Container>
-          </form>
+          </Form>
         </Container>
       </Container>
       <Container

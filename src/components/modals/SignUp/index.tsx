@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Form } from "antd";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye } from "@fortawesome/free-solid-svg-icons";
@@ -17,7 +17,7 @@ type SignUpModalProps = {
 
 function SignUpModal({ setActiveModal }: SignUpModalProps) {
   const navigate = useNavigate();
-  const { register, handleSubmit } = useForm<{
+  const [form] = Form.useForm<{
     displayName: string;
     email: string;
     password: string;
@@ -46,31 +46,34 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
         </Container>
 
         <Container className="w-full flex-col">
-          <form
+          <Form
             className="w-full flex-col"
-            onSubmit={handleSubmit((data) => {
+            form={form}
+            onFinish={(data) => {
               signUp(data, navigate, setActiveModal, setUserBasicInfo);
-            })}
+            }}
           >
             <Container className="w-full flex-col px-8 py-4">
-              <input
-                className="py-2 px-4 mb-2 rounded"
-                type="text"
+              <Form.Item
                 name="displayName"
-                placeholder="Display Name"
-                {...register("displayName", {
-                  required: "Required",
-                })}
-              />
-              <input
-                className="py-2 px-4 rounded"
+                rules={[{ required: true, message: "Required" }]}
+              >
+                <input
+                  className="py-2 px-4 mb-2 rounded"
+                  type="text"
+                  placeholder="Display Name"
+                />
+              </Form.Item>
+              <Form.Item
                 name="email"
-                type="text"
-                placeholder="Email Address"
-                {...register("email", {
-                  required: "Required",
-                })}
-              />
+                rules={[{ required: true, message: "Required" }]}
+              >
+                <input
+                  className="py-2 px-4 rounded"
+                  type="text"
+                  placeholder="Email Address"
+                />
+              </Form.Item>
               <p className="font-normal mb-2">
                 (Your email address will never be shown to anyone.)
               </p>
@@ -80,15 +83,16 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                     "flex-col " + (isMobileOrTablet ? "w-full" : "w-1/2 pr-2")
                   }
                 >
-                  <input
-                    className="py-2 px-4 mb-2 rounded"
+                  <Form.Item
                     name="password"
-                    type={canSeePassword ? "" : "password"}
-                    placeholder="Password"
-                    {...register("password", {
-                      required: "Required",
-                    })}
-                  />
+                    rules={[{ required: true, message: "Required" }]}
+                  >
+                    <input
+                      className="py-2 px-4 mb-2 rounded"
+                      type={canSeePassword ? "" : "password"}
+                      placeholder="Password"
+                    />
+                  </Form.Item>
                 </Container>
                 <Container
                   className={
@@ -96,15 +100,17 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                   }
                 >
                   <Container className="w-full items-center justify-center">
-                    <input
-                      className="py-2 px-4 mb-2 rounded"
+                    <Form.Item
+                      className="flex-1"
                       name="passwordConfirm"
-                      type={canSeePassword ? "" : "password"}
-                      placeholder="Confirm Password"
-                      {...register("passwordConfirm", {
-                        required: "Required",
-                      })}
-                    />
+                      rules={[{ required: true, message: "Required" }]}
+                    >
+                      <input
+                        className="py-2 px-4 mb-2 rounded"
+                        type={canSeePassword ? "" : "password"}
+                        placeholder="Confirm Password"
+                      />
+                    </Form.Item>
                     <FontAwesomeIcon
                       className={
                         "cursor-pointer ml-2 " + (canSeePassword ? "!text-accent !fill-accent" : "")
@@ -134,7 +140,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                 </span>
               </p>
             </Container>
-          </form>
+          </Form>
         </Container>
       </Container>
       <Container

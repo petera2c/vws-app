@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
 import { sendEmailVerification } from "../../auth";
-import { Button, Dropdown, message } from "antd";
+import { Alert, Button, Dropdown, message } from "antd";
 
 import { faBell } from "@fortawesome/free-solid-svg-icons";
 import { faCircleNodes } from "@fortawesome/free-solid-svg-icons";
@@ -19,7 +19,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { ThemeContext, UserContext } from "../../context";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { isPageActive, useIsMounted, signOut2 } from "../../util";
+import { isPageActive, readErrorMessage, useIsMounted, signOut2 } from "../../util";
 import {
   conversationsListener,
   newNotificationsListener,
@@ -332,24 +332,28 @@ function Header() {
         />
       </Container>
       {user && !user.emailVerified && (
-        <Container className="w-full items-center justify-center bg-page px-4">
-          <h4 className="text-center mr-4">Please verify your email address!</h4>
-          <button
-            className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 my-4 rounded-lg"
-            onClick={() => {
-              user.reload();
-              sendEmailVerification(user)
-                .then(() => {
-                  message.success("Verification email sent! :)");
-                })
-                .catch((error) => {
-                  message.error(error);
-                });
-            }}
-          >
-            Re-send verification link
-          </button>
-        </Container>
+        <Alert
+          action={
+            <Button
+              size="small"
+              onClick={() => {
+                user.reload();
+                sendEmailVerification(user)
+                  .then(() => {
+                    message.success("Verification email sent! :)");
+                  })
+                  .catch((error) => {
+                    message.error(readErrorMessage(error));
+                  });
+              }}
+            >
+              Re-send verification link
+            </Button>
+          }
+          title="Please verify your email address!"
+          showIcon
+          type="warning"
+        />
       )}
     </Container>
   );

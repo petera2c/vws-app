@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Space } from "antd";
+import { Button, Result, Space } from "antd";
 
 import Page from "../../../components/containers/Page";
 
@@ -29,6 +29,19 @@ function VerifiedEmail() {
     handleVerifyEmail(navigate, oobCode, setErrorMessage, setVerifiedSuccessly);
   }, [navigate, search]);
 
+  let resultStatus: "success" | "error" | "info" = "info";
+  let resultTitle = "Loading";
+  let resultSubTitle = "Loading";
+  if (errorMessage) {
+    resultStatus = "error";
+    resultTitle = "Please try again :'(";
+    resultSubTitle = errorMessage;
+  } else if (verifiedSuccessfully) {
+    resultStatus = "success";
+    resultTitle = "Email Verified successfully :)";
+    resultSubTitle = "Click continue' to go home!";
+  }
+
   return (
     <Page className="flex-col bg-page p-4" description="" title="Email Verified">
       <Space align="center" className="py-8" direction="vertical">
@@ -38,28 +51,18 @@ function VerifiedEmail() {
           direction="vertical"
           size="small"
         >
-          <Space direction="vertical">
-            <h1 className="text-center">
-              {!errorMessage
-                ? verifiedSuccessfully
-                  ? "Email Verified successfully :)"
-                  : "Loading"
-                : "Please try again :'("}
-            </h1>
-
-            <p className="text-center mb-4">
-              {!errorMessage
-                ? verifiedSuccessfully
-                  ? "Click continue' to go home!"
-                  : "Loading"
-                : errorMessage}
-            </p>
-          </Space>
-          {verifiedSuccessfully && (
-            <Button href="/" size="large" type="primary">
-              Continue
-            </Button>
-          )}
+          <Result
+            extra={
+              verifiedSuccessfully ? (
+                <Button href="/" size="large" type="primary">
+                  Continue
+                </Button>
+              ) : undefined
+            }
+            status={resultStatus}
+            subTitle={resultSubTitle}
+            title={resultTitle}
+          />
         </Space>
       </Space>
     </Page>

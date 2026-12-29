@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { Modal } from "antd";
 import dayjs from "dayjs";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 
-import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
 
 import type { Dispatch, SetStateAction } from "react";
@@ -28,7 +28,6 @@ function Message({
   shouldShowDisplayName?: boolean;
   userID?: string;
 }) {
-  const [deleteMessageConfirm, setDeleteMessageConfirm] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [messageOptions, setMessageOptions] = useState(false);
   const [reportModal, setReportModal] = useState(false);
@@ -115,7 +114,18 @@ function Message({
                     onClick={(e) => {
                       e.preventDefault();
                       if (message.userID === userID) {
-                        setDeleteMessageConfirm(true);
+                        Modal.confirm({
+                          title: "Delete Message",
+                          content:
+                            "Are you sure you would like to delete this message?",
+                          centered: true,
+                          onOk: () =>
+                            deleteMessage(
+                              activeConversationID,
+                              message.id,
+                              setMessages
+                            ),
+                        });
                         setMessageOptions(false);
                       } else {
                         setReportModal(!reportModal);
@@ -141,16 +151,6 @@ function Message({
             )}
           </Container>
         </Container>
-        {deleteMessageConfirm && (
-          <ConfirmAlertModal
-            close={() => setDeleteMessageConfirm(false)}
-            message="Are you sure you would like to delete this message?"
-            submit={() =>
-              deleteMessage(activeConversationID, message.id, setMessages)
-            }
-            title="Delete Message"
-          />
-        )}
       </Container>
     );
 }
