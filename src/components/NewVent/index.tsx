@@ -147,19 +147,19 @@ function NewVentComponent({
 
   return (
     <HandleOutsideClick
-      className="x-fill column bg-surface br8"
+      className="w-full flex-col bg-surface rounded-lg"
       close={() => {
         if (miniVersion) setIsMinified(true);
       }}
     >
       <Container
-        className={"column br4 " + (isMinified ? "pa16 gap8" : "pa32 gap16")}
+        className={"flex-col rounded " + (isMinified ? "p-4 gap-2" : "p-8 gap-4")}
       >
         {!miniVersion && quote && (
-          <Container className="column flex-fill align-center">
-            <h1 className="fs-22 italic tac">"{quote.value}"</h1>
+          <Container className="flex-col flex-1 items-center">
+            <h1 className="text-[22px] italic text-center">"{quote.value}"</h1>
             <Link to={"/profile?" + quote.userID}>
-              <p className="button-8 tac lh-1">
+              <p className="cursor-pointer text-secondary hover:text-accent text-center leading-none">
                 - {capitolizeFirstChar(quote.displayName)}
               </p>
             </Link>
@@ -170,14 +170,14 @@ function NewVentComponent({
           userVentTimeOut > 0 &&
           !ventID && (
           <Space direction="vertical">
-            <p className="tac">
+            <p className="text-center">
               To avoid spam, people can only post once every few hours. With
               more Karma Points you can post more often. Please come back in
             </p>
-            <h1 className="tac">{userVentTimeOutFormatted}</h1>
+            <h1 className="text-center">{userVentTimeOutFormatted}</h1>
           </Space>
         )}
-        <Container className="align-center gap8">
+        <Container className="items-center gap-2">
           {(!isMobileOrTablet || (isMobileOrTablet && isMinified)) && (
             <Link to="/avatar">
               <MakeAvatar
@@ -187,7 +187,7 @@ function NewVentComponent({
             </Link>
           )}
           <TextArea
-            className="x-fill py8 px16 br4"
+            className="w-full py-2 px-4 rounded"
             onChange={(event) => {
               if (postingDisableFunction) return postingDisableFunction();
 
@@ -216,10 +216,10 @@ function NewVentComponent({
           )}
         </Container>
         {!isMinified && (
-          <Space className="x-fill" direction="vertical">
-            <h5 className="fw-400">Title</h5>
+          <Space className="w-full" direction="vertical">
+            <h5 className="font-normal">Title</h5>
             <input
-              className="x-fill py8 px16 br4"
+              className="w-full py-2 px-4 rounded"
               onChange={(e) => {
                 if (postingDisableFunction) return postingDisableFunction();
 
@@ -239,18 +239,18 @@ function NewVentComponent({
               value={title}
             />
             {title.length >= TITLE_LENGTH_MINIMUM && (
-              <p className={title.length > TITLE_LENGTH_MAXIMUM ? "red" : ""}>
+              <p className={title.length > TITLE_LENGTH_MAXIMUM ? "text-danger" : ""}>
                 {title.length}/{TITLE_LENGTH_MAXIMUM}
               </p>
             )}
           </Space>
         )}
         {!isMinified && (
-          <Space className="x-fill" direction="vertical">
-            <h5 className="fw-400">Tag this vent</h5>
+          <Space className="w-full" direction="vertical">
+            <h5 className="font-normal">Tag this vent</h5>
 
             <input
-              className="x-fill py8 px16 br4"
+              className="w-full py-2 px-4 rounded"
               onChange={(e) => {
                 if (postingDisableFunction) return postingDisableFunction();
 
@@ -265,7 +265,7 @@ function NewVentComponent({
               value={tagText}
             />
             {searchedVentTags && searchedVentTags.length > 0 && (
-              <Container className="wrap gap8">
+              <Container className="flex shrink-0 flex-wrap gap-2">
                 {searchedVentTags.map((tagHit) => (
                   <Tag
                     key={tagHit.id}
@@ -280,9 +280,9 @@ function NewVentComponent({
           </Space>
         )}
         {!isMinified && tags && tags.length > 0 && (
-          <Container className="column gap8">
+          <Container className="flex-col gap-2">
             <h5>Selected Tags</h5>
-            <Container className="x-fill wrap gap8">
+            <Container className="w-full flex shrink-0 flex-wrap gap-2">
               {tags.map((tag, index) => (
                 <SelectedTag
                   postingDisableFunction={postingDisableFunction}
@@ -301,7 +301,7 @@ function NewVentComponent({
           <Container className="justify-end">
             {!saving && (
               <button
-                className="bg-blue white px64 py8 br4"
+                className="bg-accent text-on-accent fill-on-accent px-16 py-2 rounded"
                 onClick={async () => {
                   if (postingDisableFunction) return postingDisableFunction();
 
@@ -345,18 +345,18 @@ function NewVentComponent({
           </Container>
         )}
         {isMinified && quote && (
-          <Container className="flex-fill full-center">
-            <Container className="column flex-fill align-center">
+          <Container className="flex-1 items-center justify-center">
+            <Container className="flex-col flex-1 items-center">
               <h1
                 className={
-                  "fs-18 no-bold grey-1 italic tac " +
-                  (getIsMobileOrTablet() ? "flex-fill" : "container medium")
+                  "text-lg !font-normal text-secondary fill-secondary italic text-center " +
+                  (getIsMobileOrTablet() ? "flex-1" : "relative min-w-[280px] w-[35vw] basis-auto")
                 }
               >
                 {quote.value}
               </h1>
               <Link to={"/profile?" + quote.userID}>
-                <p className="blue tac lh-1">
+                <p className="!text-accent !fill-accent text-center leading-none">
                   - {capitolizeFirstChar(quote.displayName)}
                 </p>
               </Link>
@@ -374,7 +374,7 @@ function NewVentComponent({
       </Container>
       {!miniVersion && (
         <Container
-          className="column pa32"
+          className="flex-col p-8"
           style={{ borderTop: "2px solid var(--bg-surface-muted)" }}
         >
           <p>
@@ -428,7 +428,7 @@ function SelectedTag({
 }) {
   return (
     <Container
-      className="button-2 br4 gap8 pa8"
+      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent rounded gap-2 p-2"
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 
@@ -437,7 +437,7 @@ function SelectedTag({
         setTags(temp);
       }}
     >
-      <p className="ic flex-fill">{viewTagFunction(tag.id || tag.objectID)}</p>
+      <p className="!text-inherit flex-1">{viewTagFunction(tag.id || tag.objectID)}</p>
 
       <FontAwesomeIcon icon={faXmark} />
     </Container>
@@ -457,7 +457,7 @@ function Tag({
 }) {
   return (
     <button
-      className="button-10 br4 px8 py4"
+      className="cursor-pointer text-secondary border border-secondary hover:text-accent hover:border-accent rounded px-2 py-1"
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 

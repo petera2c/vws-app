@@ -123,7 +123,7 @@ function ConversationOption({
   return (
     <Container
       className={
-        "x-fill relative align-center justify-between clickable pa8 br4 " +
+        "w-full relative items-center justify-between cursor-pointer p-2 rounded " +
         (isActive ? "bg-accent-soft" : "")
       }
       onClick={() => {
@@ -132,10 +132,10 @@ function ConversationOption({
         navigate("/chat?" + conversation.id);
       }}
     >
-      <Container className="flex-fill column ov-hidden">
-        <Container className="align-center flex-fill gap4 mr16">
+      <Container className="flex-1 flex-col overflow-hidden">
+        <Container className="items-center flex-1 gap-1 mr-4">
           <Container
-            className="align-end"
+            className="items-end"
             style={{ width: userBasicInfoArray.length * 20 + 32 + "px" }}
           >
             {userBasicInfoArray.map((userBasicInfo) => (
@@ -193,9 +193,9 @@ function ConversationOption({
 
       <Dropdown
         popupRender={() => (
-          <Container className="column x-fill bg-surface border-all px16 py8 br8">
+          <Container className="flex-col w-full bg-surface border border-line [&.active]:border-accent px-4 py-2 rounded-lg">
             <Container
-              className="button-8 clickable align-center"
+              className="cursor-pointer text-secondary hover:text-accent items-center"
               onClick={() => {
                 setIsMuted(!isMuted);
                 muteChat(conversation.id, userID, !isMuted);
@@ -204,39 +204,39 @@ function ConversationOption({
                 );
               }}
             >
-              <p className="flex-fill ic">
+              <p className="flex-1 !text-inherit">
                 {isMuted ? "Unmute " : "Mute "}Chat
               </p>
               <FontAwesomeIcon
-                className="ml8"
+                className="ml-2"
                 icon={isMuted ? faVolumeHigh : faVolumeXmark}
               />
             </Container>
             <Container
-              className="button-8 clickable align-center"
+              className="cursor-pointer text-secondary hover:text-accent items-center"
               onClick={() => {
                 setBlockModal(!blockModal);
               }}
             >
-              <p className="ic fw-400 flex-fill">Block User</p>
-              <FontAwesomeIcon className="ml8" icon={faUserLock} />
+              <p className="!text-inherit font-normal flex-1">Block User</p>
+              <FontAwesomeIcon className="ml-2" icon={faUserLock} />
             </Container>
             <Container
-              className="button-9 clickable align-center"
+              className="cursor-pointer text-secondary hover:border-danger hover:text-danger items-center"
               onClick={() => {
                 setDeleteConversationConfirm(true);
               }}
             >
-              <p className="flex-fill ic">Leave Chat</p>
-              <FontAwesomeIcon className="ml8" icon={faTrash} />
+              <p className="flex-1 !text-inherit">Leave Chat</p>
+              <FontAwesomeIcon className="ml-2" icon={faTrash} />
             </Container>
           </Container>
         )}
         placement="bottomRight"
         trigger={["click"]}
       >
-        <div className="clickable px8">
-          <FontAwesomeIcon className="grey-9" icon={faEllipsisVertical} />
+        <div className="cursor-pointer px-2">
+          <FontAwesomeIcon className="text-muted" icon={faEllipsisVertical} />
         </div>
       </Dropdown>
       {deleteConversationConfirm && (
@@ -309,15 +309,15 @@ function DisplayOnlineAndName({
   }, [chatName, isMounted, userBasicInfo]);
 
   return (
-    <Container className="flex-fill align-center ov-hidden gap8" style={style}>
-      <h6 className={"ellipsis " + (hasSeen ? "grey-1" : "primary")}>
+    <Container className="flex-1 items-center overflow-hidden gap-2" style={style}>
+      <h6 className={"truncate " + (hasSeen ? "text-secondary fill-secondary" : "!text-primary")}>
         {chatName
           ? chatName
           : userBasicInfo
           ? capitolizeFirstChar(userBasicInfo.displayName)
           : "Anonymous"}
       </h6>
-      {!chatName && isUserOnline && <div className="online-dot" />}
+      {!chatName && isUserOnline && <div className="shrink-0 size-4 rounded-full bg-online" />}
     </Container>
   );
 }

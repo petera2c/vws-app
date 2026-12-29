@@ -39,7 +39,7 @@ function MakeAvatar({
   if (userBasicInfo && userBasicInfo.avatar) {
     if (size === "large")
       return (
-        <div className={"avatar large " + className}>
+        <div className={"flex shrink-0 items-center justify-center rounded-full !size-[148px] " + className}>
           <Avatar
             circle
             topType={toTopType(userBasicInfo.avatar.topType)}
@@ -61,7 +61,7 @@ function MakeAvatar({
       );
     else if (size === "small")
       return (
-        <div className={"avatar small " + className}>
+        <div className={"flex shrink-0 items-center justify-center rounded-full !min-w-12 !size-12 " + className}>
           <Avatar
             circle
             topType={toTopType(userBasicInfo.avatar.topType)}
@@ -83,7 +83,7 @@ function MakeAvatar({
       );
     else
       return (
-        <div className={"avatar " + className}>
+        <div className={"flex shrink-0 items-center justify-center rounded-full !size-[60px] " + className}>
           <Avatar
             circle
             topType={toTopType(userBasicInfo.avatar.topType)}
@@ -107,7 +107,7 @@ function MakeAvatar({
     if (size === "large")
       return (
         <p
-          className={"avatar semi-large bold bg-blue white " + className}
+          className={"flex shrink-0 items-center justify-center rounded-full !size-[120px] font-bold bg-accent text-on-accent fill-on-accent " + className}
           style={{ fontSize: "48px" }}
         >
           {capitolizedDisplayName}
@@ -116,14 +116,14 @@ function MakeAvatar({
     else if (size === "small")
       return (
         <p
-          className={"avatar very-small fs-20 bold bg-blue white " + className}
+          className={"flex shrink-0 items-center justify-center rounded-full !min-w-[42px] !size-[42px] text-xl font-bold bg-accent text-on-accent fill-on-accent " + className}
         >
           {capitolizedDisplayName}
         </p>
       );
     else
       return (
-        <p className={"avatar small fs-20 bold bg-blue white " + className}>
+        <p className={"flex shrink-0 items-center justify-center rounded-full !min-w-12 !size-12 text-xl font-bold bg-accent text-on-accent fill-on-accent " + className}>
           {capitolizedDisplayName}
         </p>
       );

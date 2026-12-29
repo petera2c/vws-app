@@ -38,11 +38,11 @@ function SearchPage() {
   }, [search, isUsers]);
 
   return (
-    <Page className="align-center bg-page pa16" title={search ? search : "Search"}>
-      <Container className="gap16">
+    <Page className="items-center bg-page p-4" title={search ? search : "Search"}>
+      <Container className="gap-4">
         <button
           className={
-            "button-2 no-bold py8 px16 mb16 br8 " + (isUsers ? "active" : "")
+            "flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 mb-4 rounded-lg " + (isUsers ? "active" : "")
           }
           onClick={() => setIsUsers(true)}
         >
@@ -50,7 +50,7 @@ function SearchPage() {
         </button>
         <button
           className={
-            "button-2 no-bold py8 px16 mb16 br8 " + (isUsers ? "" : "active")
+            "flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 mb-4 rounded-lg " + (isUsers ? "" : "active")
           }
           onClick={() => setIsUsers(false)}
         >
@@ -60,10 +60,10 @@ function SearchPage() {
       {isUsers && (
         <Container
           className={
-            "wrap full-center gap16 " +
+            "flex shrink-0 flex-wrap items-center justify-center gap-4 " +
             (isMobileOrTablet
-              ? "container mobile-full"
-              : "container large")
+              ? "relative min-w-[280px] w-screen max-w-[800px]"
+              : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
           }
         >
           {users &&
@@ -84,21 +84,21 @@ function SearchPage() {
             })}
           {!users && <LoadingHeart />}
           {users && users.length === 0 && (
-            <h4 className="fw-400">No users found.</h4>
+            <h4 className="font-normal">No users found.</h4>
           )}
         </Container>
       )}
       {!isUsers && (
         <Container
           className={
-            "column align-center " +
+            "flex-col items-center " +
             (isMobileOrTablet
-              ? "container mobile-full"
-              : "container large")
+              ? "relative min-w-[280px] w-screen max-w-[800px]"
+              : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
           }
         >
           {vents && (
-            <Space className="x-fill" direction="vertical" size="middle">
+            <Space className="w-full" direction="vertical" size="middle">
               {vents &&
                 vents.map((vent, index) => (
                   <Vent
@@ -115,7 +115,7 @@ function SearchPage() {
           )}
           {!vents && <LoadingHeart />}
           {vents && vents.length === 0 && (
-            <h4 className="fw-400">No vents found.</h4>
+            <h4 className="font-normal">No vents found.</h4>
           )}
         </Container>
       )}

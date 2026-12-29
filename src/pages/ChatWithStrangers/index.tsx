@@ -48,19 +48,19 @@ function ChatWithStrangersPage() {
   }, [isMounted, user]);
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container className="">
-        <Container className="column flex-fill full-center gap32">
-          <Container className="container medium column align-center bg-surface br8 pa32">
-            <h1 className="tac">Chat With Strangers</h1>
-            <p className="tac">
+        <Container className="flex-col flex-1 items-center justify-center gap-8">
+          <Container className="relative min-w-[280px] w-[35vw] basis-auto flex-col items-center bg-surface rounded-lg p-8">
+            <h1 className="text-center">Chat With Strangers</h1>
+            <p className="text-center">
               This button will only connect you with someone you have no current
               conversations with :)
             </p>
           </Container>
           {isUserInQueue ? (
             <Container
-              className="container medium column button-6 bg-surface border-all2 br8"
+              className="relative min-w-[280px] w-[35vw] basis-auto flex-col cursor-pointer border-4 border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent bg-surface rounded-lg"
               onClick={() => {
                 const userInteractionIssues = userSignUpProgress(user);
 
@@ -74,21 +74,21 @@ function ChatWithStrangersPage() {
             >
               <Container
                 className={
-                  "column x-fill flex-fill full-center " +
-                  (isMobileOrTablet ? "py32" : "py64")
+                  "flex-col w-full flex-1 items-center justify-center " +
+                  (isMobileOrTablet ? "py-8" : "py-16")
                 }
               >
                 <FontAwesomeIcon
-                  className="blue mb8"
+                  className="!text-accent !fill-accent mb-2"
                   icon={faPersonWalkingArrowRight}
                   size="2x"
                 />
-                <h2 className="ic tac">Leave Queue</h2>
+                <h2 className="!text-inherit text-center">Leave Queue</h2>
               </Container>
             </Container>
           ) : (
             <Container
-              className="container medium column button-6 bg-surface border-all2 br8"
+              className="relative min-w-[280px] w-[35vw] basis-auto flex-col cursor-pointer border-4 border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent bg-surface rounded-lg"
               onClick={() => {
                 const userInteractionIssues = userSignUpProgress(user);
 
@@ -102,16 +102,16 @@ function ChatWithStrangersPage() {
             >
               <Container
                 className={
-                  "column x-fill flex-fill full-center " +
-                  (isMobileOrTablet ? "py32" : "py64")
+                  "flex-col w-full flex-1 items-center justify-center " +
+                  (isMobileOrTablet ? "py-8" : "py-16")
                 }
               >
                 <FontAwesomeIcon
-                  className="blue mb8"
+                  className="!text-accent !fill-accent mb-2"
                   icon={faHandshakeAngle}
                   size="2x"
                 />
-                <h2 className="ic tac">Start Chatting</h2>
+                <h2 className="!text-inherit text-center">Start Chatting</h2>
               </Container>
             </Container>
           )}

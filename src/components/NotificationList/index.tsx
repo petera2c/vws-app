@@ -17,24 +17,24 @@ function NotificationList({
   }[];
 }) {
   return (
-    <Container className="column x-fill">
+    <Container className="flex-col w-full">
       {notifications.map((notification, index) => {
         return (
           <Link
-            className="column border-bottom grey-1 pa16"
+            className="flex-col border-b border-line [&.active]:border-accent text-secondary fill-secondary p-4"
             key={index}
             to={notification.link}
           >
             <h6>{notification.message}</h6>
-            <p className="grey-1 ic">
+            <p className="text-secondary fill-secondary !text-inherit">
               {dayjs(notification.server_timestamp).fromNow()}
             </p>
           </Link>
         );
       })}
       {((notifications && notifications.length === 0) || !notifications) && (
-        <Container className="full-center">
-          <h6 className="fw-400 pa16">There are no notifications to show!</h6>
+        <Container className="items-center justify-center">
+          <h6 className="font-normal p-4">There are no notifications to show!</h6>
         </Container>
       )}
     </Container>

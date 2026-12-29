@@ -49,10 +49,10 @@ function Message({
 
   if (message.is_notice)
     return (
-      <Container className="x-fill">
+      <Container className="w-full">
         {urlify(message.body).map((obj, index) => {
           return (
-            <p className="grey-11 py8" key={index}>
+            <p className="text-secondary py-2" key={index}>
               {obj}
             </p>
           );
@@ -61,24 +61,24 @@ function Message({
     );
   else
     return (
-      <Container className="x-fill">
+      <Container className="w-full">
         <Container
           className={
-            "br4 " + (message.userID === userID ? "bg-blue" : "bg-accent-soft")
+            "rounded " + (message.userID === userID ? "bg-accent" : "bg-accent-soft")
           }
           style={{ maxWidth: "80%" }}
         >
-          <Container className="column flex-fill px16 py8">
+          <Container className="flex-col flex-1 px-4 py-2">
             {message.userID !== userID &&
               shouldShowDisplayName &&
-              displayName && <p className="orange">{displayName}</p>}
-            <div className="flex-fill description ">
+              displayName && <p className="!text-orange !fill-orange">{displayName}</p>}
+            <div className="flex-1 description ">
               {urlify(message.body).map((obj, index) => {
                 return (
                   <p
                     className={
                       "description " +
-                      (message.userID === userID ? "white" : "primary")
+                      (message.userID === userID ? "text-on-accent fill-on-accent" : "!text-primary")
                     }
                     key={index}
                   >
@@ -88,9 +88,9 @@ function Message({
               })}
             </div>
           </Container>
-          <Container className="relative br4">
+          <Container className="relative rounded">
             <Container
-              className="clickable align-end pr2"
+              className="cursor-pointer items-end pr-0.5"
               onClick={() => {
                 setMessageOptions(!messageOptions);
               }}
@@ -98,7 +98,7 @@ function Message({
             >
               <p
                 className={
-                  "fs-12 " + (message.userID === userID ? "white" : "grey-1")
+                  "text-xs " + (message.userID === userID ? "text-on-accent fill-on-accent" : "text-secondary fill-secondary")
                 }
               >
                 {dayjs(message.server_timestamp).format("h:mm A")}
@@ -106,12 +106,12 @@ function Message({
             </Container>
             {messageOptions && (
               <div
-                className="absolute top-100 left-0 pt4"
+                className="absolute top-full left-0 pt-1"
                 style={{ zIndex: 1 }}
               >
-                <Container className="column x-fill bg-surface border-all px16 py8 br8">
+                <Container className="flex-col w-full bg-surface border border-line [&.active]:border-accent px-4 py-2 rounded-lg">
                   <Container
-                    className="button-8 clickable align-center"
+                    className="cursor-pointer text-secondary hover:text-accent items-center"
                     onClick={(e) => {
                       e.preventDefault();
                       if (message.userID === userID) {
@@ -122,13 +122,13 @@ function Message({
                       }
                     }}
                   >
-                    <p className="flex-fill">
+                    <p className="flex-1">
                       {message.userID === userID
                         ? "Delete Message"
                         : "Report Message"}
                     </p>
                     <FontAwesomeIcon
-                      className="ml8"
+                      className="ml-2"
                       icon={
                         message.userID === userID
                           ? faTrash

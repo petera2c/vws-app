@@ -193,17 +193,17 @@ function RoutesComp() {
         }}
       >
         <Router>
-          <Container className="screen-container column">
+          <Container className="relative h-screen max-h-screen min-h-screen w-full flex-col">
             {!isMobileOrTablet && <Header />}
             {isMobileOrTablet && <MobileHeader />}
 
-            <Container className="flex-fill ov-hidden">
+            <Container className="flex-1 overflow-hidden">
               {!isMobileOrTablet && <Sidebar />}
 
               {!loading && (
                 <Suspense
                   fallback={
-                    <Container className="flex-fill justify-center bg-page">
+                    <Container className="flex-1 justify-center bg-page">
                       <LoadingHeart />
                     </Container>
                   }

@@ -21,23 +21,23 @@ function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
   }, [setIsMobileOrTablet]);
 
   return (
-    <Container className="modal-container full-center">
+    <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s]">
       <Container
         className={
-          "modal column align-center ov-auto bg-surface br4 " +
-          (isMobileOrTablet ? "mx8" : "container medium")
+          "fixed z-[1] max-h-[80vh] overflow-hidden flex-col items-center overflow-auto bg-surface rounded " +
+          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[35vw] basis-auto")
         }
       >
-        <Container className="x-fill justify-center bg-blue py16">
-          <h4 className="tac white">Password Reset</h4>
+        <Container className="w-full justify-center bg-accent py-4">
+          <h4 className="text-center text-on-accent fill-on-accent">Password Reset</h4>
         </Container>
 
-        <Container className="x-fill column">
-          <Container className="x-fill full-center px32">
-            <p className="x-fill tac border-bottom py16">
+        <Container className="w-full flex-col">
+          <Container className="w-full items-center justify-center px-8">
+            <p className="w-full text-center border-b border-line [&.active]:border-accent py-4">
               Already have an account?&nbsp;
               <span
-                className="clickable blue"
+                className="cursor-pointer !text-accent !fill-accent"
                 onClick={() => setActiveModal("login")}
               >
                 Login
@@ -46,14 +46,14 @@ function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
           </Container>
 
           <form
-            className="x-fill column"
+            className="w-full flex-col"
             onSubmit={handleSubmit((data) => {
               sendPasswordReset(data);
             })}
           >
-            <Container className="x-fill column px32 py16">
+            <Container className="w-full flex-col px-8 py-4">
               <input
-                className="py8 px16 mb8 br4"
+                className="py-2 px-4 mb-2 rounded"
                 type="text"
                 name="email"
                 placeholder="Email Address"
@@ -62,8 +62,8 @@ function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
                 })}
               />
             </Container>
-            <Container className="x-fill full-center border-top px32 py16">
-              <button className="x-fill bg-blue white py8 br4" type="submit">
+            <Container className="w-full items-center justify-center border-t border-line [&.active]:border-accent px-8 py-4">
+              <button className="w-full bg-accent text-on-accent fill-on-accent py-2 rounded" type="submit">
                 Send Email Password Reset Link
               </button>
             </Container>
@@ -71,7 +71,7 @@ function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
         </Container>
       </Container>
       <Container
-        className="modal-background"
+        className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed"
         onClick={(e) => {
           e.preventDefault();
           setActiveModal("");

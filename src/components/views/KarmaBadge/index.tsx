@@ -47,7 +47,7 @@ const KarmaBadge: React.FC<Props> = ({
       >
         <span>
           <Container
-            className="clickable"
+            className="cursor-pointer"
             onClick={(e: React.MouseEvent<HTMLDivElement>) => {
               if (noOnClick) return;
               e.stopPropagation();
@@ -59,7 +59,7 @@ const KarmaBadge: React.FC<Props> = ({
               }
             }}
           >
-            <h5 className="bg-blue white fw-400 px8 py4 br8">Moderator</h5>
+            <h5 className="bg-accent text-on-accent fill-on-accent font-normal px-2 py-1 rounded-lg">Moderator</h5>
           </Container>
         </span>
       </Tooltip>
@@ -101,7 +101,7 @@ const KarmaBadge: React.FC<Props> = ({
       >
         <span>
           <Container
-            className="clickable"
+            className="cursor-pointer"
             onClick={(e: React.MouseEvent<HTMLDivElement>) => {
               if (noOnClick) return;
               e.stopPropagation();

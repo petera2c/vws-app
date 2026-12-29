@@ -76,19 +76,19 @@ function QuoteContestPage() {
   }, [isMounted, user]);
 
   return (
-    <Page className="pa16">
-      <Container className="gap16" style={{ height: "100%" }}>
-        <Container className="column flex-fill">
-          <Container className="column flex-fill ov-hidden bg-surface br8">
-            <Container className="column flex-fill ov-auto gap16 pa16">
-              <Container className="column border-bottom gap8 pb16">
-                <h1 className="tac">Feel Good Quote Contest</h1>
-                <Container className="column gap4">
-                  <p className="tac">
+    <Page className="p-4">
+      <Container className="gap-4" style={{ height: "100%" }}>
+        <Container className="flex-col flex-1">
+          <Container className="flex-col flex-1 overflow-hidden bg-surface rounded-lg">
+            <Container className="flex-col flex-1 overflow-auto gap-4 p-4">
+              <Container className="flex-col border-b border-line [&.active]:border-accent gap-2 pb-4">
+                <h1 className="text-center">Feel Good Quote Contest</h1>
+                <Container className="flex-col gap-1">
+                  <p className="text-center">
                     Every month we display a feel good quote. The winner from this
                     contest will be show cased for the following month
                   </p>
-                  <p className="tac lh-1">
+                  <p className="text-center leading-none">
                     Time left in contest: {formatSeconds(contestTimeLeft)}
                   </p>
                 </Container>
@@ -127,12 +127,12 @@ function QuoteContestPage() {
 
             <Container
               className={
-                "x-fill shadow-2 gap8 pa16 " +
-                (isMobileOrTablet ? "column" : "align-center")
+                "w-full shadow-[var(--shadow)] gap-2 p-4 " +
+                (isMobileOrTablet ? "flex-col" : "items-center")
               }
             >
               <TextArea
-                className="flex-fill py8 px16 br4"
+                className="flex-1 py-2 px-4 rounded"
                 onChange={(event) => {
                   const userInteractionIssues = userSignUpProgress(user);
 
@@ -247,28 +247,28 @@ function Quote({
   if (isContentBlocked) return <div />;
 
   return (
-    <Container className={"py16 " + (isLast ? "" : "border-bottom")}>
-      <Container className="flex-fill align-center gap16">
-        <FontAwesomeIcon className="blue" icon={faQuoteLeft} size="3x" />
-        <Container className="column flex-fill align-center gap8">
-          <p className="italic tac">{quote.value}</p>
+    <Container className={"py-4 " + (isLast ? "" : "border-b border-line [&.active]:border-accent")}>
+      <Container className="flex-1 items-center gap-4">
+        <FontAwesomeIcon className="!text-accent !fill-accent" icon={faQuoteLeft} size="3x" />
+        <Container className="flex-col flex-1 items-center gap-2">
+          <p className="italic text-center">{quote.value}</p>
           <Link to={"/profile?" + quote.userID}>
-            <p className="blue tac">
+            <p className="!text-accent !fill-accent text-center">
               - {capitolizeFirstChar(author.displayName)}
             </p>
           </Link>
         </Container>
       </Container>
-      <Container className="gap8">
-        <Container className="align-end">
-          <h4 className="grey-5" style={{ lineHeight: 1.1 }}>
+      <Container className="gap-2">
+        <Container className="items-end">
+          <h4 className="text-muted" style={{ lineHeight: 1.1 }}>
             {Math.max(quote.like_counter || 0, 0)}
           </h4>
         </Container>
 
         <Container
           className={
-            "column align-center gap4 " +
+            "flex-col items-center gap-1 " +
             (user ? "justify-between " : "justify-end")
           }
         >
@@ -308,7 +308,7 @@ function Quote({
           )}
 
           <FontAwesomeIcon
-            className={`clickable button-8 ${hasLiked ? "blue" : "grey-5"}`}
+            className={`cursor-pointer text-secondary hover:text-accent ${hasLiked ? "!text-accent !fill-accent" : "text-muted"}`}
             icon={faCircleChevronUp}
             onClick={async () => {
               const userInteractionIssues = userSignUpProgress(user);

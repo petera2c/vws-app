@@ -21,12 +21,12 @@ function NewVentPage() {
   const [starterModal, setStarterModal] = useState(!user);
 
   return (
-    <Page className="pa16" title="Happy Birthday!">
+    <Page className="p-4" title="Happy Birthday!">
       <Container>
-        <Container className="column flex-fill gap16">
-          <Container className="full-center gap8">
-            <h1 className="tac">Happy Birthday! ☺️ ☺️</h1>
-            <FontAwesomeIcon className="blue" icon={faCakeCandles} size="5x" />
+        <Container className="flex-col flex-1 gap-4">
+          <Container className="items-center justify-center gap-2">
+            <h1 className="text-center">Happy Birthday! ☺️ ☺️</h1>
+            <FontAwesomeIcon className="!text-accent !fill-accent" icon={faCakeCandles} size="5x" />
           </Container>
           <NewVentComponent
             isBirthdayPost

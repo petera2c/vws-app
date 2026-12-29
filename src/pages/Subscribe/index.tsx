@@ -66,7 +66,7 @@ const CheckoutForm = () => {
   };
 
   return (
-    <form className="x-fill bg-page pa16 br8" onSubmit={handleSubmit}>
+    <form className="w-full bg-page p-4 rounded-lg" onSubmit={handleSubmit}>
       <CardElement
         key={resolvedTheme}
         options={{
@@ -80,9 +80,9 @@ const CheckoutForm = () => {
           },
         }}
       />
-      <Container className="x-fill justify-end">
+      <Container className="w-full justify-end">
         <Button
-          className="mt16"
+          className="mt-4"
           disabled={!stripe || !elements}
           onClick={handleSubmit}
           type="primary"
@@ -102,19 +102,19 @@ const stripePromise = loadStripe(
 
 const App = () => (
   <Page
-    className="align-center bg-page pa16"
+    className="items-center bg-page p-4"
     description="Help Support Vent With Strangers"
     title="Subscribe"
   >
-    <Container className="column container large align-center bg-surface pa32 br8">
-      <h1 className="grey-1 tac mb16">Subscribing will...</h1>
-      <ul className="fs-18 primary mb16">
+    <Container className="flex-col relative min-w-[280px] w-[50vw] max-w-[1000px] items-center bg-surface p-8 rounded-lg">
+      <h1 className="text-secondary fill-secondary text-center mb-4">Subscribing will...</h1>
+      <ul className="text-lg !text-primary mb-4">
         <li>Get rid of ads</li>
         <li>All 'pay to use' future features</li>
       </ul>
-      <Container className="full-center mb16">
-        <p className="fs-24">$1</p>
-        <p className="fs-24">/Month</p>
+      <Container className="items-center justify-center mb-4">
+        <p className="text-2xl">$1</p>
+        <p className="text-2xl">/Month</p>
       </Container>
 
       <Elements stripe={stripePromise}>

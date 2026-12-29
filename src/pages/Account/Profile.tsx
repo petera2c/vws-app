@@ -139,7 +139,7 @@ function ProfileSection() {
 
   return (
     <Page
-      className="pa16"
+      className="p-4"
       id="scrollable-div"
       title={
         userBasicInfo && userBasicInfo.displayName
@@ -148,16 +148,16 @@ function ProfileSection() {
           : null
       }
     >
-      <Container className="flex-fill x-fill">
+      <Container className="flex-1 w-full">
         <Container
-          className="column flex-fill gap16"
+          className="flex-col flex-1 gap-4"
           style={{
             maxWidth: isMobileOrTablet ? "" : "calc(100% - 316px)",
           }}
         >
           {search && (
-            <Container className="column x-fill ov-hidden bg-surface pa16 gap8 br8">
-              <Container className="x-fill full-center">
+            <Container className="flex-col w-full overflow-hidden bg-surface p-4 gap-2 rounded-lg">
+              <Container className="w-full items-center justify-center">
                 <MakeAvatar
                   displayName={userBasicInfo.displayName}
                   size="large"
@@ -165,13 +165,13 @@ function ProfileSection() {
                 />
               </Container>
 
-              <Container className="wrap gap16">
-                <Container className="column">
-                  <Container className="align-center gap8">
+              <Container className="flex shrink-0 flex-wrap gap-4">
+                <Container className="flex-col">
+                  <Container className="items-center gap-2">
                     {isUserOnline && isUserOnline.state === "online" && (
-                      <div className="online-dot" />
+                      <div className="shrink-0 size-4 rounded-full bg-online" />
                     )}
-                    <h1 className="ellipsis">
+                    <h1 className="truncate">
                       {capitolizeFirstChar(userBasicInfo.displayName)}
                     </h1>
                     <KarmaBadge userBasicInfo={userBasicInfo} />
@@ -188,7 +188,7 @@ function ProfileSection() {
                     {Boolean(
                       dayjs().year() - dayjs(userInfo.birth_date).year()
                     ) && (
-                      <Container className="column">
+                      <Container className="flex-col">
                         <h6>Age</h6>
                         <p>
                           {dayjs().diff(
@@ -200,13 +200,13 @@ function ProfileSection() {
                     )}
 
                     {userInfo.gender && (
-                      <Container className="column ml8">
+                      <Container className="flex-col ml-2">
                         <h6>Gender</h6>
                         <p>{userInfo.gender}</p>
                       </Container>
                     )}
                     {userInfo.pronouns && (
-                      <Container className="column ml8">
+                      <Container className="flex-col ml-2">
                         <h6>Pronouns</h6>
                         <p>{userInfo.pronouns}</p>
                       </Container>
@@ -214,7 +214,7 @@ function ProfileSection() {
                   </Container>
                 )}
                 {userBasicInfo.server_timestamp && (
-                  <Container className="column">
+                  <Container className="flex-col">
                     <h6>Created Account</h6>
                     <p>
                       {dayjs(userBasicInfo.server_timestamp).format(
@@ -226,9 +226,9 @@ function ProfileSection() {
               </Container>
 
               {userInfo.bio && (
-                <Container className="column">
+                <Container className="flex-col">
                   <h6>Bio</h6>
-                  <p className="break-word grey-1">{userInfo.bio}</p>
+                  <p className="break-all overflow-hidden text-secondary fill-secondary">{userInfo.bio}</p>
                 </Container>
               )}
 
@@ -237,10 +237,10 @@ function ProfileSection() {
                 userInfo.partying !== undefined ||
                 userInfo.politics !== undefined ||
                 userInfo.religion !== undefined) && (
-                <Container className="wrap gap8">
+                <Container className="flex shrink-0 flex-wrap gap-2">
                   {userInfo.education !== undefined && (
-                    <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faSchool} />
+                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
+                      <FontAwesomeIcon className="mr-2" icon={faSchool} />
                       <p>
                         {typeof userInfo.education === "number"
                           ? educationList[userInfo.education]
@@ -249,8 +249,8 @@ function ProfileSection() {
                     </Container>
                   )}
                   {userInfo.kids !== undefined && (
-                    <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faBaby} />
+                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
+                      <FontAwesomeIcon className="mr-2" icon={faBaby} />
                       <p>
                         {typeof userInfo.kids === "number"
                           ? kidsList[userInfo.kids]
@@ -259,8 +259,8 @@ function ProfileSection() {
                     </Container>
                   )}
                   {userInfo.partying !== undefined && (
-                    <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faChampagneGlasses} />
+                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
+                      <FontAwesomeIcon className="mr-2" icon={faChampagneGlasses} />
                       <p>
                         {typeof userInfo.partying === "number"
                           ? partyingList[userInfo.partying]
@@ -269,8 +269,8 @@ function ProfileSection() {
                     </Container>
                   )}
                   {userInfo.politics !== undefined && (
-                    <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faLandmark} />
+                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
+                      <FontAwesomeIcon className="mr-2" icon={faLandmark} />
                       <p>
                         {typeof userInfo.politics === "number"
                           ? politicalBeliefsList[userInfo.politics]
@@ -279,8 +279,8 @@ function ProfileSection() {
                     </Container>
                   )}
                   {userInfo.religion !== undefined && (
-                    <Container className="border-all align-center px8 py4 br4">
-                      <FontAwesomeIcon className="mr8" icon={faPersonPraying} />
+                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
+                      <FontAwesomeIcon className="mr-2" icon={faPersonPraying} />
                       <p>{userInfo.religion}</p>
                     </Container>
                   )}
@@ -289,9 +289,9 @@ function ProfileSection() {
               {userBasicInfo.displayName &&
                 search &&
                 (user ? search !== user.uid : true) && (
-                  <Container className="align-center justify-between">
+                  <Container className="items-center justify-between">
                     <Container
-                      className="button-2 wrap px16 py8 br8"
+                      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent shrink-0 flex-wrap px-4 py-2 rounded-lg"
                       onClick={() => {
                         const userInteractionIssues = userSignUpProgress(user);
 
@@ -304,13 +304,13 @@ function ProfileSection() {
                         startConversation(navigate, user, search);
                       }}
                     >
-                      <FontAwesomeIcon className="mr8" icon={faComments} />
-                      <p className="ic ellipsis">
+                      <FontAwesomeIcon className="mr-2" icon={faComments} />
+                      <p className="!text-inherit truncate">
                         Message {capitolizeFirstChar(userBasicInfo.displayName)}
                       </p>
                     </Container>
                     <Container
-                      className="button-2 wrap px16 py8 br8"
+                      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent shrink-0 flex-wrap px-4 py-2 rounded-lg"
                       onClick={() => {
                         const userInteractionIssues = userSignUpProgress(user);
 
@@ -330,11 +330,11 @@ function ProfileSection() {
                       }}
                     >
                       <FontAwesomeIcon
-                        className="mr8"
+                        className="mr-2"
                         icon={faMeteor}
                         size="2x"
                       />
-                      <p className="ic ellipsis">
+                      <p className="!text-inherit truncate">
                         {isFollowing ? "Unfollow" : "Follow"}{" "}
                         {capitolizeFirstChar(userBasicInfo.displayName)}
                       </p>
@@ -342,7 +342,7 @@ function ProfileSection() {
                   </Container>
                 )}
 
-              <Container className="x-fill align-center justify-between">
+              <Container className="w-full items-center justify-between">
                 <Container>
                   {isUserOnline &&
                     (isUserOnline.index || isUserOnline.last_online) && (
@@ -362,17 +362,17 @@ function ProfileSection() {
                   search !== user.uid && (
                     <Dropdown
                       popupRender={() => (
-                        <Container className="column x-fill bg-surface border-all px16 py8 br8">
+                        <Container className="flex-col w-full bg-surface border border-line [&.active]:border-accent px-4 py-2 rounded-lg">
                           <Container
-                            className="button-8 clickable align-center"
+                            className="cursor-pointer text-secondary hover:text-accent items-center"
                             onClick={(e) => {
                               e.preventDefault();
                               setBlockModal(!blockModal);
                             }}
                           >
-                            <p className=" flex-fill">Block Person</p>
+                            <p className=" flex-1">Block Person</p>
                             <FontAwesomeIcon
-                              className="ml8"
+                              className="ml-2"
                               icon={faUserLock}
                             />
                           </Container>
@@ -382,7 +382,7 @@ function ProfileSection() {
                       trigger={["click"]}
                     >
                       <FontAwesomeIcon
-                        className="clickable grey-9"
+                        className="cursor-pointer text-muted"
                         icon={faEllipsisVertical}
                         size="2x"
                         style={{ width: "50px" }}
@@ -393,28 +393,28 @@ function ProfileSection() {
             </Container>
           )}
 
-          <h2 className="primary bold fs-26">Activity</h2>
-          <Container className="ov-hidden column bg-surface br8">
+          <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
+          <Container className="overflow-hidden flex-col bg-surface rounded-lg">
             <Container>
               <Container
                 className={
-                  "x-50 button-4 clickable full-center py16" +
+                  "w-1/2 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
                   isActive(postsSection)
                 }
                 onClick={() => setPostsSection(true)}
               >
-                <h5 className="tac ic">Posts</h5>
+                <h5 className="text-center !text-inherit">Posts</h5>
               </Container>
               <Container
                 className={
-                  "x-50 button-4 clickable full-center py16" +
+                  "w-1/2 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
                   isActive(!postsSection)
                 }
                 onClick={() => {
                   setPostsSection(false);
                 }}
               >
-                <h5 className="tac ic">Comments</h5>
+                <h5 className="text-center !text-inherit">Comments</h5>
               </Container>
             </Container>
           </Container>
@@ -423,7 +423,7 @@ function ProfileSection() {
               dataLength={vents.length}
               endMessage={
                 vents.length !== 0 ? (
-                  <p className="primary tac mt16">
+                  <p className="!text-primary text-center mt-4">
                     <b>Yay! You have seen it all</b>
                   </p>
                 ) : (
@@ -432,7 +432,7 @@ function ProfileSection() {
               }
               hasMore={canLoadMoreVents}
               loader={
-                <Container className="x-fill full-center">
+                <Container className="w-full items-center justify-center">
                   <LoadingHeart />
                 </Container>
               }
@@ -447,7 +447,7 @@ function ProfileSection() {
               }
               scrollableTarget="scrollable-div"
             >
-              <Space className="x-fill" direction="vertical" size="middle">
+              <Space className="w-full" direction="vertical" size="middle">
                 {vents &&
                   vents.map((vent, index) => (
                     <Vent
@@ -463,9 +463,9 @@ function ProfileSection() {
             </InfiniteScroll>
           )}
           {!postsSection && (
-            <Container className="x-fill column">
+            <Container className="w-full flex-col">
               {comments && comments.length > 0 && (
-                <Container className="column bg-surface br8 pa16">
+                <Container className="flex-col bg-surface rounded-lg p-4">
                   {comments &&
                     comments.map((comment, index) => {
                       return (
@@ -486,7 +486,7 @@ function ProfileSection() {
               {canLoadMoreComments && comments.length > 0 && (
                 <Button
                   block
-                  className="mt16"
+                  className="mt-4"
                   onClick={() =>
                     getUsersComments(
                       isMounted,
@@ -505,7 +505,7 @@ function ProfileSection() {
             </Container>
           )}
           {((!vents && postsSection) || (!comments && !postsSection)) && (
-            <Container className="x-fill full-center">
+            <Container className="w-full items-center justify-center">
               <LoadingHeart />
             </Container>
           )}

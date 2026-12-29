@@ -45,34 +45,34 @@ function OptionsComponent({
     >
       <Dropdown
         popupRender={() => (
-          <Container className="column bg-surface shadow-2 br8 gap8 pa16">
+          <Container className="flex-col bg-surface shadow-[var(--shadow)] rounded-lg gap-2 p-4">
             {objectUserID === userID && (
               <Container
-                className="button-8 clickable align-center justify-between gap8"
+                className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
                   e.preventDefault();
                   editFunction(objectID);
                 }}
               >
-                <p className="ic">Edit</p>
+                <p className="!text-inherit">Edit</p>
                 <FontAwesomeIcon icon={faPenToSquare} />
               </Container>
             )}
             {objectUserID === userID && (
               <Container
-                className="button-8 clickable align-center justify-between gap8"
+                className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
                   e.preventDefault();
                   deleteFunction(objectID);
                 }}
               >
-                <p className="ic">Delete</p>
+                <p className="!text-inherit">Delete</p>
                 <FontAwesomeIcon icon={faTrash} />
               </Container>
             )}
             {objectUserID !== userID && (
               <Container
-                className="button-8 clickable align-center justify-between gap8"
+                className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
                   e.preventDefault();
                   if (canUserInteractFunction) return canUserInteractFunction();
@@ -80,13 +80,13 @@ function OptionsComponent({
                   setReportModal(!reportModal);
                 }}
               >
-                <p className="ic">Report</p>
+                <p className="!text-inherit">Report</p>
                 <FontAwesomeIcon icon={faTriangleExclamation} />
               </Container>
             )}
             {objectUserID !== userID && (
               <Container
-                className="button-8 clickable align-center justify-between gap8"
+                className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
                   e.preventDefault();
                   if (canUserInteractFunction) return canUserInteractFunction();
@@ -94,7 +94,7 @@ function OptionsComponent({
                   setBlockModal(!blockModal);
                 }}
               >
-                <p className="ic">Block User</p>
+                <p className="!text-inherit">Block User</p>
                 <FontAwesomeIcon icon={faUserLock} />
               </Container>
             )}
@@ -103,8 +103,8 @@ function OptionsComponent({
         placement="bottomRight"
         trigger={["click"]}
       >
-        <Container className="clickable pa16">
-          <FontAwesomeIcon className="grey-9" icon={faEllipsisVertical} />
+        <Container className="cursor-pointer p-4">
+          <FontAwesomeIcon className="text-muted" icon={faEllipsisVertical} />
         </Container>
       </Dropdown>
 

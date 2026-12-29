@@ -27,11 +27,11 @@ const Container = React.forwardRef<HTMLDivElement, ContainerProps>(
     },
     ref
   ) => {
-    if (testMode) className += " test-mode";
+    if (testMode) className += " !bg-danger";
 
     return (
       <div
-        className={`main-container light-scrollbar ${className}`}
+        className={`flex shrink-0 box-border max-w-full transition-all duration-200 light-scrollbar ${className}`}
         id={id}
         onClick={onClick}
         onMouseLeave={onMouseLeave}

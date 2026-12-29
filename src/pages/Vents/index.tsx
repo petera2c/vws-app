@@ -60,16 +60,16 @@ function VentsPage() {
   }, [isMounted, pathname, search, setCanLoadMore, user]);
 
   return (
-    <Page className="pa16" id="scrollable-div">
-      <Container className="flex-fill x-fill">
-        <Container className="column flex-fill gap16">
+    <Page className="p-4" id="scrollable-div">
+      <Container className="flex-1 w-full">
+        <Container className="flex-col flex-1 gap-4">
           <NewVentComponent miniVersion />
 
-          <Container className="x-fill full-center bg-surface br8 gap16 pa16">
-            <Link className="flex-fill" to="/recent">
+          <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">
+            <Link className="flex-1" to="/recent">
               <h2
                 className={
-                  "button-3 fs-22 tac " +
+                  "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
                   (whatPage === "recent" ? "active" : "")
                 }
               >
@@ -78,10 +78,10 @@ function VentsPage() {
             </Link>
 
             {user && (
-              <Link className="flex-fill" to="/my-feed">
+              <Link className="flex-1" to="/my-feed">
                 <h2
                   className={
-                    "button-3 fs-22 tac " +
+                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
                     (whatPage === "my-feed" ? "active" : "")
                   }
                 >
@@ -90,10 +90,10 @@ function VentsPage() {
               </Link>
             )}
 
-            <Link className="flex-fill" to="/trending">
+            <Link className="flex-1" to="/trending">
               <h2
                 className={
-                  "button-3 fs-22 tac " +
+                  "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
                   (whatPage === "trending" ||
                   whatPage === "trending-week" ||
                   whatPage === "trending-month"
@@ -108,11 +108,11 @@ function VentsPage() {
           {(whatPage === "trending" ||
             whatPage === "trending-week" ||
             whatPage === "trending-month") && (
-            <Container className="x-fill full-center bg-surface br8 gap16 pa16">
+            <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">
               <Link to="/trending">
                 <h2
                   className={
-                    "button-3 fs-22 tac " +
+                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
                     (whatPage === "trending" ? "active" : "")
                   }
                 >
@@ -122,7 +122,7 @@ function VentsPage() {
               <Link to="/trending/this-week">
                 <h2
                   className={
-                    "button-3 fs-22 tac " +
+                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
                     (whatPage === "trending-week" ? "active" : "")
                   }
                 >
@@ -132,7 +132,7 @@ function VentsPage() {
               <Link to="/trending/this-month">
                 <h2
                   className={
-                    "button-3 fs-22 tac " +
+                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
                     (whatPage === "trending-month" ? "active" : "")
                   }
                 >
@@ -146,13 +146,13 @@ function VentsPage() {
             <InfiniteScroll
               dataLength={vents.length}
               endMessage={
-                <p className="primary tac mt16">
+                <p className="!text-primary text-center mt-4">
                   <b>Yay! You have seen it all</b>
                 </p>
               }
               hasMore={canLoadMore}
               loader={
-                <Container className="x-fill full-center">
+                <Container className="w-full items-center justify-center">
                   <LoadingHeart />
                 </Container>
               }
@@ -168,10 +168,10 @@ function VentsPage() {
               }
               scrollableTarget="scrollable-div"
             >
-              <Space className="x-fill" direction="vertical" size="middle">
+              <Space className="w-full" direction="vertical" size="middle">
                 {waitingVents.length > 0 && (
                   <Button
-                    className="x-fill "
+                    className="w-full "
                     onClick={() => {
                       setVents((vents) => [...waitingVents, ...vents]);
                       setWaitingVents([]);
@@ -185,7 +185,7 @@ function VentsPage() {
                 {vents &&
                   vents.map((vent, index) => {
                     return (
-                      <Container className="column x-fill gap8" key={vent.id}>
+                      <Container className="flex-col w-full gap-2" key={vent.id}>
                         <Vent
                           previewMode={true}
                           ventID={vent.id}

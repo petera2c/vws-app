@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 const proxyToApi = {
   target: "http://127.0.0.1:4000",
@@ -20,7 +21,7 @@ const addCreateRoot = {
 };
 
 export default defineConfig({
-  plugins: [react(), addCreateRoot],
+  plugins: [react(), tailwindcss(), addCreateRoot],
   resolve: {
     dedupe: ["react", "react-dom"],
   },

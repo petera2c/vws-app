@@ -243,7 +243,7 @@ function Vent({
 
   if ((!vent || (vent && !vent.server_timestamp)) && isOnSingleVentPage)
     return (
-      <Container className="x-fill full-center">
+      <Container className="w-full items-center justify-center">
         <LoadingHeart />
       </Container>
     );
@@ -251,44 +251,44 @@ function Vent({
   if (isContentBlocked) return <div />;
 
   return (
-    <Container className="x-fill">
+    <Container className="w-full">
       {vent && (
-        <Container className="x-fill column bg-surface br8">
+        <Container className="w-full flex-col bg-surface rounded-lg">
           <Container
-            className={`column border-bottom gap8 py16 px16 ${
-              disablePostOnClick ? "" : "clickable"
+            className={`flex-col border-b border-line [&.active]:border-accent gap-2 py-4 px-4 ${
+              disablePostOnClick ? "" : "cursor-pointer"
             }`}
             onClick={() => {
               if (!disablePostOnClick) navigate(partialLink);
             }}
           >
-            <Container className="flex x-fill align-center gap4">
+            <Container className="flex w-full items-center gap-1">
               <MakeAvatar
                 displayName={author.displayName}
                 userBasicInfo={author}
               />
-              <Container className="flex-fill align-center ov-hidden gap4">
+              <Container className="flex-1 items-center overflow-hidden gap-1">
                 <Link
-                  className="ov-hidden"
+                  className="overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                   to={"/profile?" + author.id}
                 >
-                  <h3 className="button-1 fs-20 grey-11 ellipsis">
+                  <h3 className="cursor-pointer hover:underline text-xl text-secondary truncate">
                     {capitolizeFirstChar(author.displayName)}
                   </h3>
                 </Link>
-                {isUserOnline === "online" && <div className="online-dot" />}
+                {isUserOnline === "online" && <div className="shrink-0 size-4 rounded-full bg-online" />}
                 <KarmaBadge userBasicInfo={author} />
               </Container>
               {vent.is_birthday_post && (
-                <Container className="align-center gap8">
+                <Container className="items-center gap-2">
                   <FontAwesomeIcon
-                    className="orange"
+                    className="!text-orange !fill-orange"
                     icon={faCakeCandles}
                     size="3x"
                   />
                   <FontAwesomeIcon
-                    className="purple"
+                    className="text-purple"
                     icon={faCakeCandles}
                     size="3x"
                   />
@@ -318,7 +318,7 @@ function Vent({
             </Container>
 
             {vent.new_tags && vent.new_tags.length > 0 && (
-              <Container className="wrap gap8">
+              <Container className="flex shrink-0 flex-wrap gap-2">
                 {vent.new_tags.map((tag, index) => (
                   <Tag key={index} tag={tag} />
                 ))}
@@ -327,17 +327,17 @@ function Vent({
           </Container>
           <SmartLink
             className={
-              "main-container column border-bottom py16 px16 " +
-              (disablePostOnClick ? "" : "clickable")
+              "flex shrink-0 box-border max-w-full transition-all duration-200 flex-col border-b border-line [&.active]:border-accent py-4 px-4 " +
+              (disablePostOnClick ? "" : "cursor-pointer")
             }
             disablePostOnClick={disablePostOnClick}
             to={vent && vent.title && vent.id ? partialLink : ""}
           >
-            {setTitle && <h1 className="fs-20 primary mb8">{vent.title}</h1>}
-            {!setTitle && <h6 className="fs-20 primary mb8">{vent.title}</h6>}
+            {setTitle && <h1 className="text-xl !text-primary mb-2">{vent.title}</h1>}
+            {!setTitle && <h6 className="text-xl !text-primary mb-2">{vent.title}</h6>}
 
             <p
-              className="fw-400 grey-1 description"
+              className="font-normal text-secondary fill-secondary description"
               style={{
                 WebkitLineClamp: displayCommentField ? 150 : 3,
                 lineClamp: displayCommentField ? 150 : 3,
@@ -345,9 +345,9 @@ function Vent({
             >
               {ventPreview}
             </p>
-            <Container className="x-fill align-center justify-end">
-              <FontAwesomeIcon className="grey-5 mr8" icon={faClock} />
-              <p className="grey-5 fs-16">
+            <Container className="w-full items-center justify-end">
+              <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
+              <p className="text-muted text-base">
                 {dayjs(vent.server_timestamp).fromNow()}
               </p>
             </Container>
@@ -356,17 +356,17 @@ function Vent({
           {!searchPreviewMode && (
             <Container
               className={
-                "relative justify-between wrap py16 px16 gap8 " +
+                "relative justify-between flex shrink-0 flex-wrap py-4 px-4 gap-2 " +
                 (!searchPreviewMode && displayCommentField
-                  ? "border-bottom"
+                  ? "border-b border-line [&.active]:border-accent"
                   : "")
               }
             >
-              <Container className="align-center gap16">
-                <Container className="align-center gap4">
+              <Container className="items-center gap-4">
+                <Container className="items-center gap-1">
                   <img
                     alt="Support"
-                    className={`clickable heart ${hasLiked ? "red" : "grey-5"}`}
+                    className={`cursor-pointer hover:text-danger ${hasLiked ? "text-danger" : "text-muted"}`}
                     onClick={(e) => {
                       e.preventDefault();
 
@@ -383,25 +383,25 @@ function Vent({
                     style={{ height: "32px", width: "32px" }}
                     title="Give Support :)"
                   />
-                  <p className="grey-5">
+                  <p className="text-muted">
                     {Math.max(vent.like_counter || 0, 0)}
                   </p>
                 </Container>
 
                 <SmartLink
-                  className="flex align-center gap4"
+                  className="flex items-center gap-1"
                   disablePostOnClick={disablePostOnClick}
                   to={vent && vent.title && vent.id ? partialLink : ""}
                 >
                   <FontAwesomeIcon
-                    className="clickable blue"
+                    className="cursor-pointer !text-accent !fill-accent"
                     icon={faComments}
                     onClick={() => {
                       if (disablePostOnClick) textInput.current.focus();
                     }}
                     size="2x"
                   />
-                  <p className="grey-5">
+                  <p className="text-muted">
                     {vent.comment_counter ? vent.comment_counter : 0}
                   </p>
                 </SmartLink>
@@ -409,15 +409,15 @@ function Vent({
 
               {(!user || (user && user.uid !== vent.userID && author.id)) && (
                 <Container
-                  className="button-2 wrap px16 py8 br8"
+                  className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent shrink-0 flex-wrap px-4 py-2 rounded-lg"
                   onClick={() => {
                     if (signUpProgressFunction) return signUpProgressFunction();
 
                     startConversation(navigate, user, vent.userID);
                   }}
                 >
-                  <FontAwesomeIcon className="mr8" icon={faComments} />
-                  <p className="ic ellipsis">
+                  <FontAwesomeIcon className="mr-2" icon={faComments} />
+                  <p className="!text-inherit truncate">
                     Message {capitolizeFirstChar(author.displayName)}
                   </p>
                 </Container>
@@ -426,14 +426,14 @@ function Vent({
           )}
 
           {!searchPreviewMode && displayCommentField && comments && (
-            <Container className="column gap16">
+            <Container className="flex-col gap-4">
               {vent.comment_counter > 0 && (
-                <Container className="border-bottom px16 py16">
+                <Container className="border-b border-line [&.active]:border-accent px-4 py-4">
                   <Dropdown
                     popupRender={() => (
-                      <Container className="column bg-surface shadow-2 pa8 br8">
+                      <Container className="flex-col bg-surface shadow-[var(--shadow)] p-2 rounded-lg">
                         <p
-                          className="button-4 py8"
+                          className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
                           onClick={() => {
                             setActiveSort("First");
 
@@ -451,7 +451,7 @@ function Vent({
                           First
                         </p>
                         <p
-                          className="button-4 py8"
+                          className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
                           onClick={() => {
                             setActiveSort("Best");
 
@@ -469,7 +469,7 @@ function Vent({
                           Best
                         </p>
                         <p
-                          className="button-4 py8"
+                          className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
                           onClick={() => {
                             setActiveSort("Last");
 
@@ -490,12 +490,12 @@ function Vent({
                     )}
                     trigger={["click"]}
                   >
-                    <button className="blue">Sort By: {activeSort}</button>
+                    <button className="!text-accent !fill-accent">Sort By: {activeSort}</button>
                   </Dropdown>
                 </Container>
               )}
               {comments && comments.length > 0 && (
-                <Container className="column px16 pb16">
+                <Container className="flex-col px-4 pb-4">
                   {comments.map((comment, index) => {
                     return (
                       <Comment
@@ -510,7 +510,7 @@ function Vent({
                   })}
                   {canLoadMoreComments && comments.length > 0 && (
                     <button
-                      className="blue underline"
+                      className="!text-accent !fill-accent underline"
                       onClick={() => {
                         getVentComments(
                           activeSort,
@@ -531,32 +531,32 @@ function Vent({
               )}
               {vent.comment_counter === 0 &&
                 (!comments || (comments && comments.length === 0)) && (
-                  <p className="tac px16 py16">
+                  <p className="text-center px-4 py-4">
                     There are no comments yet. Please help this person :)
                   </p>
                 )}
             </Container>
           )}
           {displayCommentField && !comments && (
-            <Container className="x-fill full-center">
+            <Container className="w-full items-center justify-center">
               <LoadingHeart />
             </Container>
           )}
 
           {!searchPreviewMode && displayCommentField && (
             <Container
-              className="sticky column x-fill bg-surface border-top shadow-2 br8 pa16"
+              className="sticky z-[1] flex-col w-full bg-surface border-t border-line [&.active]:border-accent shadow-[var(--shadow)] rounded-lg p-4"
               style={{ bottom: 0 }}
             >
               {isUserAccountNewLocal && (
                 <Link to="/rules">
-                  <button className="blue ml8 mb8" type="button">
+                  <button className="!text-accent !fill-accent ml-2 mb-2" type="button">
                     Read Our VWS Rules
                   </button>
                 </Link>
               )}
-              <Container className="flex-fill align-center gap8">
-                <Container className="relative column flex-fill">
+              <Container className="flex-1 items-center gap-2">
+                <Container className="relative flex-col flex-1">
                   <MentionsInput
                     className="mentions"
                     onChange={(e) => {
@@ -590,13 +590,13 @@ function Vent({
                           id: String(entry.id),
                         };
                         return (
-                          <Container className="flex-fill align-center pa8 gap8">
+                          <Container className="flex-1 items-center p-2 gap-2">
                             <MakeAvatar
                               displayName={mentionedUser.displayName}
                               userBasicInfo={mentionedUser}
                             />
-                            <Container className="button-7">
-                              <h5 className="ellipsis fw-400 mr8">
+                            <Container className="cursor-pointer text-accent hover:[&_*]:text-accent">
+                              <h5 className="truncate font-normal mr-2">
                                 {capitolizeFirstChar(mentionedUser.displayName)}
                               </h5>
                             </Container>
@@ -644,7 +644,7 @@ function Vent({
 function Tag({ tag }: { tag: string }) {
   return (
     <Link
-      className="button-4 fs-16"
+      className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-base"
       key={tag}
       onClick={(e) => e.stopPropagation()}
       to={"/tags/" + tag}

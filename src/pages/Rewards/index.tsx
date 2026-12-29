@@ -49,17 +49,17 @@ function RewardsPage() {
   }, [isMounted, user]);
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
-        <Space className="column flex-fill" direction="vertical" size="middle">
-          <Container className="column bg-surface pa32 br8">
-            <h1 className="tac mb32">Your Upcoming Rewards</h1>
+        <Space className="flex-col flex-1" direction="vertical" size="middle">
+          <Container className="flex-col bg-surface p-8 rounded-lg">
+            <h1 className="text-center mb-8">Your Upcoming Rewards</h1>
             <Container
               className={
-                "gap32 " + (isMobileOrTablet ? "column" : "align-center")
+                "gap-8 " + (isMobileOrTablet ? "flex-col" : "items-center")
               }
             >
-              <Space className="flex-fill" direction="vertical" size="large">
+              <Space className="flex-1" direction="vertical" size="large">
                 <CounterDisplay
                   counter={userRewards.created_vents_counter}
                   size="small"
@@ -79,7 +79,7 @@ function RewardsPage() {
                   title="Vent Supports Received"
                 />
               </Space>
-              <Space className="flex-fill" direction="vertical" size="large">
+              <Space className="flex-1" direction="vertical" size="large">
                 <CounterDisplay
                   counter={userRewards.created_comments_counter}
                   size="small"
@@ -99,7 +99,7 @@ function RewardsPage() {
                   title="Comment Supports Received"
                 />
               </Space>
-              <Space className="flex-fill" direction="vertical" size="large">
+              <Space className="flex-1" direction="vertical" size="large">
                 <CounterDisplay
                   counter={userRewards.created_quotes_counter}
                   size="small"
@@ -127,15 +127,15 @@ function RewardsPage() {
               </Space>
             </Container>
           </Container>
-          <Container className="column flex-fill gap16">
+          <Container className="flex-col flex-1 gap-4">
             <h1>Recent Rewards</h1>
             {recentRewards.map((obj, index) => (
               <Container
-                className="column x-fill bg-surface pa16 br8"
+                className="flex-col w-full bg-surface p-4 rounded-lg"
                 key={index}
               >
                 <h6>{obj.title}</h6>
-                <p className="blue">+ {obj.karma_gained} Karma Points</p>
+                <p className="!text-accent !fill-accent">+ {obj.karma_gained} Karma Points</p>
                 <p>{dayjs(obj.server_timestamp).fromNow()}</p>
               </Container>
             ))}
@@ -158,13 +158,13 @@ function CounterDisplay({
   title: string;
 }) {
   return (
-    <Space className="x-fill" direction="vertical">
+    <Space className="w-full" direction="vertical">
       <Space align="center">
         <h4>
           {counter}/{getNextMilestone(counter, size)}
         </h4>
         <Tooltip placement="bottom" title={tooltip}>
-          <h6 className="blue">{title}</h6>
+          <h6 className="!text-accent !fill-accent">{title}</h6>
         </Tooltip>
       </Space>
       <Progress

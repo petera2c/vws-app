@@ -78,22 +78,22 @@ function AccountSection() {
   }, [isMounted, user]);
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
-        <Container className="flex-fill column gap16">
-          <form className="flex-fill column bg-surface pa16 br8">
-            <h6 className="blue bold mb16">Personal Information</h6>
-            <Container className="wrap">
+        <Container className="flex-1 flex-col gap-4">
+          <form className="flex-1 flex-col bg-surface p-4 rounded-lg">
+            <h6 className="!text-accent !fill-accent font-bold mb-4">Personal Information</h6>
+            <Container className="flex shrink-0 flex-wrap">
               <Container
                 className={
-                  "column pr8 mb16 " + (isMobileOrTablet ? "x-100" : "x-50")
+                  "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb8">Display Name</p>
-                <Container className="full-center bg-surface-muted py4 px8 br4">
-                  <FontAwesomeIcon className="grey-5 mr8" icon={faMonument} />
+                <p className="mb-2">Display Name</p>
+                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                  <FontAwesomeIcon className="text-muted mr-2" icon={faMonument} />
                   <input
-                    className="x-fill no-border bg-surface-muted br4"
+                    className="w-full !border-none outline-none bg-surface-muted rounded"
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Art Vandalay"
                     type="text"
@@ -103,14 +103,14 @@ function AccountSection() {
               </Container>
               <Container
                 className={
-                  "column pr8 mb16 " + (isMobileOrTablet ? "x-100" : "x-50")
+                  "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb8">Email</p>
-                <Container className="full-center bg-surface-muted py4 px8 br4">
-                  <FontAwesomeIcon className="grey-5 mr8" icon={faPaperPlane} />
+                <p className="mb-2">Email</p>
+                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                  <FontAwesomeIcon className="text-muted mr-2" icon={faPaperPlane} />
                   <input
-                    className="x-fill no-border bg-surface-muted br4"
+                    className="w-full !border-none outline-none bg-surface-muted rounded"
                     onChange={(e) => setEmail(e.target.value)}
                     name="email"
                     placeholder="artvandalay@gmail.com"
@@ -121,21 +121,21 @@ function AccountSection() {
               </Container>
             </Container>
 
-            <Container className="wrap">
+            <Container className="flex shrink-0 flex-wrap">
               <Container
                 className={
-                  "column pr8 mb16 " + (isMobileOrTablet ? "x-100" : "x-50")
+                  "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb8">Gender</p>
-                <Container className="full-center bg-surface-muted py4 px8 br4">
-                  <FontAwesomeIcon className="grey-5 mr8" icon={faVenusMars} />
+                <p className="mb-2">Gender</p>
+                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                  <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
                   <FontAwesomeIcon
-                    className="grey-5 mr8"
+                    className="text-muted mr-2"
                     icon={faTransgender}
                   />
                   <input
-                    className="x-fill no-border bg-surface-muted br4"
+                    className="w-full !border-none outline-none bg-surface-muted rounded"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.info(
@@ -152,19 +152,19 @@ function AccountSection() {
               </Container>
               <Container
                 className={
-                  "column pr8 mb16 " + (isMobileOrTablet ? "x-100" : "x-50")
+                  "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb8">Pronouns</p>
-                <Container className="full-center bg-surface-muted py4 px8 br4">
-                  <FontAwesomeIcon className="grey-5 mr8" icon={faVenusMars} />
+                <p className="mb-2">Pronouns</p>
+                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                  <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
                   <FontAwesomeIcon
-                    className="grey-5 mr8"
+                    className="text-muted mr-2"
                     icon={faTransgender}
                   />
                   <input
                     autoComplete="off"
-                    className="x-fill no-border bg-surface-muted br4"
+                    className="w-full !border-none outline-none bg-surface-muted rounded"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.info(
@@ -182,9 +182,9 @@ function AccountSection() {
               </Container>
             </Container>
 
-            <p className="mb8">Bio</p>
+            <p className="mb-2">Bio</p>
             <TextArea
-              className="x-fill py8 px16 br4"
+              className="w-full py-2 px-4 rounded"
               onChange={(event) => {
                 if (calculateKarma(userBasicInfo) < 20)
                   return message.info(
@@ -198,14 +198,14 @@ function AccountSection() {
               value={bio}
             />
 
-            <Container className="x-fill wrap">
-              <Container className="column pr8 mb16">
-                <Container className="align-center justify-start py8">
-                  <p className="mr8 mb8">Birthday</p>
-                  <FontAwesomeIcon className="grey-5" icon={faCakeCandles} />
+            <Container className="w-full flex shrink-0 flex-wrap">
+              <Container className="flex-col pr-2 mb-4">
+                <Container className="items-center justify-start py-2">
+                  <p className="mr-2 mb-2">Birthday</p>
+                  <FontAwesomeIcon className="text-muted" icon={faCakeCandles} />
                 </Container>
 
-                <Container className="align-center">
+                <Container className="items-center">
                   <DatePicker
                     value={
                       birthDate
@@ -227,20 +227,20 @@ function AccountSection() {
                   />
                 </Container>
 
-                <p className="mt32">
+                <p className="mt-8">
                   This information will be used to connect you with other users
                   with common interests. This information will not be sold or
                   shared with any 3rd party.
                 </p>
-                <Container className="x-fill column align-start justify-center py8 mt16">
-                  <p className="mr8 mb8">Partying</p>
-                  <Container className="gap8 wrap">
+                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
+                  <p className="mr-2 mb-2">Partying</p>
+                  <Container className="gap-2 flex shrink-0 flex-wrap">
                     {partyingList.map((str, index) => {
                       return (
                         <Button
                           className={
-                            "grey-1 border-all px8 py4 br4 " +
-                            (partying === index ? "blue active" : "")
+                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                            (partying === index ? "!text-accent !fill-accent active" : "")
                           }
                           key={index}
                           onClick={(e) => {
@@ -257,15 +257,15 @@ function AccountSection() {
                   </Container>
                 </Container>
 
-                <Container className="x-fill column align-start justify-center py8 mt16">
-                  <p className="mr8 mb8">Political Beliefs</p>
-                  <Container className="gap8 wrap">
+                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
+                  <p className="mr-2 mb-2">Political Beliefs</p>
+                  <Container className="gap-2 flex shrink-0 flex-wrap">
                     {politicalBeliefsList.map((str, index) => {
                       return (
                         <Button
                           className={
-                            "grey-1 border-all px8 py4 br4 " +
-                            (politics === index ? "blue active" : "")
+                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                            (politics === index ? "!text-accent !fill-accent active" : "")
                           }
                           key={index}
                           onClick={(e) => {
@@ -282,15 +282,15 @@ function AccountSection() {
                     })}
                   </Container>
                 </Container>
-                <Container className="x-fill column align-start justify-center py8 mt16">
-                  <p className="mr8 mb8">Religious Beliefs</p>
-                  <Container className="gap8 wrap">
+                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
+                  <p className="mr-2 mb-2">Religious Beliefs</p>
+                  <Container className="gap-2 flex shrink-0 flex-wrap">
                     {religiousBeliefsList.map((str, index) => {
                       return (
                         <Button
                           className={
-                            "grey-1 border-all px8 py4 br4 " +
-                            (religion === str ? "blue active" : "")
+                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                            (religion === str ? "!text-accent !fill-accent active" : "")
                           }
                           key={index}
                           onClick={(e) => {
@@ -307,15 +307,15 @@ function AccountSection() {
                     })}
                   </Container>
                 </Container>
-                <Container className="x-fill column align-start justify-center py8 mt16">
-                  <p className="mr8 mb8">Education</p>
-                  <Container className="gap8 wrap">
+                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
+                  <p className="mr-2 mb-2">Education</p>
+                  <Container className="gap-2 flex shrink-0 flex-wrap">
                     {educationList.map((str, index) => {
                       return (
                         <Button
                           className={
-                            "grey-1 border-all px8 py4 br4 " +
-                            (education === index ? "blue active" : "")
+                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                            (education === index ? "!text-accent !fill-accent active" : "")
                           }
                           key={index}
                           onClick={(e) => {
@@ -332,15 +332,15 @@ function AccountSection() {
                     })}
                   </Container>
                 </Container>
-                <Container className="x-fill column align-start justify-center py8 mt16">
-                  <p className="mb8 mr8">Do you have kids?</p>
-                  <Container className="gap8 wrap">
+                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
+                  <p className="mb-2 mr-2">Do you have kids?</p>
+                  <Container className="gap-2 flex shrink-0 flex-wrap">
                     {kidsList.map((str, index) => {
                       return (
                         <Button
                           className={
-                            "grey-1 border-all px8 py4 br4 " +
-                            (kids === index ? "blue active" : "")
+                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                            (kids === index ? "!text-accent !fill-accent active" : "")
                           }
                           key={index}
                           onClick={(e) => {
@@ -360,21 +360,21 @@ function AccountSection() {
               </Container>
             </Container>
 
-            <h6 className="blue bold mb16">Change your Password</h6>
+            <h6 className="!text-accent !fill-accent font-bold mb-4">Change your Password</h6>
 
-            <Container className="wrap">
+            <Container className="flex shrink-0 flex-wrap">
               <Container
                 className={
-                  "column pr8 mb16 " + (isMobileOrTablet ? "x-100" : "x-50")
+                  "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb8">New Password</p>
-                <Container className="full-center bg-surface-muted py4 px8 br4">
-                  <FontAwesomeIcon className="grey-5 mr8" icon={faLock} />
+                <p className="mb-2">New Password</p>
+                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                  <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
 
                   <input
                     autoComplete="off"
-                    className="x-fill no-border bg-surface-muted br4"
+                    className="w-full !border-none outline-none bg-surface-muted rounded"
                     name="password-change"
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="*******"
@@ -385,16 +385,16 @@ function AccountSection() {
               </Container>
               <Container
                 className={
-                  "column mb16 " + (isMobileOrTablet ? "x-100" : "x-50")
+                  "flex-col mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb8">Confirm Password</p>
-                <Container className="align-center">
-                  <Container className="flex-fill full-center bg-surface-muted py4 px8 br4">
-                    <FontAwesomeIcon className="grey-5 mr8" icon={faLock} />
+                <p className="mb-2">Confirm Password</p>
+                <Container className="items-center">
+                  <Container className="flex-1 items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                    <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
                     <input
                       autoComplete="off"
-                      className="x-fill no-border bg-surface-muted br4"
+                      className="w-full !border-none outline-none bg-surface-muted rounded"
                       name="confirm-password-change"
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="*******"
@@ -404,7 +404,7 @@ function AccountSection() {
                   </Container>
                   <FontAwesomeIcon
                     className={
-                      "clickable ml8 " + (canSeePassword ? "blue active" : "")
+                      "cursor-pointer ml-2 " + (canSeePassword ? "!text-accent !fill-accent active" : "")
                     }
                     icon={faEye}
                     onClick={() => setCanSeePassword(!canSeePassword)}
@@ -413,9 +413,9 @@ function AccountSection() {
               </Container>
             </Container>
           </form>
-          <Container className="full-center bg-surface pa16 br8">
+          <Container className="items-center justify-center bg-surface p-4 rounded-lg">
             <Button
-              className="flex full-center cancel py8 px32 mx4 br4"
+              className="flex items-center justify-center text-secondary border border-secondary py-2 px-8 mx-1 rounded"
               onClick={() => {
                 setDisplayName(user.displayName);
                 setEmail(user.email);
@@ -428,7 +428,7 @@ function AccountSection() {
               Cancel
             </Button>
             <Button
-              className="button-2 py8 px32 mx4 br4"
+              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent py-2 px-8 mx-1 rounded"
               onClick={() =>
                 updateUser(
                   bio,
@@ -455,9 +455,9 @@ function AccountSection() {
             </Button>
           </Container>
 
-          <Container className="mt16">
+          <Container className="mt-4">
             <button
-              className="button-1 grey-1"
+              className="cursor-pointer hover:underline text-secondary fill-secondary"
               onClick={() => setDeleteAccountModal(true)}
               type="button"
             >

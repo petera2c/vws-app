@@ -20,8 +20,8 @@ function SubscribeColumn({
 
   if (!getIsMobileOrTablet())
     return (
-      <Container className="container ad column pl16">
-        <Container className="sticky top-0 column x-fill gap16">
+      <Container className="relative min-w-[320px] w-[320px] max-w-[320px] flex-col pl-4">
+        <Container className="sticky z-[1] top-0 flex-col w-full gap-4">
           {uniqueShareLink && <UniqueShareLink user={user} />}
           <MakeAd slot={slot} />
         </Container>
@@ -34,11 +34,11 @@ export default SubscribeColumn;
 
 /*{user && !uniqueShareLink && (
   <Space
-    className="x-fill full-center bg-surface pa16 br8"
+    className="w-full items-center justify-center bg-surface p-4 rounded-lg"
     direction="vertical"
   >
-    <h4 className="tac">Become a Subscriber</h4>
-    <p className="tac">
+    <h4 className="text-center">Become a Subscriber</h4>
+    <p className="text-center">
       Vent With Strangers needs your help. Support our team to build
       the application our community needs. Please consider
       subscribing.

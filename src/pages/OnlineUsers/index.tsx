@@ -46,8 +46,8 @@ function OnlineUsers() {
   ]);
 
   return (
-    <Page className="column align-center bg-page gap16 pa16">
-      <Container className="justify-center wrap  gap16">
+    <Page className="flex-col items-center bg-page gap-4 p-4">
+      <Container className="justify-center flex shrink-0 flex-wrap gap-4">
         {onlineUsers.map(({ lastOnline, userID }, index) => {
           return (
             <UserComp
@@ -61,7 +61,7 @@ function OnlineUsers() {
         })}
       </Container>
       {onlineUsers.length === 0 && !canLoadMoreUsers && (
-        <h4 className="fw-400">No one is online right now.</h4>
+        <h4 className="font-normal">No one is online right now.</h4>
       )}
       {canLoadMoreUsers && onlineUsers.length > 0 && (
         <Button

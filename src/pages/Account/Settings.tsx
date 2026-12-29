@@ -51,8 +51,8 @@ function SettingsSection() {
     return (
       <Container
         className={
-          "align-center container column px16 " +
-          (isMobileOrTablet ? "mobile-full" : "large")
+          "items-center relative flex-col px-4 " +
+          (isMobileOrTablet ? "min-w-[280px] w-screen max-w-[800px]" : "min-w-[280px] w-[50vw] max-w-[1000px]")
         }
       >
         <LoadingHeart />
@@ -60,16 +60,16 @@ function SettingsSection() {
     );
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
-        <Container className="column flex-fill bg-surface br8 gap16 pa16">
-          <Container className="column">
-            <h6 className="blue bold">Appearance</h6>
-            <Container className="gap8 wrap mt8">
+        <Container className="flex-col flex-1 bg-surface rounded-lg gap-4 p-4">
+          <Container className="flex-col">
+            <h6 className="!text-accent !fill-accent font-bold">Appearance</h6>
+            <Container className="gap-2 flex shrink-0 flex-wrap mt-2">
               {themePreferences.map((themePreference) => {
-                let className = "grey-1 border-all px8 py4 br4";
+                let className = "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded";
                 if (preference === themePreference.id)
-                  className = "blue active border-all px8 py4 br4";
+                  className = "!text-accent !fill-accent active border border-line [&.active]:border-accent px-2 py-1 rounded";
 
                 return (
                   <Button
@@ -88,8 +88,8 @@ function SettingsSection() {
 
           {settingsSnapshot && (
           <>
-          <Container className="column">
-            <h6 className="blue bold">Master Notifications</h6>
+          <Container className="flex-col">
+            <h6 className="!text-accent !fill-accent font-bold">Master Notifications</h6>
             <Setting
               description="Recieve a notification I post a new vent"
               handleChange={handleChange}
@@ -141,8 +141,8 @@ function SettingsSection() {
             />
           </Container>
 
-          <Container className="column pl32">
-            <h6 className="blue bold">Email Notifications</h6>
+          <Container className="flex-col pl-8">
+            <h6 className="!text-accent !fill-accent font-bold">Email Notifications</h6>
             <Setting
               description="Email me when I post a new vent"
               handleChange={handleChange}
@@ -193,11 +193,11 @@ function SettingsSection() {
             />
           </Container>
 
-          <h6 className="blue bold">Privacy and Content Preferences</h6>
+          <h6 className="!text-accent !fill-accent font-bold">Privacy and Content Preferences</h6>
 
-          <Container className="column align-start gap16">
+          <Container className="flex-col items-start gap-4">
             <button
-              className="button-4"
+              className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent"
               onClick={() => {
                 if (blockedUsers && blockedUsers.length > 0) {
                   setBlockedUsers([]);
@@ -276,7 +276,7 @@ function UserDisplay({
 
   return (
     <button
-      className="button-2 fs-18 br4 gap8 pa8"
+      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent text-lg rounded gap-2 p-2"
       onClick={() => unblockUser(blockedUserID, setBlockedUsers, userID)}
     >
       {userBasicInfo.displayName}
@@ -306,7 +306,7 @@ function Setting({
 
   return (
     <Container
-      className="clickable align-center py8"
+      className="cursor-pointer items-center py-2"
       onClick={() => {
         if (setAll) {
           handleChange(master, !settingsSnapshot.data()?.[master]);
@@ -315,7 +315,7 @@ function Setting({
       }}
     >
       <input
-        className="mr8"
+        className="mr-2"
         checked={!!settingsSnapshot.data()?.[main]}
         style={{ minWidth: "13px" }}
         type="checkbox"

@@ -160,18 +160,18 @@ function Header() {
 
   return (
     <HandleOutsideClick
-      className="sticky top-0 relative column x-fill full-center bg-surface border-top large active shadow-2"
+      className="sticky z-[1] top-0 relative flex-col w-full items-center justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active shadow-[var(--shadow)]"
       close={() => {
         setAccountSectionActive(false);
         setMobileHeaderActive(false);
       }}
       style={{ zIndex: 10 }}
     >
-      <Container className="x-fill align-center justify-between border-bottom py8 px16">
+      <Container className="w-full items-center justify-between border-b border-line [&.active]:border-accent py-2 px-4">
         <Link to="/">
           <img
             alt="Go Home"
-            className="clickable"
+            className="cursor-pointer"
             onClick={() => setMobileHeaderActive(false)}
             src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
             style={{ height: "50px", width: "50px" }}
@@ -179,9 +179,9 @@ function Header() {
         </Link>
         <Container>
           {user && (
-            <Link className="relative mr16" to="/notifications">
+            <Link className="relative mr-4" to="/notifications">
               <FontAwesomeIcon
-                className="clickable blue"
+                className="cursor-pointer !text-accent !fill-accent"
                 icon={faBell}
                 onClick={() => {
                   setShowNotificationDropdown(!showNotificationDropdown);
@@ -192,7 +192,7 @@ function Header() {
               />
               {notificationCounter > 0 && !showNotificationDropdown && (
                 <p
-                  className="fs-14 bg-red white pa4 br8"
+                  className="text-sm bg-danger text-on-accent fill-on-accent p-1 rounded-lg"
                   style={{
                     position: "absolute",
                     top: "-12px",
@@ -207,9 +207,9 @@ function Header() {
             </Link>
           )}
 
-          <Container className="full-center border-all active pa8 br4">
+          <Container className="items-center justify-center border border-line [&.active]:border-accent active p-2 rounded">
             <FontAwesomeIcon
-              className="blue"
+              className="!text-accent !fill-accent"
               icon={faBars}
               onClick={() => {
                 setMobileHeaderActive(!mobileHeaderActive);
@@ -220,15 +220,15 @@ function Header() {
         </Container>
       </Container>
       {(mobileHeaderActive || pathname.substring(0, 7) === "/search") && (
-        <Space align="center" className="bg-surface-muted py4 px8 my8 br4">
+        <Space align="center" className="bg-surface-muted py-1 px-2 my-2 rounded">
           <FontAwesomeIcon
-            className="grey-5 mr8"
+            className="text-muted mr-2"
             icon={faMagnifyingGlass}
             onClick={() => setMobileHeaderActive(false)}
           />
           <input
             autoFocus={pathname.substring(0, 7) === "/search" ? true : false}
-            className="no-border bg-surface-muted br4"
+            className="!border-none outline-none bg-surface-muted rounded"
             onChange={(e) => {
               setVentSearchString(e.target.value);
               navigate("/search?" + e.target.value);
@@ -243,14 +243,14 @@ function Header() {
       {mobileHeaderActive && (
         <Space
           align="center"
-          className="mobile-header ov-auto shadow-2 pa16"
+          className="absolute top-full bg-surface left-0 right-0 overflow-auto shadow-[var(--shadow)] p-4"
           direction="vertical"
           onClick={() => setMobileHeaderActive(false)}
           size="large"
           style={{ maxHeight: "70vh" }}
         >
           {user && (
-            <Container className="align-center column">
+            <Container className="items-center flex-col">
               <Space
                 align="center"
                 onClick={(e) => {
@@ -270,60 +270,60 @@ function Header() {
               {accountSectionActive && (
                 <Space
                   align="center"
-                  className="pt16"
+                  className="pt-4"
                   direction="vertical"
                   size="middle"
                 >
                   <Link
                     className={
-                      "flex full-center button-3 " +
+                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                       isPageActive("/profile", pathname)
                     }
                     to="/profile"
                   >
-                    <FontAwesomeIcon className="mx8" icon={faCircleNodes} />
-                    <p className="ic">Profile</p>
+                    <FontAwesomeIcon className="mx-2" icon={faCircleNodes} />
+                    <p className="!text-inherit">Profile</p>
                   </Link>
 
                   <Link
                     className={
-                      "flex full-center button-3 " +
+                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                       isPageActive("/account", pathname)
                     }
                     to="/account"
                   >
-                    <FontAwesomeIcon className="mx8" icon={faUser} />
-                    <p className="ic">Account</p>
+                    <FontAwesomeIcon className="mx-2" icon={faUser} />
+                    <p className="!text-inherit">Account</p>
                   </Link>
                   <Link
                     className={
-                      "flex full-center button-3 " +
+                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                       isPageActive("/avatar", pathname)
                     }
                     to="/avatar"
                   >
-                    <FontAwesomeIcon className="mx8" icon={faUserAstronaut} />
-                    <p className="ic">Avatar</p>
+                    <FontAwesomeIcon className="mx-2" icon={faUserAstronaut} />
+                    <p className="!text-inherit">Avatar</p>
                   </Link>
 
                   <Link
                     className={
-                      "flex full-center button-3 " +
+                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                       isPageActive("/settings", pathname)
                     }
                     to="/settings"
                   >
-                    <FontAwesomeIcon className="mx8" icon={faGear} />
-                    <p className="ic">Settings</p>
+                    <FontAwesomeIcon className="mx-2" icon={faGear} />
+                    <p className="!text-inherit">Settings</p>
                   </Link>
                   <p
-                    className="tac fs-14"
+                    className="text-center text-sm"
                     onClick={() => {
                       signOut2(user.uid);
                     }}
                     role="button"
                   >
-                    <FontAwesomeIcon className="mx8" icon={faRightFromBracket} />
+                    <FontAwesomeIcon className="mx-2" icon={faRightFromBracket} />
                     Sign Out
                   </p>
                 </Space>
@@ -334,59 +334,59 @@ function Header() {
           <Space align="center" direction="vertical" size="middle">
             <Link
               className={
-                "flex full-center button-3 " +
+                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                 isPageActive("/people-online", pathname)
               }
               to="/people-online"
             >
-              <FontAwesomeIcon className="mr8" icon={faUserGroup} />
-              <p className="ic">
+              <FontAwesomeIcon className="mr-2" icon={faUserGroup} />
+              <p className="!text-inherit">
                 {totalOnlineUsers}{" "}
                 {totalOnlineUsers === 1 ? "Person" : "People"} Online
               </p>
             </Link>
             <Link
               className={
-                "flex full-center button-3 " +
+                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                 isPageActive("/vent-to-strangers", pathname)
               }
               to="/vent-to-strangers"
             >
-              <FontAwesomeIcon className="mr8" icon={faBellConcierge} />
-              <p className="ic">Post a Vent</p>
+              <FontAwesomeIcon className="mr-2" icon={faBellConcierge} />
+              <p className="!text-inherit">Post a Vent</p>
             </Link>
             <Link
               className={
-                "flex full-center button-3 " +
+                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                 isPageActive("/trending", pathname) +
                 isPageActive("/", pathname)
               }
               to="/trending"
             >
-              <FontAwesomeIcon className="mr8" icon={faChartLine} />
-              <p className="ic">Trending</p>
+              <FontAwesomeIcon className="mr-2" icon={faChartLine} />
+              <p className="!text-inherit">Trending</p>
             </Link>
             <Link
               className={
-                "flex full-center button-3 " + isPageActive("/recent", pathname)
+                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " + isPageActive("/recent", pathname)
               }
               to="/recent"
             >
-              <FontAwesomeIcon className="mr8" icon={faBellConcierge} />
-              <p className="ic">Recent</p>
+              <FontAwesomeIcon className="mr-2" icon={faBellConcierge} />
+              <p className="!text-inherit">Recent</p>
             </Link>
             <Link
               className={
-                "button-3 flex full-center relative " +
+                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
                 isPageActive("/chat", pathname)
               }
               to="/chat"
             >
-              <FontAwesomeIcon className="mr8" icon={faComments} />
-              <p className="ic">Inbox</p>
+              <FontAwesomeIcon className="mr-2" icon={faComments} />
+              <p className="!text-inherit">Inbox</p>
 
               {Boolean(unreadConversationsCount) && (
-                <p className="fs-14 bg-red white round ml4 pa4 br4">
+                <p className="text-sm bg-danger text-on-accent fill-on-accent ml-1 p-1 rounded">
                   {unreadConversationsCount}
                 </p>
               )}
@@ -394,57 +394,57 @@ function Header() {
 
             <Link
               className={
-                "button-3 flex full-center relative " +
+                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
                 isPageActive("/chat-with-strangers", pathname)
               }
               to="/chat-with-strangers"
             >
-              <FontAwesomeIcon className="mr8" icon={faComments} />
-              <p className="ic">
+              <FontAwesomeIcon className="mr-2" icon={faComments} />
+              <p className="!text-inherit">
                 {"Chat With Strangers" +
                   (queueLength === -1 ? "" : ` (${queueLength})`)}
               </p>
             </Link>
             <Link
               className={
-                "flex full-center button-3 " +
+                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                 isPageActive("/rewards", pathname)
               }
               to="/rewards"
             >
-              <FontAwesomeIcon className="mr8" icon={faStar} />
-              <p className="ic">Rewards</p>
+              <FontAwesomeIcon className="mr-2" icon={faStar} />
+              <p className="!text-inherit">Rewards</p>
             </Link>
             <Link
               className={
-                "button-3 flex full-center relative " +
+                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
                 isPageActive("/quote-contest", pathname)
               }
               to="/quote-contest"
             >
-              <FontAwesomeIcon className="mr8" icon={faQuoteLeft} />
-              <p className="ic">Monthly Quote Contest</p>
+              <FontAwesomeIcon className="mr-2" icon={faQuoteLeft} />
+              <p className="!text-inherit">Monthly Quote Contest</p>
             </Link>
             <Link
               className={
-                "button-3 flex full-center relative " +
+                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
                 isPageActive("/feel-good-quotes-month", pathname)
               }
               to="/feel-good-quotes-month"
             >
-              <FontAwesomeIcon className="mr8" icon={faFaceSmile} />
-              <p className="ic">Feel Good Quotes</p>
+              <FontAwesomeIcon className="mr-2" icon={faFaceSmile} />
+              <p className="!text-inherit">Feel Good Quotes</p>
             </Link>
 
             <Link
               className={
-                "flex full-center button-3 " +
+                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
                 isPageActive("/site-info", pathname)
               }
               to="/site-info"
             >
-              <FontAwesomeIcon className="mr8" icon={faInfo} />
-              <p className="ic">Site Info</p>
+              <FontAwesomeIcon className="mr-2" icon={faInfo} />
+              <p className="!text-inherit">Site Info</p>
             </Link>
           </Space>
           {!user && (
@@ -459,7 +459,7 @@ function Header() {
         </Space>
       )}
       {user && isUserInQueue && (
-        <Container className="x-fill full-center bg-surface border-top gap8 py8 px16">
+        <Container className="w-full items-center justify-center bg-surface border-t border-line [&.active]:border-accent gap-2 py-2 px-4">
           <p>You are in queue to chat with a stranger</p>
           <Button
             onClick={() => leaveQueue(user.uid)}
@@ -471,10 +471,10 @@ function Header() {
         </Container>
       )}
       {user && !user.emailVerified && (
-        <Container className="x-fill full-center bg-page px16">
-          <h4 className="tac mr16">Please verify your email address!</h4>
+        <Container className="w-full items-center justify-center bg-page px-4">
+          <h4 className="text-center mr-4">Please verify your email address!</h4>
           <button
-            className="button-2 no-bold py8 px16 my16 br8"
+            className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 my-4 rounded-lg"
             onClick={() => {
               user.reload();
               sendEmailVerification(user)

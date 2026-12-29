@@ -4,7 +4,7 @@ import Page from "../../../components/containers/Page";
 
 function PrivacyPage() {
   return (
-    <Page className="column bg-page pa16 gap16">
+    <Page className="flex-col bg-page p-4 gap-4">
       <h1>Privacy Policy for Vent With Strangers</h1>
       <p>
         At Vent With Strangers, accessible from www.ventwithstrangers.com, one

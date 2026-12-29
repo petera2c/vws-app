@@ -61,7 +61,7 @@ function Sidebar() {
 
   return (
     <Space
-      className="container small column ov-auto bg-surface border-top pa16"
+      className="relative min-w-[320px] w-[20vw] max-w-[500px] flex-col overflow-auto bg-surface border-t border-line [&.active]:border-accent p-4"
       direction="vertical"
     >
       <SideBarLink
@@ -139,28 +139,28 @@ function SideBarLink({
   totalOnlineUsers,
 }: SideBarLinkProps) {
   const hasOnlineAvatars = Boolean(firstOnlineUsers?.length);
-  let gridClass = "grid-1";
-  if (hasOnlineAvatars) gridClass = "grid-2";
+  let gridClass = "grid grid-cols-[48px_5fr]";
+  if (hasOnlineAvatars) gridClass = "grid grid-cols-[48px_1fr_112px]";
 
   if (link)
     return (
       <Link
         className={
-          "align-center sidebar-link br8 clickable py8 " +
+          "items-center cursor-pointer text-secondary hover:bg-accent-soft [&.active]:bg-accent-soft [&.active]:text-accent rounded-lg py-2 " +
           gridClass +
           isPageActive(link, pathname)
         }
         to={link}
       >
-        <Container className="x-fill full-center">
+        <Container className="w-full items-center justify-center">
           <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
         </Container>
-        <h5 className="ic">{text}</h5>
+        <h5 className="!text-inherit">{text}</h5>
         {hasOnlineAvatars && firstOnlineUsers && (
-          <Container className="flex-fill align-end">
+          <Container className="flex-1 items-end">
             {firstOnlineUsers.map((userBasicInfo, index) => (
               <Container
-                className="avatar small align-end"
+                className="flex shrink-0 items-center justify-center rounded-full !min-w-12 !size-12 items-end"
                 key={userBasicInfo.id}
                 style={{
                   transform: `translateX(-${index * 28}px)`,
@@ -175,7 +175,7 @@ function SideBarLink({
             ))}
             {totalOnlineUsers - firstOnlineUsers.length > 0 && (
               <Container
-                className="avatar very-small blue bg-page"
+                className="flex shrink-0 items-center justify-center rounded-full !min-w-[42px] !size-[42px] !text-accent !fill-accent bg-page"
                 style={{
                   transform: `translateX(-${firstOnlineUsers.length * 28}px)`,
                 }}
@@ -191,13 +191,13 @@ function SideBarLink({
   if (onClick)
     return (
       <Container
-        className="x-fill align-center grid-1 sidebar-link br8 clickable py8"
+        className="w-full items-center grid grid-cols-[48px_5fr] cursor-pointer text-secondary hover:bg-accent-soft [&.active]:bg-accent-soft [&.active]:text-accent rounded-lg py-2"
         onClick={onClick}
       >
-        <Container className="flex x-fill full-center">
+        <Container className="flex w-full items-center justify-center">
           <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
         </Container>
-        <h5 className="ic">{text}</h5>
+        <h5 className="!text-inherit">{text}</h5>
       </Container>
     );
 }

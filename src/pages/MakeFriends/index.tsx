@@ -34,17 +34,17 @@ function MakeFriendsPage() {
   }, [user]);
 
   return (
-    <Page className="bg-page align-center pa16">
+    <Page className="bg-page items-center p-4">
       {!user && (
         <Container
           className={
-            "column full-center bg-surface pa16 br8 " +
-            (isMobileOrTablet ? "mx8" : "container large ")
+            "flex-col items-center justify-center bg-surface p-4 rounded-lg " +
+            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[50vw] max-w-[1000px] ")
           }
         >
-          <h6 className="clickable tac" onClick={() => setStarterModal(true)}>
+          <h6 className="cursor-pointer text-center" onClick={() => setStarterModal(true)}>
             Get matches with other awesome people on Vent With strangers!
-            <span className="blue"> Get started now :) </span>
+            <span className="!text-accent !fill-accent"> Get started now :) </span>
           </h6>
         </Container>
       )}
@@ -52,14 +52,14 @@ function MakeFriendsPage() {
       {user && !hasUserCompletedProfile(userInfo) && (
         <Container
           className={
-            "column full-center bg-surface pa16 mt16 br8 " +
-            (isMobileOrTablet ? "mx8" : "container large ")
+            "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
+            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[50vw] max-w-[1000px] ")
           }
         >
           <Link to="/account">
-            <h6 className="tac">
+            <h6 className="text-center">
               Complete your
-              <span className="blue"> Profile Interests </span>
+              <span className="!text-accent !fill-accent"> Profile Interests </span>
               so we can start making you recommendations :)
             </h6>
           </Link>
@@ -68,19 +68,19 @@ function MakeFriendsPage() {
 
       <Container
         className={
-          "column full-center bg-surface pa16 mt16 br8 " +
-          (isMobileOrTablet ? "mx8" : "container large ")
+          "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
+          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[50vw] max-w-[1000px] ")
         }
       >
-        <h1 className="primary tac mb16">Make Friends Online</h1>
-        <h4 className="grey-1 tac">
+        <h1 className="!text-primary text-center mb-4">Make Friends Online</h1>
+        <h4 className="text-secondary fill-secondary text-center">
           Making friends online has never been better! :) Tell us a little bit
           about yourself and we can help you make friends!
         </h4>
       </Container>
 
       {user && hasUserCompletedProfile(userInfo) && (
-        <Container className="wrap container justify-center gap16 mb32 mt16">
+        <Container className="flex shrink-0 flex-wrap relative justify-center gap-4 mb-8 mt-4">
           {matches.map((matchedUserInfo, index) => {
             return (
               <UserComp
@@ -94,9 +94,9 @@ function MakeFriendsPage() {
           })}
         </Container>
       )}
-      <Container className="column full-center bg-surface pa16 mt16 br8">
-        <Container className="x-fill wrap gap16">
-          <div className="x-fill">
+      <Container className="flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg">
+        <Container className="w-full flex shrink-0 flex-wrap gap-4">
+          <div className="w-full">
             <p>
               It can be hard to find people you resonate with in person
               sometimes. That’s why it’s crucial to find friends online. Whether
@@ -107,7 +107,7 @@ function MakeFriendsPage() {
               and the key to finding the right friends online for you.
             </p>
           </div>
-          <div className="x-fill">
+          <div className="w-full">
             <h4>Safety first:</h4>
             <p>
               Now, more than ever, the world needs safe spaces online — that’s
@@ -122,7 +122,7 @@ function MakeFriendsPage() {
             </p>
           </div>
 
-          <div className="x-fill">
+          <div className="w-full">
             <h4>
               Here are a few steps to creating safe, online spaces for yourself
               and others:
@@ -141,7 +141,7 @@ function MakeFriendsPage() {
             </p>
           </div>
 
-          <div className="x-fill">
+          <div className="w-full">
             <h4>This one is for the extroverts:</h4>
             <p>
               Let's face it, COVID-19 has forced us all to spend more time
@@ -158,7 +158,7 @@ function MakeFriendsPage() {
               benefits — of spending a little bit more time alone.
             </p>
           </div>
-          <div className="x-fill">
+          <div className="w-full">
             <h4>For the introverts:</h4>
             <p>
               As tempting as it is, spending every day alone isn't always the
@@ -176,7 +176,7 @@ function MakeFriendsPage() {
             </p>
           </div>
           <h4>Why online friendships?</h4>
-          <div className="x-fill">
+          <div className="w-full">
             <p>
               For many, making friends online is even better than in real life.
               Why? Let's spell it out. You don't have to leave your couch if you
@@ -198,7 +198,7 @@ function MakeFriendsPage() {
             </p>
           </div>
           <h4>Finding your niche:</h4>
-          <div className="x-fill">
+          <div className="w-full">
             <p>
               Want to find out where you truly fit in? There are many ways to
               meet online friends with whom you can genuinely build an ongoing

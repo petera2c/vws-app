@@ -26,9 +26,9 @@ function NewVentPage() {
   }, [setStarterModal, user]);
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
-        <Container className="flex-fill">
+        <Container className="flex-1">
           <NewVentComponent ventID={ventID} />
         </Container>
         <SubscribeColumn slot="3872937497" />

@@ -77,12 +77,12 @@ function Conversations() {
   }, [isMounted, user]);
 
   return (
-    <Page className="bg-page ov-hidden">
-      <Container className="flex-fill x-fill gap16 ov-hidden pa16">
-        <Container className="container small column ov-auto bg-surface br4 pa16">
+    <Page className="bg-page overflow-hidden">
+      <Container className="flex-1 w-full gap-4 overflow-hidden p-4">
+        <Container className="relative min-w-[320px] w-[20vw] max-w-[500px] flex-col overflow-auto bg-surface rounded p-4">
           {user && user.emailVerified && (
             <Button
-              className="mb8"
+              className="mb-2"
               onClick={() => {
                 setGroupChatEditting(false);
                 setIsCreateGroupModalVisible(true);
@@ -95,7 +95,7 @@ function Conversations() {
           )}
           {conversations.length === 0 && (
             <Link className="" to="/people-online">
-              <h6 className="button-1 grey-1 tac">
+              <h6 className="cursor-pointer hover:underline text-secondary fill-secondary text-center">
                 Start a conversation with someone!
               </h6>
             </Link>
@@ -122,7 +122,7 @@ function Conversations() {
             })}
           {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
             <button
-              className="button-2 pa8 my8 br4"
+              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent p-2 my-2 rounded"
               onClick={() => {
                 getConversations(
                   conversations,
@@ -147,18 +147,18 @@ function Conversations() {
           )}
         </Container>
 
-        <Container className="column flex-fill ov-hidden bg-surface br4">
+        <Container className="flex-col flex-1 overflow-hidden bg-surface rounded">
           {!activeConversation && user && user.emailVerified && (
-            <Link className="grey-1 tac pa32" to="/people-online">
-              <h4 className="tac">
+            <Link className="text-secondary fill-secondary text-center p-8" to="/people-online">
+              <h4 className="text-center">
                 Check your messages from friends on Vent With Strangers,{" "}
               </h4>
-              <h1 className="blue">See Who is Online :)</h1>
+              <h1 className="!text-accent !fill-accent">See Who is Online :)</h1>
             </Link>
           )}
           {(!user || (user && !user.emailVerified)) && (
             <h4
-              className="button-1 grey-1 tac pa32"
+              className="cursor-pointer hover:underline text-secondary fill-secondary text-center p-8"
               onClick={() => {
                 if (!user) setStarterModal(true);
                 else {
@@ -167,7 +167,7 @@ function Conversations() {
               }}
             >
               Check your messages from friends on Vent With Strangers,
-              <span className="blue">
+              <span className="!text-accent !fill-accent">
                 {user ? " verify your email!" : " get started here!"}
               </span>
             </h4>

@@ -27,26 +27,26 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
   }, [setIsMobileOrTablet]);
 
   return (
-    <Container className="modal-container">
+    <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s]">
       <Container
         className={
-          "modal column align-center ov-auto bg-surface br4 " +
-          (isMobileOrTablet ? "mx8" : "container medium")
+          "fixed z-[1] max-h-[80vh] overflow-hidden flex-col items-center overflow-auto bg-surface rounded " +
+          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[35vw] basis-auto")
         }
       >
-        <Container className="x-fill justify-center bg-blue py16">
-          <h4 className="tac white">Sign In</h4>
+        <Container className="w-full justify-center bg-accent py-4">
+          <h4 className="text-center text-on-accent fill-on-accent">Sign In</h4>
         </Container>
-        <Container className="x-fill column">
+        <Container className="w-full flex-col">
           <form
-            className="x-fill column"
+            className="w-full flex-col"
             onSubmit={handleSubmit((formData) => {
               login(formData, setActiveModal);
             })}
           >
-            <Container className="x-fill column px32 py16">
+            <Container className="w-full flex-col px-8 py-4">
               <input
-                className="py8 px16 mb8 br4"
+                className="py-2 px-4 mb-2 rounded"
                 type="text"
                 name="email"
                 placeholder="Email Address"
@@ -54,9 +54,9 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
                   required: "Required",
                 })}
               />
-              <Container className="x-fill full-center">
+              <Container className="w-full items-center justify-center">
                 <input
-                  className="flex-fill py8 px16 mb8 br4"
+                  className="flex-1 py-2 px-4 mb-2 rounded"
                   name="password"
                   type={canSeePassword ? "" : "password"}
                   placeholder="Password"
@@ -65,32 +65,32 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
                   })}
                 />
                 <FontAwesomeIcon
-                  className={"clickable ml8 " + (canSeePassword ? "blue" : "")}
+                  className={"cursor-pointer ml-2 " + (canSeePassword ? "!text-accent !fill-accent" : "")}
                   icon={faEye}
                   onClick={() => setCanSeePassword(!canSeePassword)}
                 />
               </Container>
               <p
-                className="tac clickable mb8"
+                className="text-center cursor-pointer mb-2"
                 onClick={(e) => {
                   e.preventDefault();
                   setActiveModal("forgotPassword");
                 }}
               >
                 Have you forgotten your password?{" "}
-                <span className="underline blue">Password reset</span>
+                <span className="underline !text-accent !fill-accent">Password reset</span>
               </p>
             </Container>
 
-            <Container className="column x-fill full-center border-top px32 py16">
-              <button className="x-fill bg-blue white py8 br4" type="submit">
+            <Container className="flex-col w-full items-center justify-center border-t border-line [&.active]:border-accent px-8 py-4">
+              <button className="w-full bg-accent text-on-accent fill-on-accent py-2 rounded" type="submit">
                 Sign In
               </button>
 
-              <p className="x-fill tac mt8">
+              <p className="w-full text-center mt-2">
                 Don't have an account?&nbsp;{" "}
                 <span
-                  className="clickable blue"
+                  className="cursor-pointer !text-accent !fill-accent"
                   onClick={(e) => {
                     e.preventDefault();
                     setActiveModal("signUp");
@@ -104,7 +104,7 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
         </Container>
       </Container>
       <Container
-        className="modal-background"
+        className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed"
         onClick={(e) => {
           e.preventDefault();
           setActiveModal("");

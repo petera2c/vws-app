@@ -43,9 +43,9 @@ function DisplayName({
 
   if (isLink)
     return (
-      <Container className="align-center flex-fill ov-hidden gap4">
+      <Container className="items-center flex-1 overflow-hidden gap-1">
         <Link
-          className="flex clickable align-center ov-hidden gap4"
+          className="flex cursor-pointer items-center overflow-hidden gap-1"
           onClick={(e) => {
             e.stopPropagation();
           }}
@@ -56,11 +56,11 @@ function DisplayName({
             userBasicInfo={userBasicInfo}
           />
           {userBasicInfo && (
-            <Container className="full-center flex-fill ov-hidden gap4">
-              <h5 className="button-1 ellipsis fw-400 grey-11">
+            <Container className="items-center justify-center flex-1 overflow-hidden gap-1">
+              <h5 className="cursor-pointer hover:underline truncate font-normal text-secondary">
                 {capitolizedDisplayName}
               </h5>
-              {isUserOnline === "online" && <div className="online-dot" />}
+              {isUserOnline === "online" && <div className="shrink-0 size-4 rounded-full bg-online" />}
             </Container>
           )}
         </Link>
@@ -75,8 +75,8 @@ function DisplayName({
     );
   else
     return (
-      <Container className="align-center flex-fill ov-hidden">
-        <Container className="flex-fill align-center ov-hidden gap4">
+      <Container className="items-center flex-1 overflow-hidden">
+        <Container className="flex-1 items-center overflow-hidden gap-1">
           {!noAvatar && (
             <MakeAvatar
               displayName={userBasicInfo.displayName}
@@ -84,15 +84,15 @@ function DisplayName({
             />
           )}
           {userBasicInfo && (
-            <Container className="full-center flex-fill ov-hidden gap4">
+            <Container className="items-center justify-center flex-1 overflow-hidden gap-1">
               <h5
                 className={
-                  "ellipsis fw-400 " + (big ? "fs-24 primary" : "grey-11")
+                  "truncate font-normal " + (big ? "text-2xl !text-primary" : "text-secondary")
                 }
               >
                 {capitolizedDisplayName}
               </h5>
-              {isUserOnline && <div className="online-dot" />}
+              {isUserOnline && <div className="shrink-0 size-4 rounded-full bg-online" />}
               {userBasicInfo && (
                 <KarmaBadge
                   noOnClick={noBadgeOnClick}

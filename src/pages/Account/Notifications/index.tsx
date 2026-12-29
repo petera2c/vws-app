@@ -51,21 +51,21 @@ function NotificationsPage() {
 
   return (
     <Page
-      className="justify-start align-center bg-page pa16"
+      className="justify-start items-center bg-page p-4"
       description=""
       keywords=""
       title="Notifications"
     >
       <Container
         className={
-          "column ov-visible gap16 " +
-          (isMobileOrTablet ? "" : "container large")
+          "flex-col overflow-visible gap-4 " +
+          (isMobileOrTablet ? "" : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
         }
       >
-        <Container className="full-center bg-surface ov-hidden br8 pa32">
-          <h1 className="fw-600 tac">Notifications</h1>
+        <Container className="items-center justify-center bg-surface overflow-hidden rounded-lg p-8">
+          <h1 className="font-semibold text-center">Notifications</h1>
         </Container>
-        <Container className="bg-surface ov-hidden br8">
+        <Container className="bg-surface overflow-hidden rounded-lg">
           <NotificationList notifications={notifications} />
         </Container>
         {canShowLoadMore && notifications.length > 0 && (

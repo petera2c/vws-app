@@ -23,15 +23,15 @@ function QuoteWinnersPage() {
   }, [isMounted, setQuotes]);
 
   return (
-    <Page className="align-center gap16 pa16">
-      <Container className="column bg-surface br8 gap16 pa32">
-        <h1 className="tac lh-1">Feel Good Quotes</h1>
-        <Container className="column">
-          <h2 className="fs-22 grey-1 tac">Some of our favourites :)</h2>
+    <Page className="items-center gap-4 p-4">
+      <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
+        <h1 className="text-center leading-none">Feel Good Quotes</h1>
+        <Container className="flex-col">
+          <h2 className="text-[22px] text-secondary fill-secondary text-center">Some of our favourites :)</h2>
         </Container>
       </Container>
 
-      <Container className="justify-center x-fill wrap gap16">
+      <Container className="justify-center w-full flex shrink-0 flex-wrap gap-4">
         {quotes.map((quote) => (
           <QuoteDisplay key={quote.id} quote={quote} />
         ))}
@@ -53,14 +53,14 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
-    <Container className="column x-fill bg-surface br8 gap8 pa16">
-      <p className="italic primary fs-20 tac">
+    <Container className="flex-col w-full bg-surface rounded-lg gap-2 p-4">
+      <p className="italic !text-primary text-xl text-center">
         "{capitolizeFirstChar(quote.value)}"
       </p>
-      <Link className="button-8 fs-20 tac" to={"/profile?" + quote.userID}>
+      <Link className="cursor-pointer text-secondary hover:text-accent text-xl text-center" to={"/profile?" + quote.userID}>
         - {capitolizeFirstChar(userBasicInfo.displayName)}
       </Link>
-      <p className="tar">
+      <p className="text-right">
         {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
       </p>
     </Container>

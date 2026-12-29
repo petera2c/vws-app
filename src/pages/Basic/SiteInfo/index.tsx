@@ -15,12 +15,12 @@ function AboutUsPage() {
   const [activeBadge, setActiveBadge] = useState(0);
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
-        <Container className="flex-fill column bg-surface br8 gap16 pa32">
-          <Container className="column gap8">
-            <h1 className="tac">Vent Online With People Who Care</h1>
-            <p className="tac fw-400 mb16">
+        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-8">
+          <Container className="flex-col gap-2">
+            <h1 className="text-center">Vent Online With People Who Care</h1>
+            <p className="text-center font-normal mb-4">
               People care and help is here. Vent and chat anonymously to be a
               part of a community committed to making the world a better place.
               This is a website for people that want to be heard and people that
@@ -28,7 +28,7 @@ function AboutUsPage() {
             </p>
           </Container>
 
-          <Container className="column gap8">
+          <Container className="flex-col gap-2">
             <Link to="/quote-contest">
               <h4>Monthly Feel Good Quote Contest</h4>
             </Link>
@@ -39,23 +39,23 @@ function AboutUsPage() {
             </p>
           </Container>
 
-          <Container className="column gap8">
+          <Container className="flex-col gap-2">
             <h4>What the Heck are Karma Points?</h4>
             <p>
               Karma Points are gained when your vent or comment gets upvoted or
               when you reach a new{" "}
-              <Link className="blue" to="/rewards">
+              <Link className="!text-accent !fill-accent" to="/rewards">
                 milestone
               </Link>
               . Karma points will be lost if you are reported.
             </p>
           </Container>
 
-          <Container className="column">
-            <h4 className="tac">With Great Power Comes Great Responsibility</h4>
-            <Container className="column gap8">
-              <p className="tac">Click on a badge to learn more :)</p>
-              <Container className="x-fill full-center wrap gap16">
+          <Container className="flex-col">
+            <h4 className="text-center">With Great Power Comes Great Responsibility</h4>
+            <Container className="flex-col gap-2">
+              <p className="text-center">Click on a badge to learn more :)</p>
+              <Container className="w-full items-center justify-center flex shrink-0 flex-wrap gap-4">
                 <KarmaBadge
                   onClick={() => setActiveBadge(0)}
                   userBasicInfo={{ karma: 50 }}
@@ -89,7 +89,7 @@ function AboutUsPage() {
                   userBasicInfo={{ karma: 10000 }}
                 />
               </Container>
-              <Container className="column x-fill full-center pb16">
+              <Container className="flex-col w-full items-center justify-center pb-4">
                 <h6>{badgeDescriptions[activeBadge].title}</h6>
                 <ul>
                   {badgeDescriptions[activeBadge].benefits.map(
@@ -102,14 +102,14 @@ function AboutUsPage() {
             </Container>
           </Container>
 
-          <Container className="column gap8">
+          <Container className="flex-col gap-2">
             <h4>What Can You Do on VWS?</h4>
-            <ul className="pl64">
-              <Container className="column gap8">
+            <ul className="pl-16">
+              <Container className="flex-col gap-2">
                 <li>Chat anonymously with strangers</li>
                 <li>
                   <Link
-                    className="no-bold a-tag-common-link"
+                    className="!font-normal"
                     to="/vent-to-strangers"
                   >
                     Create vents anonymously
@@ -125,44 +125,44 @@ function AboutUsPage() {
             </ul>
           </Container>
 
-          <Container className="column gap8">
+          <Container className="flex-col gap-2">
             <h4>How Do You Gain Karma Points?</h4>
-            <ul className="pl64">
-              <Container className="column gap8">
+            <ul className="pl-16">
+              <Container className="flex-col gap-2">
                 <li>
-                  <span className="green">+4</span> For an upvote on your
+                  <span className="text-green">+4</span> For an upvote on your
                   comment
                 </li>
                 <li>
-                  <span className="green">+4</span> For an upvote on your vent
+                  <span className="text-green">+4</span> For an upvote on your vent
                 </li>
                 <li>
                   However, the best way to earn karma is through{" "}
-                  <Link className="blue" to="/rewards">
+                  <Link className="!text-accent !fill-accent" to="/rewards">
                     Rewards
                   </Link>
                 </li>
                 <li>
-                  <span className="red">- 30</span> When you get reported (for a
+                  <span className="text-danger">- 30</span> When you get reported (for a
                   valid reason)
                 </li>
               </Container>
             </ul>
           </Container>
 
-          <Container className="column gap8">
+          <Container className="flex-col gap-2">
             <h4>If you have any issues please email us at</h4>
             <p>
-              <a className="blue" href="mailto:ventwithstrangers@gmail.com">
+              <a className="!text-accent !fill-accent" href="mailto:ventwithstrangers@gmail.com">
                 ventwithstrangers@gmail.com
               </a>
             </p>
           </Container>
 
-          <h6 className="bold">Follow Us on Social Media!</h6>
-          <Container className="gap16">
+          <h6 className="font-bold">Follow Us on Social Media!</h6>
+          <Container className="gap-4">
             <a
-              className="button-4 fs-20 pb4"
+              className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-xl pb-1"
               href="https://blog.ventwithstrangers.com"
               rel="noopener noreferrer"
               target="_blank"
@@ -175,7 +175,7 @@ function AboutUsPage() {
               target="_blank"
             >
               <FontAwesomeIcon
-                className="clickable common-border white round-icon round pa8"
+                className="cursor-pointer border border-line text-on-accent fill-on-accent flex shrink-0 items-center justify-center rounded-full !size-8 h-8 p-2"
                 icon={faInstagram}
                 style={{
                   backgroundColor: "#cd486b",
@@ -188,7 +188,7 @@ function AboutUsPage() {
               target="_blank"
             >
               <FontAwesomeIcon
-                className="clickable common-border white round-icon round pa8"
+                className="cursor-pointer border border-line text-on-accent fill-on-accent flex shrink-0 items-center justify-center rounded-full !size-8 h-8 p-2"
                 icon={faFacebook}
                 style={{
                   backgroundColor: "#3b5998",
@@ -201,7 +201,7 @@ function AboutUsPage() {
               target="_blank"
             >
               <FontAwesomeIcon
-                className="clickable common-border white round-icon round pa8"
+                className="cursor-pointer border border-line text-on-accent fill-on-accent flex shrink-0 items-center justify-center rounded-full !size-8 h-8 p-2"
                 icon={faLinkedin}
                 style={{
                   backgroundColor: "#0e76a8",

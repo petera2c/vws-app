@@ -59,7 +59,7 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
   if (banner) {
     if (!userSubscription && process.env.NODE_ENV === "production")
       return (
-        <Container className={"x-fill column " + className}>
+        <Container className={"w-full flex-col " + className}>
           <GoogleAd
             className="adsbygoogle"
             client="ca-pub-5185907024931065"
@@ -82,7 +82,7 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
     else
       return (
         <Container
-          className={"x-fill full-center test3 br8 " + className}
+          className={"w-full items-center justify-center bg-[orange] rounded-lg " + className}
           style={{
             minWidth: "100px",
             width: "100%",
@@ -98,7 +98,7 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
   } else {
     if (!userSubscription && process.env.NODE_ENV === "production")
       return (
-        <Container className={"x-fill " + className}>
+        <Container className={"w-full " + className}>
           <GoogleAd
             className="adsbygoogle"
             client="ca-pub-5185907024931065"
@@ -120,7 +120,7 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
     else
       return (
         <Container
-          className={"full-center test3 br8 " + className}
+          className={"items-center justify-center bg-[orange] rounded-lg " + className}
           style={{
             minWidth: "100px",
             width: "100%",

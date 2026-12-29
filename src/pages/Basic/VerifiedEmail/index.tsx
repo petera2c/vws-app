@@ -30,16 +30,16 @@ function VerifiedEmail() {
   }, [navigate, search]);
 
   return (
-    <Page className="column bg-page pa16" description="" title="Email Verified">
-      <Space align="center" className="py32" direction="vertical">
+    <Page className="flex-col bg-page p-4" description="" title="Email Verified">
+      <Space align="center" className="py-8" direction="vertical">
         <Space
           align="center"
-          className="container large bg-surface pa32 br8"
+          className="relative min-w-[280px] w-[50vw] max-w-[1000px] bg-surface p-8 rounded-lg"
           direction="vertical"
           size="small"
         >
           <Space direction="vertical">
-            <h1 className="tac">
+            <h1 className="text-center">
               {!errorMessage
                 ? verifiedSuccessfully
                   ? "Email Verified successfully :)"
@@ -47,7 +47,7 @@ function VerifiedEmail() {
                 : "Please try again :'("}
             </h1>
 
-            <p className="tac mb16">
+            <p className="text-center mb-4">
               {!errorMessage
                 ? verifiedSuccessfully
                   ? "Click continue' to go home!"

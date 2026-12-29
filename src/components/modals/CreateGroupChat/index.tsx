@@ -70,18 +70,18 @@ function GroupChatCreateModal({
     (groupChatEditting && groupChatEditting.group_owner === userBasicInfo.id);
 
   return (
-    <Container className="modal-container full-center normal-cursor">
-      <Container className="modal container large column bg-surface br4">
-        <Container className="x-fill justify-center bg-surface-muted py16">
-          <h4 className="grey-11 tac">
+    <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s] cursor-default">
+      <Container className="fixed z-[1] max-h-[80vh] overflow-hidden relative min-w-[280px] w-[50vw] max-w-[1000px] flex-col bg-surface rounded">
+        <Container className="w-full justify-center bg-surface-muted py-4">
+          <h4 className="text-secondary text-center">
             {groupChatEditting
               ? groupChatEditting.chat_name
               : "Create New Group Chat"}
           </h4>
         </Container>
-        <Container className="column flex-fill ov-auto py16 px32">
+        <Container className="flex-col flex-1 overflow-auto py-4 px-8">
           {existingUsers && existingUsers.length > 0 && (
-            <Container className="column gap16">
+            <Container className="flex-col gap-4">
               <h4>Users In Chat</h4>
               {existingUsers.map((user) => {
                 return (
@@ -101,10 +101,10 @@ function GroupChatCreateModal({
             groupChatEditting.group_owner === userBasicInfo.id && <Divider />}
 
           {isNewGroupChatOrOwner && (
-            <Container className="column gap16">
+            <Container className="flex-col gap-4">
               <h4>Change Chat Name or Add Users</h4>
               <input
-                className="fs-22 br4 pa8"
+                className="text-[22px] rounded p-2"
                 onChange={(e) => {
                   setChatNameString(e.target.value);
                 }}
@@ -112,7 +112,7 @@ function GroupChatCreateModal({
                 value={chatNameString}
               />
               <input
-                className="fs-22 br4 pa8"
+                className="text-[22px] rounded p-2"
                 onChange={(e) => {
                   setUserSearchString(e.target.value);
                   searchUsers(e.target.value, setHits);
@@ -121,9 +121,9 @@ function GroupChatCreateModal({
                 value={userSearchString}
               />
               {hits.length > 0 && (
-                <Container className="column gap16">
+                <Container className="flex-col gap-4">
                   <h4>Search Results</h4>
-                  <Container className="wrap gap8">
+                  <Container className="flex shrink-0 flex-wrap gap-2">
                     {hits.map((hit) => {
                       if (
                         users.find((user) => user.id === hit.objectID) ||
@@ -149,16 +149,16 @@ function GroupChatCreateModal({
                 </Container>
               )}
               {users.length > 0 && (
-                <Container className="column gap16">
+                <Container className="flex-col gap-4">
                   <h4>Selected People</h4>
                   <Container
-                    className="align-start wrap gap8"
+                    className="items-start flex shrink-0 flex-wrap gap-2"
                     style={{ maxHeight: "100px" }}
                   >
                     {users.map((user) => {
                       return (
                         <button
-                          className="button-2 br4 gap8 pa8"
+                          className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent rounded gap-2 p-2"
                           key={user.id}
                           onClick={() => {
                             if (user.id === userBasicInfo.id) {
@@ -178,14 +178,14 @@ function GroupChatCreateModal({
                             });
                           }}
                         >
-                          <Container className="gap4">
+                          <Container className="gap-1">
                             <MakeAvatar
                               displayName={user.displayName}
                               size="small"
                               userBasicInfo={user}
                             />
-                            <Container className="full-center flex-fill ov-hidden ic">
-                              <h5 className="ic ellipsis fw-400 grey-11">
+                            <Container className="items-center justify-center flex-1 overflow-hidden !text-inherit">
+                              <h5 className="!text-inherit truncate font-normal text-secondary">
                                 {user.displayName}
                               </h5>
                             </Container>
@@ -206,15 +206,15 @@ function GroupChatCreateModal({
           )}
         </Container>
         {isNewGroupChatOrOwner && (
-          <Container className="full-center border-top pa16">
+          <Container className="items-center justify-center border-t border-line [&.active]:border-accent p-4">
             <button
-              className="grey-1 border-all py8 px32 mx4 br4"
+              className="text-secondary fill-secondary border border-line [&.active]:border-accent py-2 px-8 mx-1 rounded"
               onClick={() => close()}
             >
               Cancel
             </button>
             <button
-              className="button-2 py8 px32 mx4 br4"
+              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent py-2 px-8 mx-1 rounded"
               onClick={() => {
                 saveGroup(
                   chatNameString,
@@ -232,7 +232,7 @@ function GroupChatCreateModal({
           </Container>
         )}
       </Container>
-      <Container className="modal-background" onClick={close} />
+      <Container className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed" onClick={close} />
     </Container>
   );
 }
@@ -260,7 +260,7 @@ function HitDisplay({
 
   return (
     <Container
-      className="button-8 align-center gap8"
+      className="cursor-pointer text-secondary hover:text-accent items-center gap-2"
       onClick={() => {
         setUsers((users: UserBasicInfo[]) => {
           if (existingUsers.length + users.length >= GROUP_MAX) {
@@ -272,7 +272,7 @@ function HitDisplay({
         });
       }}
     >
-      <Container className="gap4">
+      <Container className="gap-1">
         {userBasicInfo && (
           <MakeAvatar
             displayName={hit.displayName}
@@ -280,8 +280,8 @@ function HitDisplay({
             userBasicInfo={userBasicInfo}
           />
         )}
-        <Container className="full-center flex-fill ov-hidden ic">
-          <h5 className="ic ellipsis fw-400 grey-11">{hit.displayName}</h5>
+        <Container className="items-center justify-center flex-1 overflow-hidden !text-inherit">
+          <h5 className="!text-inherit truncate font-normal text-secondary">{hit.displayName}</h5>
         </Container>
       </Container>
       {userBasicInfo && (
@@ -330,25 +330,25 @@ function DisplayExistingUser({
   }, [isMounted, user]);
 
   return (
-    <Container className="align-center br4 gap8">
-      <Container className="align-center gap8">
+    <Container className="items-center rounded gap-2">
+      <Container className="items-center gap-2">
         <MakeAvatar
           displayName={user.displayName}
           size="small"
           userBasicInfo={user}
         />
         <Link
-          className="full-center flex-fill ov-hidden ic gap4"
+          className="items-center justify-center flex-1 overflow-hidden !text-inherit gap-1"
           to={"/profile?" + user.id}
         >
-          <h5 className="button-1 ellipsis grey-11">{user.displayName}</h5>
+          <h5 className="cursor-pointer hover:underline truncate text-secondary">{user.displayName}</h5>
         </Link>
-        {isUserOnline && <div className="online-dot" />}
+        {isUserOnline && <div className="shrink-0 size-4 rounded-full bg-online" />}
       </Container>
       <KarmaBadge noOnClick={true} noTooltip={true} userBasicInfo={user} />
       {groupChatEditting && groupChatEditting.group_owner === userBasicInfo.id && (
         <FontAwesomeIcon
-          className="button-9"
+          className="cursor-pointer text-secondary hover:border-danger hover:text-danger"
           icon={faXmark}
           onClick={() => {
             if (user.id === userBasicInfo.id) {

@@ -16,24 +16,24 @@ function ResetPassword() {
   const oobCode = oobMatch?.[1] || "";
 
   return (
-    <Page className="column bg-page pa16" description="" title="Reset Password">
-      <Space align="center" className="py32" direction="vertical">
+    <Page className="flex-col bg-page p-4" description="" title="Reset Password">
+      <Space align="center" className="py-8" direction="vertical">
         <Space
           align="center"
-          className="container large bg-surface pa32 br8"
+          className="relative min-w-[280px] w-[50vw] max-w-[1000px] bg-surface p-8 rounded-lg"
           direction="vertical"
           size="small"
         >
-          <h1 className="tac">Reset Password</h1>
+          <h1 className="text-center">Reset Password</h1>
           <input
-            className="py8 px16 mb8 br4"
+            className="py-2 px-4 mb-2 rounded"
             type="password"
             placeholder="New password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
           <input
-            className="py8 px16 mb8 br4"
+            className="py-2 px-4 mb-2 rounded"
             type="password"
             placeholder="Confirm password"
             value={confirmPassword}

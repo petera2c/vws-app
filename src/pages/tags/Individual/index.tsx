@@ -24,7 +24,7 @@ function IndividualTag() {
 
   return (
     <Page
-      className="pa16"
+      className="p-4"
       description={
         "Read vents about " +
         viewTagFunction(tagID) +
@@ -34,16 +34,16 @@ function IndividualTag() {
       title={`Vents About ${viewTagFunction(tagID)}`}
     >
       <Container>
-        <Container className="column flex-fill gap16">
-          <Container className="column bg-surface br8 gap16 pa32">
-            <h1 className="tac">{`Recent Vents About ${viewTagFunction(
+        <Container className="flex-col flex-1 gap-4">
+          <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
+            <h1 className="text-center">{`Recent Vents About ${viewTagFunction(
               tagID
             )}`}</h1>
-            <Link className="button-1 fs-22 tac" to="/tags">
+            <Link className="cursor-pointer hover:underline text-[22px] text-center" to="/tags">
               View All Tags
             </Link>
           </Container>
-          <Container className="column gap16">
+          <Container className="flex-col gap-4">
             {vents.map((vent, index) => (
               <Vent
                 key={vent.id}

@@ -70,18 +70,18 @@ function AvatarSection() {
   }, [isMounted, setAvatar, user]);
 
   return (
-    <Page className="pa16">
-      <Container className="x-fill flex-fill">
-        <Container className="column flex-fill">
+    <Page className="p-4">
+      <Container className="w-full flex-1">
+        <Container className="flex-col flex-1">
           <Container
-            className="ov-hidden gap16"
+            className="overflow-hidden gap-4"
             style={{ maxHeight: "calc(70vh - 80px)" }}
           >
-            <Container className="column bg-surface ov-auto pa16 br8">
+            <Container className="flex-col bg-surface overflow-auto p-4 rounded-lg">
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 0 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 0 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(0)}
               >
@@ -90,8 +90,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 1 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 1 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(1)}
               >
@@ -100,8 +100,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 2 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 2 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(2)}
               >
@@ -110,8 +110,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 3 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 3 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(3)}
               >
@@ -120,8 +120,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 4 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 4 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(4)}
               >
@@ -130,8 +130,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 5 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 5 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(5)}
               >
@@ -140,8 +140,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 6 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 6 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(6)}
               >
@@ -150,8 +150,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 mb16 " +
-                  (activeSection === 7 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
+                  (activeSection === 7 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(7)}
               >
@@ -160,8 +160,8 @@ function AvatarSection() {
               </button>
               <button
                 className={
-                  "flex align-center grey-1 gap8 " +
-                  (activeSection === 8 ? "blue" : "")
+                  "flex items-center text-secondary fill-secondary gap-2 " +
+                  (activeSection === 8 ? "!text-accent !fill-accent" : "")
                 }
                 onClick={() => setActiveSection(8)}
               >
@@ -169,18 +169,18 @@ function AvatarSection() {
                 Skin
               </button>
             </Container>
-            <Container className="flex-fill column ov-auto bg-surface br8">
+            <Container className="flex-1 flex-col overflow-auto bg-surface rounded-lg">
               {sectionsArray[activeSection].map((obj, index) => (
                 <Container key={index}>
                   <button
                     className={
-                      "flex-fill grey-1 py16 px16 " +
+                      "flex-1 text-secondary fill-secondary py-4 px-4 " +
                       (index !== sectionsArray[activeSection].length - 1
-                        ? "border-bottom "
+                        ? "border-b border-line [&.active]:border-accent "
                         : " ") +
                       (obj.value ===
                       avatar[getActiveSection(activeSection) || "topType"]
-                        ? "blue"
+                        ? "!text-accent !fill-accent"
                         : "")
                     }
                     onClick={() => {
@@ -195,7 +195,7 @@ function AvatarSection() {
               ))}
             </Container>
           </Container>
-          <Container className="align-center justify-between mt16">
+          <Container className="items-center justify-between mt-4">
             <Avatar
               circle
               topType={toTopType(avatar.topType)}
@@ -210,7 +210,7 @@ function AvatarSection() {
               style={{ width: "100px", height: "100px" }}
             />
             <button
-              className="button-2 px16 py8 br4"
+              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent px-4 py-2 rounded"
               onClick={() => saveAvatar(avatar, setUserBasicInfo, user?.uid)}
             >
               Save Avatar

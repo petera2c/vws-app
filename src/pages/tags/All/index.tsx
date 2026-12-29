@@ -19,16 +19,16 @@ function AllTags() {
   }, [isMounted]);
 
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
-        <Container className="column flex-fill gap16">
-          <Container className="column bg-surface br8 gap16 pa32">
-            <h1 className="tac lh-1">All Tag Categories</h1>
-            <p className="tac">
+        <Container className="flex-col flex-1 gap-4">
+          <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
+            <h1 className="text-center leading-none">All Tag Categories</h1>
+            <p className="text-center">
               Click on a category to find problems just like yours
             </p>
           </Container>
-          <Container className="full-center wrap gap16">
+          <Container className="items-center justify-center flex shrink-0 flex-wrap gap-4">
             {tags.map((tag) => (
               <Tag key={tag.id} tag={tag} />
             ))}
@@ -43,11 +43,11 @@ function AllTags() {
 function Tag({ tag }: { tag: VentTag }) {
   return (
     <Link
-      className="button-8 column full-center bg-surface br8 gap8 pa32"
+      className="cursor-pointer text-secondary hover:text-accent flex-col items-center justify-center bg-surface rounded-lg gap-2 p-8"
       to={`/tags/${tag.id}`}
     >
-      <h2 className="ic tac">{tag.display}</h2>
-      <p className="ic tac">{tag.uses ? tag.uses : 0}</p>
+      <h2 className="!text-inherit text-center">{tag.display}</h2>
+      <p className="!text-inherit text-center">{tag.uses ? tag.uses : 0}</p>
     </Link>
   );
 }

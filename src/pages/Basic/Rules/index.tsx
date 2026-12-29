@@ -7,18 +7,18 @@ import SubscribeColumn from "../../../components/SubscribeColumn";
 
 function RulesPage() {
   return (
-    <Page className="pa16">
+    <Page className="p-4">
       <Container>
         <Space
-          className="flex-fill align-center bg-surface pa32 br8"
+          className="flex-1 items-center bg-surface p-8 rounded-lg"
           direction="vertical"
           size="large"
         >
-          <h1 className="tac">VWS Rules</h1>
+          <h1 className="text-center">VWS Rules</h1>
 
           <ol>
             <Space direction="vertical" size="large">
-              <h4 className="tac">
+              <h4 className="text-center">
                 Failing to follow any of these rules will cause you to be
                 permanently banned without warning.
               </h4>

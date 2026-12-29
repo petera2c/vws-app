@@ -14,23 +14,23 @@ function ConfirmAlertModal({
   title: string;
 }) {
   return (
-    <Container className="modal-container full-center normal-cursor">
-      <Container className="modal container medium column ov-auto bg-surface br4">
-        <Container className="x-fill justify-center bg-surface-muted py16">
-          <h4 className="grey-11 tac">{title}</h4>
+    <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s] cursor-default">
+      <Container className="fixed z-[1] max-h-[80vh] overflow-hidden relative min-w-[280px] w-[35vw] basis-auto flex-col overflow-auto bg-surface rounded">
+        <Container className="w-full justify-center bg-surface-muted py-4">
+          <h4 className="text-secondary text-center">{title}</h4>
         </Container>
-        <Container className="column x-fill pa16">
-          <h5 className="tac bold mb16">{message}</h5>
+        <Container className="flex-col w-full p-4">
+          <h5 className="text-center font-bold mb-4">{message}</h5>
         </Container>
-        <Container className="full-center border-top pa16">
+        <Container className="items-center justify-center border-t border-line [&.active]:border-accent p-4">
           <button
-            className="grey-1 border-all py8 px32 mx4 br4"
+            className="text-secondary fill-secondary border border-line [&.active]:border-accent py-2 px-8 mx-1 rounded"
             onClick={() => close()}
           >
             Cancel
           </button>
           <button
-            className="button-2 py8 px32 mx4 br4"
+            className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent py-2 px-8 mx-1 rounded"
             onClick={() => {
               submit();
               close();
@@ -40,7 +40,7 @@ function ConfirmAlertModal({
           </button>
         </Container>
       </Container>
-      <Container className="modal-background" onClick={close} />
+      <Container className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed" onClick={close} />
     </Container>
   );
 }

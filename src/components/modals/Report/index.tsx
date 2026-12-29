@@ -58,15 +58,15 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
     } = this.state;
 
     return (
-      <Container className="modal-container full-center" style={{ zIndex: 10 }}>
-        <Container className="modal container medium column ov-auto bg-surface br4">
-          <Container className="x-fill justify-center bg-surface-muted py16">
-            <h4 className="grey-11 tac">Report</h4>
+      <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s]" style={{ zIndex: 10 }}>
+        <Container className="fixed z-[1] max-h-[80vh] overflow-hidden relative min-w-[280px] w-[35vw] basis-auto flex-col overflow-auto bg-surface rounded">
+          <Container className="w-full justify-center bg-surface-muted py-4">
+            <h4 className="text-secondary text-center">Report</h4>
           </Container>
-          <Container className="column x-fill pa16">
-            <h6 className="blue bold mb16">Reasons for the report</h6>
+          <Container className="flex-col w-full p-4">
+            <h6 className="!text-accent !fill-accent font-bold mb-4">Reasons for the report</h6>
             <Container
-              className="clickable align-center mb16"
+              className="cursor-pointer items-center mb-4"
               onClick={() =>
                 this.handleChange({
                   option: 1,
@@ -75,7 +75,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               }
             >
               <input
-                className="mr8"
+                className="mr-2"
                 checked={violence}
                 style={{ minWidth: "13px" }}
                 type="checkbox"
@@ -83,7 +83,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               <p>Threatening or explicit violence</p>
             </Container>
             <Container
-              className="clickable align-center mb16"
+              className="cursor-pointer items-center mb-4"
               onClick={() =>
                 this.handleChange({
                   abuse: !abuse,
@@ -92,7 +92,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               }
             >
               <input
-                className="mr8"
+                className="mr-2"
                 checked={abuse}
                 style={{ minWidth: "13px" }}
                 type="checkbox"
@@ -100,7 +100,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               <p>Commits abuse or is harmful</p>
             </Container>
             <Container
-              className="clickable align-center mb16"
+              className="cursor-pointer items-center mb-4"
               onClick={() =>
                 this.handleChange({
                   option: 3,
@@ -109,7 +109,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               }
             >
               <input
-                className="mr8"
+                className="mr-2"
                 checked={privateInformation}
                 style={{ minWidth: "13px" }}
                 type="checkbox"
@@ -117,7 +117,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               <p>Private and personal information</p>
             </Container>
             <Container
-              className="clickable align-center mb16"
+              className="cursor-pointer items-center mb-4"
               onClick={() =>
                 this.handleChange({
                   illegal: !illegal,
@@ -126,7 +126,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               }
             >
               <input
-                className="mr8"
+                className="mr-2"
                 checked={illegal}
                 style={{ minWidth: "13px" }}
                 type="checkbox"
@@ -134,7 +134,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               <p>Illegal activities</p>
             </Container>
             <Container
-              className="clickable align-center mb16"
+              className="cursor-pointer items-center mb-4"
               onClick={() =>
                 this.handleChange({
                   malicious: !malicious,
@@ -143,7 +143,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
               }
             >
               <input
-                className="mr8"
+                className="mr-2"
                 checked={malicious}
                 style={{ minWidth: "13px" }}
                 type="checkbox"
@@ -152,9 +152,9 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
             </Container>
           </Container>
           {somethingChanged && (
-            <Container className="full-center border-top pa16">
+            <Container className="items-center justify-center border-t border-line [&.active]:border-accent p-4">
               <button
-                className="button-2 py8 px32 mx4 br4"
+                className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent py-2 px-8 mx-1 rounded"
                 onClick={() => {
                   submit(option);
                   close();
@@ -165,7 +165,7 @@ class ReportModal extends Component<ReportModalProps, ReportModalState> {
             </Container>
           )}
         </Container>
-        <Container className="modal-background" onClick={close} />
+        <Container className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed" onClick={close} />
       </Container>
     );
   }

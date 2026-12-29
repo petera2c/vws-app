@@ -348,7 +348,7 @@ export const soundNotify = (sound = "bing") => {
 export const urlify = (text: string) =>
   reactStringReplace(text, /(https?:\/\/[^\s]+)/g, (match: string) => (
     <a
-      className="button-1 no-bold no-hover"
+      className="cursor-pointer hover:underline !font-normal hover:text-inherit"
       href={match}
       rel="noreferrer"
       target="_blank"

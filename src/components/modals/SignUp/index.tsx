@@ -34,27 +34,27 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
   }, [setIsMobileOrTablet]);
 
   return (
-    <Container className="modal-container full-center">
+    <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s]">
       <Container
         className={
-          "modal column align-center ov-auto bg-surface br4 " +
-          (isMobileOrTablet ? "mx8" : "container medium")
+          "fixed z-[1] max-h-[80vh] overflow-hidden flex-col items-center overflow-auto bg-surface rounded " +
+          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[35vw] basis-auto")
         }
       >
-        <Container className="x-fill justify-center bg-blue py16">
-          <h4 className="tac white">Create an Account</h4>
+        <Container className="w-full justify-center bg-accent py-4">
+          <h4 className="text-center text-on-accent fill-on-accent">Create an Account</h4>
         </Container>
 
-        <Container className="x-fill column">
+        <Container className="w-full flex-col">
           <form
-            className="x-fill column"
+            className="w-full flex-col"
             onSubmit={handleSubmit((data) => {
               signUp(data, navigate, setActiveModal, setUserBasicInfo);
             })}
           >
-            <Container className="x-fill column px32 py16">
+            <Container className="w-full flex-col px-8 py-4">
               <input
-                className="py8 px16 mb8 br4"
+                className="py-2 px-4 mb-2 rounded"
                 type="text"
                 name="displayName"
                 placeholder="Display Name"
@@ -63,7 +63,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                 })}
               />
               <input
-                className="py8 px16 br4"
+                className="py-2 px-4 rounded"
                 name="email"
                 type="text"
                 placeholder="Email Address"
@@ -71,17 +71,17 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                   required: "Required",
                 })}
               />
-              <p className="fw-400 mb8">
+              <p className="font-normal mb-2">
                 (Your email address will never be shown to anyone.)
               </p>
-              <Container className="x-fill wrap">
+              <Container className="w-full flex shrink-0 flex-wrap">
                 <Container
                   className={
-                    "column " + (isMobileOrTablet ? "x-100" : "x-50 pr8")
+                    "flex-col " + (isMobileOrTablet ? "w-full" : "w-1/2 pr-2")
                   }
                 >
                   <input
-                    className="py8 px16 mb8 br4"
+                    className="py-2 px-4 mb-2 rounded"
                     name="password"
                     type={canSeePassword ? "" : "password"}
                     placeholder="Password"
@@ -92,12 +92,12 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                 </Container>
                 <Container
                   className={
-                    "column " + (isMobileOrTablet ? "x-100" : "x-50 pl8")
+                    "flex-col " + (isMobileOrTablet ? "w-full" : "w-1/2 pl-2")
                   }
                 >
-                  <Container className="x-fill full-center">
+                  <Container className="w-full items-center justify-center">
                     <input
-                      className="py8 px16 mb8 br4"
+                      className="py-2 px-4 mb-2 rounded"
                       name="passwordConfirm"
                       type={canSeePassword ? "" : "password"}
                       placeholder="Confirm Password"
@@ -107,7 +107,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                     />
                     <FontAwesomeIcon
                       className={
-                        "clickable ml8 " + (canSeePassword ? "blue" : "")
+                        "cursor-pointer ml-2 " + (canSeePassword ? "!text-accent !fill-accent" : "")
                       }
                       icon={faEye}
                       onClick={() => setCanSeePassword(!canSeePassword)}
@@ -116,15 +116,15 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                 </Container>
               </Container>
             </Container>
-            <Container className="column x-fill full-center border-top px32 py16">
-              <button className="x-fill bg-blue white py8 br4" type="submit">
+            <Container className="flex-col w-full items-center justify-center border-t border-line [&.active]:border-accent px-8 py-4">
+              <button className="w-full bg-accent text-on-accent fill-on-accent py-2 rounded" type="submit">
                 Create Account
               </button>
 
-              <p className="x-fill tac mt8">
+              <p className="w-full text-center mt-2">
                 Already have an account?&nbsp;
                 <span
-                  className="clickable blue"
+                  className="cursor-pointer !text-accent !fill-accent"
                   onClick={(e) => {
                     e.preventDefault();
                     setActiveModal("login");
@@ -138,7 +138,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
         </Container>
       </Container>
       <Container
-        className="modal-background"
+        className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed"
         onClick={(e) => {
           e.preventDefault();
           setActiveModal("");

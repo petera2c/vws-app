@@ -159,12 +159,12 @@ function Chat({
   ]);
 
   return (
-    <Container className="column flex-fill x-fill full-center ov-hidden br4">
-      <Container className="justify-between x-fill border-bottom pa16">
+    <Container className="flex-col flex-1 w-full items-center justify-center overflow-hidden rounded">
+      <Container className="justify-between w-full border-b border-line [&.active]:border-accent p-4">
         <Container
           className={
-            "align-center gap4 " +
-            (activeConversation.is_group ? "clickable" : "")
+            "items-center gap-1 " +
+            (activeConversation.is_group ? "cursor-pointer" : "")
           }
           onClick={() => {
             if (!activeConversation.is_group) return;
@@ -172,7 +172,7 @@ function Chat({
             setIsCreateGroupModalVisible(true);
           }}
         >
-          <Container className="align-end">
+          <Container className="items-end">
             {activeChatUserBasicInfos &&
               activeChatUserBasicInfos.map((userBasicInfo, index) => (
                 <Container
@@ -196,7 +196,7 @@ function Chat({
                 className="flex"
                 to={"/profile?" + activeChatUserBasicInfos[0].id}
               >
-                <h5 className="button-1 mr8">
+                <h5 className="cursor-pointer hover:underline mr-2">
                   {capitolizeFirstChar(activeChatUserBasicInfos[0].displayName)}
                 </h5>
 
@@ -208,7 +208,7 @@ function Chat({
             )}
           {activeConversation.is_group && (
             <h5
-              className="button-1"
+              className="cursor-pointer hover:underline"
               style={{
                 transform:
                   activeChatUserBasicInfos &&
@@ -236,22 +236,22 @@ function Chat({
         )}
       </Container>
 
-      <Container className="column x-fill flex-fill ov-hidden px16">
+      <Container className="flex-col w-full flex-1 overflow-hidden px-4">
         {!messages ||
           ((messages && messages.length) === 0 && (
-            <h4 className="tac">
+            <h4 className="text-center">
               The conversation has been started but no messages have been sent!
             </h4>
           ))}
 
         <Container
           className={
-            "column flex-fill ov-auto gap8 " + (canLoadMore ? "" : "pt8")
+            "flex-col flex-1 overflow-auto gap-2 " + (canLoadMore ? "" : "pt-2")
           }
         >
           {canLoadMore && messages.length > 0 && (
             <button
-              className="button-2 pa8 mb8 br4"
+              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent p-2 mb-2 rounded"
               onClick={() =>
                 getMessages(
                   activeConversation.id,
@@ -295,13 +295,13 @@ function Chat({
         </Container>
       </Container>
       <Container
-        className="ease-in-out x-fill"
+        className="transition-all duration-500 ease-in-out w-full"
         style={{
           maxHeight: showPartnerIsTyping ? "56px" : "0",
         }}
       >
-        <Container className="bg-none ov-hidden full-center">
-          <Container className="align-end pl16">
+        <Container className="overflow-hidden items-center justify-center">
+          <Container className="items-end pl-4">
             {activeChatUserBasicInfos && activeChatUserBasicInfos[0] && (
               <MakeAvatar
                 displayName={activeChatUserBasicInfos[0].displayName}
@@ -313,13 +313,13 @@ function Chat({
         </Container>
       </Container>
       <Container
-        className="ease-in-out x-fill"
+        className="transition-all duration-500 ease-in-out w-full"
         style={{
           maxHeight: arrayOfUsersTyping.length > 0 ? "56px" : "0",
         }}
       >
-        <Container className="bg-none ov-hidden full-center">
-          <Container className="align-end pl16">
+        <Container className="overflow-hidden items-center justify-center">
+          <Container className="items-end pl-4">
             <p className="">
               {arrayOfUsersTyping.length}
               {arrayOfUsersTyping.length === 1 ? " person is " : " people are "}
@@ -329,16 +329,16 @@ function Chat({
         </Container>
       </Container>
 
-      <Container className="column x-fill">
+      <Container className="flex-col w-full">
         <Container
           className={
-            "x-fill border-top  " +
-            (isMobileOrTablet ? "" : "align-center pr16")
+            "w-full border-t border-line [&.active]:border-accent  " +
+            (isMobileOrTablet ? "" : "items-center pr-4")
           }
         >
           <textarea
             autoFocus
-            className="send-message-textarea light-scrollbar"
+            className="grow overflow-auto h-full outline-none resize-none border-none rounded-b-lg text-[13pt] py-2 px-4 light-scrollbar"
             onChange={(event) => {
               if (event.target.value === "\n") return;
               setMessageString(event.target.value);
@@ -383,7 +383,7 @@ function Chat({
           />
           <button
             className={
-              "button-2 " + (isMobileOrTablet ? "px8 py4" : "px32 py8 br4")
+              "flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent " + (isMobileOrTablet ? "px-2 py-1" : "px-8 py-2 rounded")
             }
             onClick={() => {
               if (!messageString) return;

@@ -124,25 +124,25 @@ function Header() {
   }, [isMounted, isUserInQueueRef, navigate, pathname, setIsUserInQueue, user]);
 
   return (
-    <Container className="column x-fill">
-      <Container className="column x-fill justify-center bg-surface border-top large active">
-        <Container className="grid-3 x-fill align-center px32 py8">
-          <Container className="full-center">
+    <Container className="flex-col w-full">
+      <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
+        <Container className="grid grid-cols-[250px_1fr_250px] w-full items-center px-8 py-2">
+          <Container className="items-center justify-center">
             <Link to="/">
               <img
                 alt="Go Home"
-                className="clickable"
+                className="cursor-pointer"
                 src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
                 style={{ height: "50px", width: "50px" }}
               />
             </Link>
           </Container>
 
-          <Container className="flex-fill full-center wrap gap32">
-            <Container className="wrap gap32">
+          <Container className="flex-1 items-center justify-center flex shrink-0 flex-wrap gap-8">
+            <Container className="flex shrink-0 flex-wrap gap-8">
               <Link
                 className={
-                  "full-center flex button-3 gap8 py4 " +
+                  "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
                   isPageActive("/", pathname) +
                   isPageActive("/my-feed", pathname.substring(0, 8)) +
                   isPageActive("/recent", pathname.substring(0, 7)) +
@@ -151,33 +151,33 @@ function Header() {
                 to="/"
               >
                 <FontAwesomeIcon icon={faHouse} />
-                <p className="ic">Home</p>
+                <p className="!text-inherit">Home</p>
               </Link>
 
               <Link
                 className={
-                  "full-center flex button-3 gap8 py4 " +
+                  "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
                   isPageActive("/chat", pathname.substring(0, 14))
                 }
                 to="/chat"
               >
                 <FontAwesomeIcon icon={faComments} />
-                <p className="ic">Inbox</p>
+                <p className="!text-inherit">Inbox</p>
 
                 {Boolean(unreadConversationsCount) && (
-                  <p className="fs-14 bg-red white round ml4 pa4 br4">
+                  <p className="text-sm bg-danger text-on-accent fill-on-accent ml-1 p-1 rounded">
                     {unreadConversationsCount}
                   </p>
                 )}
               </Link>
             </Container>
-            <Container className="full-center bg-surface-muted py4 px8 br4">
-              <FontAwesomeIcon className="grey-5 mr8" icon={faMagnifyingGlass} />
+            <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+              <FontAwesomeIcon className="text-muted mr-2" icon={faMagnifyingGlass} />
               <input
                 autoFocus={
                   pathname.substring(0, 7) === "/search" ? true : false
                 }
-                className="no-border bg-surface-muted br4"
+                className="!border-none outline-none bg-surface-muted rounded"
                 onChange={(e) => {
                   setVentSearchString(e.target.value);
 
@@ -198,10 +198,10 @@ function Header() {
               </Button>
             </Link>
           </Container>
-          <Container className="full-center wrap">
+          <Container className="items-center justify-center flex shrink-0 flex-wrap">
             {!user && (
               <button
-                className="blue fw-300 mx32"
+                className="!text-accent !fill-accent font-light mx-8"
                 onClick={() => setActiveModal("login")}
               >
                 Login
@@ -217,10 +217,10 @@ function Header() {
               </Button>
             )}
             {user && (
-              <Container className="align-center gap16">
+              <Container className="items-center gap-4">
                 <Dropdown
                   popupRender={() => (
-                    <div className="bg-surface shadow-2 pa8 br8">
+                    <div className="bg-surface shadow-[var(--shadow)] p-2 rounded-lg">
                       <AccountLink
                         icon={faCircleNodes}
                         link="/profile"
@@ -258,7 +258,7 @@ function Header() {
                   placement="bottomRight"
                   trigger={["click"]}
                 >
-                  <Container className="flex-fill align-center ov-hidden clickable gap8">
+                  <Container className="flex-1 items-center overflow-hidden cursor-pointer gap-2">
                     <DisplayName
                       displayName={userBasicInfo.displayName}
                       isLink={false}
@@ -273,16 +273,16 @@ function Header() {
                 <Dropdown
                   popupRender={() => (
                     <Container
-                      className="column container small bg-surface shadow-2 ov-auto br8"
+                      className="flex-col relative min-w-[320px] w-[20vw] max-w-[500px] bg-surface shadow-[var(--shadow)] overflow-auto rounded-lg"
                       style={{
                         maxHeight: "300px",
                       }}
                     >
                       <NotificationList notifications={notifications} />
-                      <Container className="pa16">
-                        <Link className="x-fill" to="/notifications">
+                      <Container className="p-4">
+                        <Link className="w-full" to="/notifications">
                           <Button
-                            className="x-fill"
+                            className="w-full"
                             size="large"
                             type="primary"
                           >
@@ -297,11 +297,11 @@ function Header() {
                   }}
                   trigger={["click"]}
                 >
-                  <Container className="clickable relative">
-                    <FontAwesomeIcon className="blue" icon={faBell} size="2x" />
+                  <Container className="cursor-pointer relative">
+                    <FontAwesomeIcon className="!text-accent !fill-accent" icon={faBell} size="2x" />
                     {notificationCounter > 0 && (
                       <p
-                        className="fs-14 bg-red white pa4 br8"
+                        className="text-sm bg-danger text-on-accent fill-on-accent p-1 rounded-lg"
                         style={{
                           position: "absolute",
                           top: "-12px",
@@ -319,9 +319,9 @@ function Header() {
           </Container>
         </Container>
         {showFeedbackContainer && (
-          <Container className="full-center border-top gap8 pa8">
+          <Container className="items-center justify-center border-t border-line [&.active]:border-accent gap-2 p-2">
             <a
-              className="fs-22 button-4 tac"
+              className="text-[22px] cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-center"
               href="https://forms.gle/fQ5xyZL52HZTEp2C7"
               rel="noreferrer"
               target="_blank"
@@ -329,7 +329,7 @@ function Header() {
               Please give us feedback on our site!
             </a>
             <FontAwesomeIcon
-              className="button-9"
+              className="cursor-pointer text-secondary hover:border-danger hover:text-danger"
               icon={faXmark}
               onClick={() => setShowFeedbackContainer(false)}
             />
@@ -341,7 +341,7 @@ function Header() {
         />
       </Container>
       {user && isUserInQueue && (
-        <Container className="x-fill full-center bg-surface border-top gap8 py8">
+        <Container className="w-full items-center justify-center bg-surface border-t border-line [&.active]:border-accent gap-2 py-2">
           <p>You are in queue to chat with a stranger</p>
           <Button onClick={() => leaveQueue(user.uid)} size="large" type="link">
             Leave Queue
@@ -349,10 +349,10 @@ function Header() {
         </Container>
       )}
       {user && !user.emailVerified && (
-        <Container className="x-fill full-center bg-page px16">
-          <h4 className="tac mr16">Please verify your email address!</h4>
+        <Container className="w-full items-center justify-center bg-page px-4">
+          <h4 className="text-center mr-4">Please verify your email address!</h4>
           <button
-            className="button-2 no-bold py8 px16 my16 br8"
+            className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 my-4 rounded-lg"
             onClick={() => {
               user.reload();
               sendEmailVerification(user)
@@ -385,28 +385,28 @@ function AccountLink({ icon, link, onClick, pathname, text }: AccountLinkProps) 
     return (
       <Link
         className={
-          "x-fill align-center grid-1 button-4 clickable py8 " +
+          "w-full items-center grid grid-cols-[48px_5fr] cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2 " +
           isPageActive(link, pathname)
         }
         to={link}
       >
-        <Container className="flex blue x-fill full-center">
+        <Container className="flex !text-accent !fill-accent w-full items-center justify-center">
           <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
         </Container>
-        <h5 className="grey-1 ic">{text}</h5>
+        <h5 className="text-secondary fill-secondary !text-inherit">{text}</h5>
       </Link>
     );
 
   if (onClick)
     return (
       <div
-        className="x-fill align-center grid-1 button-4 clickable py8"
+        className="w-full items-center grid grid-cols-[48px_5fr] cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
         onClick={onClick}
       >
-        <Container className="full-center">
+        <Container className="items-center justify-center">
           <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
         </Container>
-        <h5 className="grey-1 ic">{text}</h5>
+        <h5 className="text-secondary fill-secondary !text-inherit">{text}</h5>
       </div>
     );
 }

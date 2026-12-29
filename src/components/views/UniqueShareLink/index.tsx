@@ -19,10 +19,10 @@ function UniqueShareLink({ user }: { user?: User }) {
   }, [isMounted, user]);
 
   return (
-    <Container className="x-fill align-start gap8">
-      <Container className="column align-center bg-surface br8 gap8 pa16">
-        <h4 className="tac">Gain 100 karma points!</h4>
-        <p className="tac">
+    <Container className="w-full items-start gap-2">
+      <Container className="flex-col items-center bg-surface rounded-lg gap-2 p-4">
+        <h4 className="text-center">Gain 100 karma points!</h4>
+        <p className="text-center">
           Share our site! No one will know your profile or username from your
           unique link. Upon a user signing up from your link you will receive
           100 karma points :)

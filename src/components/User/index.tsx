@@ -83,11 +83,11 @@ function UserComponent({
 
   return (
     <Link
-      className="button-6 flex column container twentyvw ov-hidden bg-surface br8 pa16"
+      className="cursor-pointer border-4 border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent flex flex-col relative min-w-[280px] w-[20vw] overflow-hidden bg-surface rounded-lg p-4"
       to={"/profile?" + userID}
     >
-      <Container className="column x-fill flex-fill gap8">
-        <Container className="x-fill full-center">
+      <Container className="flex-col w-full flex-1 gap-2">
+        <Container className="w-full items-center justify-center">
           <MakeAvatar
             displayName={userInfo.displayName}
             size="large"
@@ -95,8 +95,8 @@ function UserComponent({
           />
         </Container>
 
-        <Container className="flex-fill justify-end column gap4">
-          <Container className="x-fill align-center wrap gap8">
+        <Container className="flex-1 justify-end flex-col gap-1">
+          <Container className="w-full items-center flex shrink-0 flex-wrap gap-2">
             <DisplayName
               big
               displayName={userInfo.displayName}
@@ -106,31 +106,31 @@ function UserComponent({
               userBasicInfo={userInfo}
             />
           </Container>
-          <p className="lh-1">{karmaPoints} Karma Points</p>
+          <p className="leading-none">{karmaPoints} Karma Points</p>
         </Container>
         {(userInfo.birth_date || userInfo.gender || userInfo.pronouns) && (
-          <Container className="gap8">
+          <Container className="gap-2">
             {Boolean(
               dayjs().year() - dayjs(userInfo.birth_date).year()
             ) && (
-              <Container className="column">
-                <h6 className="fw-400">Age</h6>
-                <h6 className="grey-1 fw-400">
+              <Container className="flex-col">
+                <h6 className="font-normal">Age</h6>
+                <h6 className="text-secondary fill-secondary font-normal">
                   {dayjs().year() - dayjs(userInfo.birth_date).year()}
                 </h6>
               </Container>
             )}
 
             {userInfo.gender && (
-              <Container className="column">
-                <h6 className="fw-400">Gender</h6>
-                <h6 className="grey-1 fw-400">{userInfo.gender}</h6>
+              <Container className="flex-col">
+                <h6 className="font-normal">Gender</h6>
+                <h6 className="text-secondary fill-secondary font-normal">{userInfo.gender}</h6>
               </Container>
             )}
             {userInfo.pronouns && (
-              <Container className="column">
-                <h6 className="fw-400">Pronouns</h6>
-                <h6 className="grey-1 fw-400">{userInfo.pronouns}</h6>
+              <Container className="flex-col">
+                <h6 className="font-normal">Pronouns</h6>
+                <h6 className="text-secondary fill-secondary font-normal">{userInfo.pronouns}</h6>
               </Container>
             )}
           </Container>
@@ -139,41 +139,41 @@ function UserComponent({
         {showAdditionaluserInformation && (
           <Space wrap>
             {additionalUserInfo.education !== undefined && (
-              <Container className="border-all align-center px8 py4 br4">
+              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faSchool} />
+                  <FontAwesomeIcon className="mr-2" icon={faSchool} />
                   {listLabel(educationList, additionalUserInfo.education)}
                 </p>
               </Container>
             )}
             {additionalUserInfo.kids !== undefined && (
-              <Container className="border-all align-center px8 py4 br4">
+              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faBaby} />
+                  <FontAwesomeIcon className="mr-2" icon={faBaby} />
                   {listLabel(kidsList, additionalUserInfo.kids)}
                 </p>
               </Container>
             )}
             {additionalUserInfo.partying !== undefined && (
-              <Container className="border-all align-center px8 py4 br4">
+              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faChampagneGlasses} />
+                  <FontAwesomeIcon className="mr-2" icon={faChampagneGlasses} />
                   {listLabel(partyingList, additionalUserInfo.partying)}
                 </p>
               </Container>
             )}
             {additionalUserInfo.politics !== undefined && (
-              <Container className="border-all align-center px8 py4 br4">
+              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faLandmark} />
+                  <FontAwesomeIcon className="mr-2" icon={faLandmark} />
                   {listLabel(politicalBeliefsList, additionalUserInfo.politics)}
                 </p>
               </Container>
             )}
             {additionalUserInfo.religion !== undefined && (
-              <Container className="border-all align-center px8 py4 br4">
+              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
                 <p>
-                  <FontAwesomeIcon className="mr8" icon={faPersonPraying} />
+                  <FontAwesomeIcon className="mr-2" icon={faPersonPraying} />
                   {additionalUserInfo.religion}
                 </p>
               </Container>
@@ -182,10 +182,10 @@ function UserComponent({
         )}
 
         {showMessageUser && (
-          <Container className="column flex-fill justify-end gap8">
+          <Container className="flex-col flex-1 justify-end gap-2">
             {(!user || (user && user.uid !== userID)) && (
               <button
-                className="x-fill button-2 px16 py8 br8"
+                className="w-full flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent px-4 py-2 rounded-lg"
                 onClick={(e) => {
                   e.preventDefault();
 
@@ -199,14 +199,14 @@ function UserComponent({
                   startConversation(navigate, user, userID);
                 }}
               >
-                <FontAwesomeIcon className="mr8" icon={faComments} />
-                <p className="ic ellipsis">
+                <FontAwesomeIcon className="mr-2" icon={faComments} />
+                <p className="!text-inherit truncate">
                   Message {capitolizeFirstChar(userInfo.displayName)}
                 </p>
               </button>
             )}
             {lastOnline && (
-              <p className="x-fill lh-1">
+              <p className="w-full leading-none">
                 Last Seen: {dayjs(lastOnline).fromNow()}
               </p>
             )}

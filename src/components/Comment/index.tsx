@@ -109,7 +109,7 @@ function Comment({
 
   return (
     <Container
-      className="x-fill column bg-surface mt1"
+      className="w-full flex-col bg-surface mt-px"
       style={{
         borderTopLeftRadius: commentIndex === 0 ? "8px" : "",
         borderTopRightRadius: commentIndex === 0 ? "8px" : "",
@@ -117,7 +117,7 @@ function Comment({
         borderBottomRightRadius: arrayLength - 1 === commentIndex ? "8px" : "",
       }}
     >
-      <Container className="justify-between py16">
+      <Container className="justify-between py-4">
         <DisplayName
           displayName={userBasicInfo.displayName}
           isUserOnline={isUserOnline}
@@ -125,7 +125,7 @@ function Comment({
           userID={comment.userID}
         />
 
-        <Container className="relative column full-center">
+        <Container className="relative flex-col items-center justify-center">
           {user && (
             <Options
               canUserInteractFunction={
@@ -159,8 +159,8 @@ function Comment({
       </Container>
       {!editingComment && <p>{swapTags(comment.text)}</p>}
       {editingComment && (
-        <Container className="column x-fill align-end br8">
-          <Container className="relative x-fill">
+        <Container className="flex-col w-full items-end rounded-lg">
+          <Container className="relative w-full">
             <MentionsInput
               className="mentions"
               onChange={(e) => {
@@ -180,7 +180,7 @@ function Comment({
                 markup="@{{[[[__id__]]]||[[[__display__]]]}}"
                 renderSuggestion={(entry) => {
                   return (
-                    <Container className="button-7 column pa16" key={entry.id}>
+                    <Container className="cursor-pointer text-accent hover:[&_*]:text-accent flex-col p-4" key={entry.id}>
                       <h6>{entry.display}</h6>
                     </Container>
                   );
@@ -189,15 +189,15 @@ function Comment({
               />
             </MentionsInput>
           </Container>
-          <Container className="mt8">
+          <Container className="mt-2">
             <button
-              className="button-5 px32 py8 mr8 br4"
+              className="bg-surface text-secondary border border-line hover:border-secondary px-8 py-2 mr-2 rounded"
               onClick={() => setEditingComment(false)}
             >
               Cancel
             </button>
             <button
-              className="button-2 px32 py8 br4"
+              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent px-8 py-2 rounded"
               onClick={() => {
                 editComment(comment.id, commentString, setComments);
 
@@ -209,9 +209,9 @@ function Comment({
           </Container>
         </Container>
       )}
-      <Container className="align-center justify-between wrap gap8 py16">
+      <Container className="items-center justify-between flex shrink-0 flex-wrap gap-2 py-4">
         <Container
-          className="clickable align-center"
+          className="cursor-pointer items-center"
           onClick={async (e) => {
             e.preventDefault();
 
@@ -232,16 +232,16 @@ function Comment({
           }}
         >
           <FontAwesomeIcon
-            className={`heart ${hasLiked ? "red" : "grey-5"} mr4`}
+            className={`hover:text-danger ${hasLiked ? "text-danger" : "text-muted"} mr-1`}
             icon={hasLiked ? faHeart2 : faHeart}
           />
-          <p className="grey-5">
+          <p className="text-muted">
             {Math.max(comment.like_counter || 0, 0)}
           </p>
         </Container>
-        <Container className="align-center">
-          <FontAwesomeIcon className="clickable grey-5 mr8" icon={faClock} />
-          <p className="grey-5 fs-16">
+        <Container className="items-center">
+          <FontAwesomeIcon className="cursor-pointer text-muted mr-2" icon={faClock} />
+          <p className="text-muted text-base">
             {dayjs(comment.server_timestamp).fromNow()}
           </p>
         </Container>

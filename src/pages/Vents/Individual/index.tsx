@@ -51,12 +51,12 @@ function VentPage() {
   }, []);
 
   return (
-    <Page className="pa16" title={title}>
+    <Page className="p-4" title={title}>
       <Container>
         {ventFound === false && <h4>Vent Not Found</h4>}
         {ventFound !== false && ventID && (
           <Container
-            className="column flex-fill"
+            className="flex-col flex-1"
             style={{ maxWidth: isMobileOrTablet ? "" : "calc(100% - 316px)" }}
           >
             <Vent

@@ -36,11 +36,11 @@ function Emoji({ handleChange, top }: EmojiProps) {
 
   return (
     <HandleOutsideClick
-      className="column relative pa8 mx8"
+      className="flex-col relative p-2 mx-2"
       close={setDisplayEmojiDropdown}
     >
       <button onClick={() => setDisplayEmojiDropdown(!displayEmojiDropdown)}>
-        <FontAwesomeIcon className="grey-5" icon={faFaceSmile} />
+        <FontAwesomeIcon className="text-muted" icon={faFaceSmile} />
       </button>
       <div style={style}>
         <Picker
