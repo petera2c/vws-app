@@ -1,4 +1,3 @@
-import path from "path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -7,16 +6,23 @@ const proxyToApi = {
   changeOrigin: true,
 };
 
+const addCreateRoot = {
+  name: "react-dom-create-root",
+  transform(code: string, id: string) {
+    const production = id.includes("/react-dom/cjs/react-dom.production.js");
+    const development = id.includes("/react-dom/cjs/react-dom.development.js");
+    if (!production && !development) return;
+    const clientFile = production
+      ? "./react-dom-client.production.js"
+      : "./react-dom-client.development.js";
+    return `${code}\nexports.createRoot = require("${clientFile}").createRoot;\nexports.hydrateRoot = require("${clientFile}").hydrateRoot;\n`;
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), addCreateRoot],
   resolve: {
     dedupe: ["react", "react-dom"],
-    alias: [
-      {
-        find: /^react-dom$/,
-        replacement: path.resolve(import.meta.dirname, "reactDomWithCreateRoot.ts"),
-      },
-    ],
   },
   build: {
     outDir: "dist",
