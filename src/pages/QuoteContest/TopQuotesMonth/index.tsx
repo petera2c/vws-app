@@ -24,7 +24,7 @@ function QuoteWinnersPage() {
 
   return (
     <Page className="align-center gap16 pa32">
-      <Container className="column bg-white br8 gap16 pa32">
+      <Container className="column bg-surface br8 gap16 pa32">
         <h1 className="tac lh-1">Feel Good Quotes</h1>
         <Container className="column">
           <h2 className="fs-22 grey-1 tac">Some of our favourites :)</h2>
@@ -53,7 +53,7 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
-    <Container className="column x-fill bg-white br8 gap8 pa16">
+    <Container className="column x-fill bg-surface br8 gap8 pa16">
       <p className="italic primary fs-20 tac">
         "{capitolizeFirstChar(quote.value)}"
       </p>

@@ -11,7 +11,7 @@ function SignUpPage() {
   return (
     <Page className="pa16" title="Sign Up">
       <Container>
-        <Container className="flex-fill full-center bg-white pa16 br8">
+        <Container className="flex-fill full-center bg-surface pa16 br8">
           <h1
             className="grey-1 clickable tac"
             onClick={() => setStarterModal(true)}

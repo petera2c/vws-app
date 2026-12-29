@@ -10,7 +10,7 @@ function RulesPage() {
     <Page className="pa16">
       <Container>
         <Space
-          className="flex-fill align-center bg-white pa32 br8"
+          className="flex-fill align-center bg-surface pa32 br8"
           direction="vertical"
           size="large"
         >

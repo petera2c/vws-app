@@ -20,7 +20,7 @@ function UniqueShareLink({ user }: { user?: User }) {
 
   return (
     <Container className="x-fill align-start gap8">
-      <Container className="column align-center bg-white br8 gap8 pa16">
+      <Container className="column align-center bg-surface br8 gap8 pa16">
         <h4 className="tac">Gain 100 karma points!</h4>
         <p className="tac">
           Share our site! No one will know your profile or username from your

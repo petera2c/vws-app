@@ -52,7 +52,7 @@ function RewardsPage() {
     <Page className="pa16">
       <Container>
         <Space className="column flex-fill" direction="vertical">
-          <Container className="column bg-white pa32 br8">
+          <Container className="column bg-surface pa32 br8">
             <h1 className="tac mb32">Your Upcoming Rewards</h1>
             <Container
               className={
@@ -131,7 +131,7 @@ function RewardsPage() {
             <h1>Recent Rewards</h1>
             {recentRewards.map((obj, index) => (
               <Container
-                className="column x-fill bg-white pa16 br8"
+                className="column x-fill bg-surface pa16 br8"
                 key={index}
               >
                 <h6>{obj.title}</h6>
@@ -169,7 +169,7 @@ function CounterDisplay({
       </Space>
       <Progress
         percent={Math.floor((counter / getNextMilestone(counter, size)) * 100)}
-        strokeColor="#2096f2"
+        strokeColor="var(--accent)"
       />
       <Tooltip
         placement="bottom"

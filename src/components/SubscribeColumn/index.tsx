@@ -34,7 +34,7 @@ export default SubscribeColumn;
 
 /*{user && !uniqueShareLink && (
   <Space
-    className="x-fill full-center bg-white pa16 br8"
+    className="x-fill full-center bg-surface pa16 br8"
     direction="vertical"
   >
     <h4 className="tac">Become a Subscriber</h4>

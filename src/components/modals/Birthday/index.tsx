@@ -32,7 +32,7 @@ function BirthdayModal({ close }: { close: () => void }) {
     >
       <Container
         className={
-          "modal column align-center ov-auto bg-white pa32 br8 " +
+          "modal column align-center ov-auto bg-surface pa32 br8 " +
           (isMobileOrTablet ? "mx8" : "container medium")
         }
       >

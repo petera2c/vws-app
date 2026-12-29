@@ -77,9 +77,9 @@ function Conversations() {
   }, [isMounted, user]);
 
   return (
-    <Page className="bg-blue-2 ov-hidden">
+    <Page className="bg-page ov-hidden">
       <Container className="flex-fill x-fill gap4 ov-hidden pa4">
-        <Container className="container small column ov-auto bg-white br4 pa8">
+        <Container className="container small column ov-auto bg-surface br4 pa8">
           {user && user.emailVerified && (
             <Button
               className="mb8"
@@ -146,7 +146,7 @@ function Conversations() {
           )}
         </Container>
 
-        <Container className="column flex-fill ov-hidden bg-white br4">
+        <Container className="column flex-fill ov-hidden bg-surface br4">
           {!activeConversation && user && user.emailVerified && (
             <Link className="grey-1 tac pa32" to="/people-online">
               <h4 className="tac">

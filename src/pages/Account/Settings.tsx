@@ -12,7 +12,8 @@ import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
-import { UserContext } from "../../context";
+import { ThemeContext, UserContext } from "../../context";
+import { themePreferences } from "../../theme";
 import type { Dispatch, SetStateAction } from "react";
 import {
   getIsMobileOrTablet,
@@ -23,6 +24,7 @@ import { getBlockedUsers, unblockUser } from "./util";
 
 function SettingsSection() {
   const { user } = useContext(UserContext);
+  const { preference, setPreference } = useContext(ThemeContext);
   const isMounted = useIsMounted();
 
   const [blockedUsers, setBlockedUsers] = useState<string[]>([]);
@@ -60,7 +62,28 @@ function SettingsSection() {
   return (
     <Page className="pa16">
       <Container>
-        <Container className="column flex-fill bg-white br8 gap16 mb2 pa16">
+        <Container className="column flex-fill bg-surface br8 gap16 mb2 pa16">
+          <Container className="column">
+            <h6 className="blue bold">Appearance</h6>
+            <Container className="gap8 wrap mt8">
+              {themePreferences.map((themePreference) => {
+                let className = "grey-1 border-all px8 py4 br4";
+                if (preference === themePreference.id)
+                  className = "blue active border-all px8 py4 br4";
+
+                return (
+                  <Button
+                    className={className}
+                    key={themePreference.id}
+                    onClick={() => setPreference(themePreference.id)}
+                  >
+                    {themePreference.label}
+                  </Button>
+                );
+              })}
+            </Container>
+          </Container>
+
           <Container className="column">
             <h6 className="blue bold">Master Notifications</h6>
             <Setting

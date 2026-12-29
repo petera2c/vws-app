@@ -147,7 +147,7 @@ function NewVentComponent({
 
   return (
     <HandleOutsideClick
-      className="x-fill column bg-white br8"
+      className="x-fill column bg-surface br8"
       close={() => {
         if (miniVersion) setIsMinified(true);
       }}
@@ -375,7 +375,7 @@ function NewVentComponent({
       {!miniVersion && (
         <Container
           className="column pa32"
-          style={{ borderTop: "2px solid var(--grey-color-2)" }}
+          style={{ borderTop: "2px solid var(--bg-surface-muted)" }}
         >
           <p>
             If you or someone you know is in danger, call your local emergency

@@ -51,7 +51,7 @@ function ChatWithStrangersPage() {
     <Page className="pa16">
       <Container className="">
         <Container className="column flex-fill full-center gap32">
-          <Container className="container medium column align-center bg-white br8 pa32">
+          <Container className="container medium column align-center bg-surface br8 pa32">
             <h1 className="tac">Chat With Strangers</h1>
             <p className="tac">
               This button will only connect you with someone you have no current
@@ -60,7 +60,7 @@ function ChatWithStrangersPage() {
           </Container>
           {isUserInQueue ? (
             <Container
-              className="container medium column button-6 bg-white border-all2 br8"
+              className="container medium column button-6 bg-surface border-all2 br8"
               onClick={() => {
                 const userInteractionIssues = userSignUpProgress(user);
 
@@ -88,7 +88,7 @@ function ChatWithStrangersPage() {
             </Container>
           ) : (
             <Container
-              className="container medium column button-6 bg-white border-all2 br8"
+              className="container medium column button-6 bg-surface border-all2 br8"
               onClick={() => {
                 const userInteractionIssues = userSignUpProgress(user);
 

@@ -51,7 +51,7 @@ function NotificationsPage() {
 
   return (
     <Page
-      className="justify-start align-center bg-blue-2 pa16"
+      className="justify-start align-center bg-page pa16"
       description=""
       keywords=""
       title="Notifications"
@@ -62,10 +62,10 @@ function NotificationsPage() {
           (isMobileOrTablet ? "" : "container large")
         }
       >
-        <Container className="full-center bg-white ov-hidden br8 pa32">
+        <Container className="full-center bg-surface ov-hidden br8 pa32">
           <h1 className="fw-600 tac">Notifications</h1>
         </Container>
-        <Container className="bg-white ov-hidden br8">
+        <Container className="bg-surface ov-hidden br8">
           <NotificationList notifications={notifications} />
         </Container>
         {canShowLoadMore && (

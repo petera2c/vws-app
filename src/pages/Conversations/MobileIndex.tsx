@@ -71,9 +71,9 @@ function MobileConversations() {
   }, [isMounted, user]);
 
   return (
-    <Page className="bg-blue-2">
+    <Page className="bg-page">
       <Container
-        className="flex-fill column ov-auto bg-white pa8 br4"
+        className="flex-fill column ov-auto bg-surface pa8 br4"
         style={{ display: activeConversation ? "none" : "flex" }}
       >
         {conversations.length === 0 && (
@@ -126,7 +126,7 @@ function MobileConversations() {
         )}
       </Container>
       {activeConversation && (
-        <Container className="container mobile-full column ov-hidden flex-fill bg-white">
+        <Container className="container mobile-full column ov-hidden flex-fill bg-surface">
           {!activeConversation && user && user.emailVerified && (
             <Link className="grey-1 tac pa32" to="/people-online">
               <h4 className="tac">

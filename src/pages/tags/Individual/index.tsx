@@ -34,7 +34,7 @@ function IndividualTag() {
     >
       <Container>
         <Container className="column flex-fill gap16">
-          <Container className="column bg-white br8 gap16 pa32">
+          <Container className="column bg-surface br8 gap16 pa32">
             <h1 className="tac">{`Recent Vents About ${viewTagFunction(
               tagID
             )}`}</h1>

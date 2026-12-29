@@ -17,7 +17,7 @@ import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { faUserAstronaut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { UserContext } from "../../context";
+import { ThemeContext, UserContext } from "../../context";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { isPageActive, useIsMounted, signOut2 } from "../../util";
 import {
@@ -43,6 +43,7 @@ function Header() {
   const { pathname, search } = location;
 
   const { user, userBasicInfo } = useContext(UserContext);
+  const { colorScheme } = useContext(ThemeContext);
 
   const [activeModal, setActiveModal] = useState("");
   const [isUserInQueue, setIsUserInQueue, isUserInQueueRef] = useState<boolean>();
@@ -124,14 +125,14 @@ function Header() {
 
   return (
     <Container className="column x-fill">
-      <Container className="column x-fill justify-center bg-white border-top large active">
+      <Container className="column x-fill justify-center bg-surface border-top large active">
         <Container className="grid-3 x-fill align-center px32 py8">
           <Container className="full-center">
             <Link to="/">
               <img
                 alt="Go Home"
                 className="clickable"
-                src="/svgs/icon.svg"
+                src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
                 style={{ height: "50px", width: "50px" }}
               />
             </Link>
@@ -170,13 +171,13 @@ function Header() {
                 )}
               </Link>
             </Container>
-            <Container className="full-center bg-grey-4 py4 px8 br4">
+            <Container className="full-center bg-surface-muted py4 px8 br4">
               <FontAwesomeIcon className="grey-5 mr8" icon={faMagnifyingGlass} />
               <input
                 autoFocus={
                   pathname.substring(0, 7) === "/search" ? true : false
                 }
-                className="no-border bg-grey-4 br4"
+                className="no-border bg-surface-muted br4"
                 onChange={(e) => {
                   setVentSearchString(e.target.value);
 
@@ -218,7 +219,7 @@ function Header() {
               <Container className="align-center gap16">
                 <Dropdown
                   popupRender={() => (
-                    <div className="bg-white shadow-2 pa8 br8">
+                    <div className="bg-surface shadow-2 pa8 br8">
                       <AccountLink
                         icon={faCircleNodes}
                         link="/profile"
@@ -271,7 +272,7 @@ function Header() {
                 <Dropdown
                   popupRender={() => (
                     <Container
-                      className="column container small bg-white shadow-2 ov-auto br8"
+                      className="column container small bg-surface shadow-2 ov-auto br8"
                       style={{
                         maxHeight: "300px",
                       }}
@@ -339,7 +340,7 @@ function Header() {
         />
       </Container>
       {user && isUserInQueue && (
-        <Container className="x-fill full-center bg-white border-top gap8 py8">
+        <Container className="x-fill full-center bg-surface border-top gap8 py8">
           <p>You are in queue to chat with a stranger</p>
           <Button onClick={() => leaveQueue(user.uid)} size="large" type="link">
             Leave Queue
@@ -347,7 +348,7 @@ function Header() {
         </Container>
       )}
       {user && !user.emailVerified && (
-        <Container className="x-fill full-center bg-blue-2">
+        <Container className="x-fill full-center bg-page">
           <h4 className="tac mr16">Please verify your email address!</h4>
           <button
             className="button-2 no-bold py8 px16 my16 br8"

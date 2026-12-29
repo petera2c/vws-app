@@ -11,14 +11,16 @@ import {
 import { Button, message } from "antd";
 import axios from "axios";
 
-import { UserContext } from "../../context";
+import { ThemeContext, UserContext } from "../../context";
 import { apiBase } from "../../config/apiBase";
+import { readThemeToken } from "../../theme";
 
 import Container from "../../components/containers/Container";
 import Page from "../../components/containers/Page";
 
 const CheckoutForm = () => {
   const { user } = useContext(UserContext);
+  const { resolvedTheme } = useContext(ThemeContext);
 
   const navigate = useNavigate();
   const stripe = useStripe();
@@ -64,8 +66,20 @@ const CheckoutForm = () => {
   };
 
   return (
-    <form className="x-fill bg-blue-2 pa16 br8" onSubmit={handleSubmit}>
-      <CardElement />
+    <form className="x-fill bg-page pa16 br8" onSubmit={handleSubmit}>
+      <CardElement
+        key={resolvedTheme}
+        options={{
+          style: {
+            base: {
+              color: readThemeToken("--text-primary"),
+              "::placeholder": {
+                color: readThemeToken("--text-muted"),
+              },
+            },
+          },
+        }}
+      />
       <Container className="x-fill justify-end">
         <Button
           className="mt16"
@@ -88,11 +102,11 @@ const stripePromise = loadStripe(
 
 const App = () => (
   <Page
-    className="align-center bg-blue-2"
+    className="align-center bg-page"
     description="Help Support Vent With Strangers"
     title="Subscribe"
   >
-    <Container className="column container large align-center bg-white pa32 ma32 br8">
+    <Container className="column container large align-center bg-surface pa32 ma32 br8">
       <h1 className="grey-1 tac mb16">Subscribing will...</h1>
       <ul className="fs-18 primary mb16">
         <li>Get rid of ads</li>

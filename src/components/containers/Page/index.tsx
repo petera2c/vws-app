@@ -49,7 +49,7 @@ function Page({
 
   return (
     <Container
-      className={"column flex-fill ov-auto bg-blue-2 " + className}
+      className={"column flex-fill ov-auto bg-page " + className}
       id={id}
       style={style}
     >

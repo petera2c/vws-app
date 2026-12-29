@@ -16,8 +16,8 @@ function DeleteAccountModal({
 
   return (
     <Container className="modal-container full-center normal-cursor">
-      <Container className="modal container large column bg-white br4">
-        <Container className="x-fill justify-center bg-grey-10 py16">
+      <Container className="modal container large column bg-surface br4">
+        <Container className="x-fill justify-center bg-surface-muted py16">
           <h4 className="grey-11 tac">Permanently Delete Account</h4>
         </Container>
         <Container className="flex-fill column x-fill ov-auto gap16 py16 px32">

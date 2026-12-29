@@ -81,7 +81,7 @@ function AccountSection() {
     <Page className="pa16">
       <Container>
         <Container className="flex-fill column">
-          <form className="flex-fill column bg-white pa16 mb2 br8">
+          <form className="flex-fill column bg-surface pa16 mb2 br8">
             <h6 className="blue bold mb16">Personal Information</h6>
             <Container className="wrap">
               <Container
@@ -90,10 +90,10 @@ function AccountSection() {
                 }
               >
                 <p className="mb8">Display Name</p>
-                <Container className="full-center bg-grey-4 py4 px8 br4">
+                <Container className="full-center bg-surface-muted py4 px8 br4">
                   <FontAwesomeIcon className="grey-5 mr8" icon={faMonument} />
                   <input
-                    className="x-fill no-border bg-grey-4 br4"
+                    className="x-fill no-border bg-surface-muted br4"
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Art Vandalay"
                     type="text"
@@ -107,10 +107,10 @@ function AccountSection() {
                 }
               >
                 <p className="mb8">Email</p>
-                <Container className="full-center bg-grey-4 py4 px8 br4">
+                <Container className="full-center bg-surface-muted py4 px8 br4">
                   <FontAwesomeIcon className="grey-5 mr8" icon={faPaperPlane} />
                   <input
-                    className="x-fill no-border bg-grey-4 br4"
+                    className="x-fill no-border bg-surface-muted br4"
                     onChange={(e) => setEmail(e.target.value)}
                     name="email"
                     placeholder="artvandalay@gmail.com"
@@ -128,14 +128,14 @@ function AccountSection() {
                 }
               >
                 <p className="mb8">Gender</p>
-                <Container className="full-center bg-grey-4 py4 px8 br4">
+                <Container className="full-center bg-surface-muted py4 px8 br4">
                   <FontAwesomeIcon className="grey-5 mr8" icon={faVenusMars} />
                   <FontAwesomeIcon
                     className="grey-5 mr8"
                     icon={faTransgender}
                   />
                   <input
-                    className="x-fill no-border bg-grey-4 br4"
+                    className="x-fill no-border bg-surface-muted br4"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.info(
@@ -156,7 +156,7 @@ function AccountSection() {
                 }
               >
                 <p className="mb8">Pronouns</p>
-                <Container className="full-center bg-grey-4 py4 px8 br4">
+                <Container className="full-center bg-surface-muted py4 px8 br4">
                   <FontAwesomeIcon className="grey-5 mr8" icon={faVenusMars} />
                   <FontAwesomeIcon
                     className="grey-5 mr8"
@@ -164,7 +164,7 @@ function AccountSection() {
                   />
                   <input
                     autoComplete="off"
-                    className="x-fill no-border bg-grey-4 br4"
+                    className="x-fill no-border bg-surface-muted br4"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.info(
@@ -369,12 +369,12 @@ function AccountSection() {
                 }
               >
                 <p className="mb8">New Password</p>
-                <Container className="full-center bg-grey-4 py4 px8 br4">
+                <Container className="full-center bg-surface-muted py4 px8 br4">
                   <FontAwesomeIcon className="grey-5 mr8" icon={faLock} />
 
                   <input
                     autoComplete="off"
-                    className="x-fill no-border bg-grey-4 br4"
+                    className="x-fill no-border bg-surface-muted br4"
                     name="password-change"
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="*******"
@@ -390,11 +390,11 @@ function AccountSection() {
               >
                 <p className="mb8">Confirm Password</p>
                 <Container className="align-center">
-                  <Container className="flex-fill full-center bg-grey-4 py4 px8 br4">
+                  <Container className="flex-fill full-center bg-surface-muted py4 px8 br4">
                     <FontAwesomeIcon className="grey-5 mr8" icon={faLock} />
                     <input
                       autoComplete="off"
-                      className="x-fill no-border bg-grey-4 br4"
+                      className="x-fill no-border bg-surface-muted br4"
                       name="confirm-password-change"
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="*******"
@@ -413,7 +413,7 @@ function AccountSection() {
               </Container>
             </Container>
           </form>
-          <Container className="full-center bg-white pa16 br8">
+          <Container className="full-center bg-surface pa16 br8">
             <Button
               className="flex full-center cancel py8 px32 mx4 br4"
               onClick={() => {

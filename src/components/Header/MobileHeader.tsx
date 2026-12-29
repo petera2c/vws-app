@@ -28,7 +28,7 @@ import HandleOutsideClick from "../containers/HandleOutsideClick";
 import DisplayName from "../views/DisplayName";
 import StarterModal from "../modals/Starter";
 
-import { UserContext, OnlineUsersContext } from "../../context";
+import { ThemeContext, UserContext, OnlineUsersContext } from "../../context";
 
 import {
   chatQueueEmptyListener,
@@ -60,6 +60,7 @@ function Header() {
     totalOnlineUsers,
   } = useContext(OnlineUsersContext);
   const { user, userBasicInfo } = useContext(UserContext);
+  const { colorScheme } = useContext(ThemeContext);
 
   const [accountSectionActive, setAccountSectionActive] = useState(false);
   const [isUserInQueue, setIsUserInQueue, isUserInQueueRef] = useState<boolean>();
@@ -159,7 +160,7 @@ function Header() {
 
   return (
     <HandleOutsideClick
-      className="sticky top-0 relative column x-fill full-center bg-white border-top large active shadow-2"
+      className="sticky top-0 relative column x-fill full-center bg-surface border-top large active shadow-2"
       close={() => {
         setAccountSectionActive(false);
         setMobileHeaderActive(false);
@@ -172,7 +173,7 @@ function Header() {
             alt="Go Home"
             className="clickable"
             onClick={() => setMobileHeaderActive(false)}
-            src="/svgs/icon.svg"
+            src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
             style={{ height: "50px", width: "50px" }}
           />
         </Link>
@@ -219,7 +220,7 @@ function Header() {
         </Container>
       </Container>
       {(mobileHeaderActive || pathname.substring(0, 7) === "/search") && (
-        <Space align="center" className="bg-grey-4 py4 px8 my8 br4">
+        <Space align="center" className="bg-surface-muted py4 px8 my8 br4">
           <FontAwesomeIcon
             className="grey-5 mr8"
             icon={faMagnifyingGlass}
@@ -227,7 +228,7 @@ function Header() {
           />
           <input
             autoFocus={pathname.substring(0, 7) === "/search" ? true : false}
-            className="no-border bg-grey-4 br4"
+            className="no-border bg-surface-muted br4"
             onChange={(e) => {
               setVentSearchString(e.target.value);
               navigate("/search?" + e.target.value);
@@ -422,7 +423,7 @@ function Header() {
               to="/quote-contest"
             >
               <FontAwesomeIcon className="mr8" icon={faQuoteLeft} />
-              <p className="ic">Daily Quote Contest</p>
+              <p className="ic">Monthly Quote Contest</p>
             </Link>
             <Link
               className={
@@ -458,7 +459,7 @@ function Header() {
         </Space>
       )}
       {user && isUserInQueue && (
-        <Container className="x-fill full-center bg-white border-top gap8 py8 px16">
+        <Container className="x-fill full-center bg-surface border-top gap8 py8 px16">
           <p>You are in queue to chat with a stranger</p>
           <Button
             onClick={() => leaveQueue(user.uid)}
@@ -470,7 +471,7 @@ function Header() {
         </Container>
       )}
       {user && !user.emailVerified && (
-        <Container className="x-fill full-center bg-blue-2">
+        <Container className="x-fill full-center bg-page">
           <h4 className="tac mr16">Please verify your email address!</h4>
           <button
             className="button-2 no-bold py8 px16 my16 br8"

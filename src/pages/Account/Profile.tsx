@@ -154,7 +154,7 @@ function ProfileSection() {
           }}
         >
           {search && (
-            <Container className="column x-fill ov-hidden bg-white pa16 gap8 br8">
+            <Container className="column x-fill ov-hidden bg-surface pa16 gap8 br8">
               <Container className="x-fill full-center">
                 <MakeAvatar
                   displayName={userBasicInfo.displayName}
@@ -360,7 +360,7 @@ function ProfileSection() {
                   search !== user.uid && (
                     <Dropdown
                       popupRender={() => (
-                        <Container className="column x-fill bg-white border-all px16 py8 br8">
+                        <Container className="column x-fill bg-surface border-all px16 py8 br8">
                           <Container
                             className="button-8 clickable align-center"
                             onClick={(e) => {
@@ -392,7 +392,7 @@ function ProfileSection() {
           )}
 
           <h2 className="primary bold fs-26">Activity</h2>
-          <Container className="ov-hidden column bg-white br8">
+          <Container className="ov-hidden column bg-surface br8">
             <Container>
               <Container
                 className={
@@ -463,7 +463,7 @@ function ProfileSection() {
           {!postsSection && (
             <Container className="x-fill column">
               {comments && comments.length > 0 && (
-                <Container className="column bg-white br8 px32 py16">
+                <Container className="column bg-surface br8 px32 py16">
                   {comments &&
                     comments.map((comment, index) => {
                       return (

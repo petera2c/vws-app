@@ -64,7 +64,7 @@ function Message({
       <Container className="x-fill">
         <Container
           className={
-            "br4 " + (message.userID === userID ? "bg-blue" : "bg-blue-1")
+            "br4 " + (message.userID === userID ? "bg-blue" : "bg-accent-soft")
           }
           style={{ maxWidth: "80%" }}
         >
@@ -109,7 +109,7 @@ function Message({
                 className="absolute top-100 left-0 pt4"
                 style={{ zIndex: 1 }}
               >
-                <Container className="column x-fill bg-white border-all px16 py8 br8">
+                <Container className="column x-fill bg-surface border-all px16 py8 br8">
                   <Container
                     className="button-8 clickable align-center"
                     onClick={(e) => {

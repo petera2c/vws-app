@@ -7,7 +7,7 @@ import Page from "../components/containers/Page";
 function CoFounderPage() {
   return (
     <Page
-      className="align-center bg-blue-2 gap32 pt64"
+      className="align-center bg-page gap32 pt64"
       description="Peter Young"
       keywords=""
       title="Peter Young"

@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import data from "@emoji-mart/data";
 import Picker from "@emoji-mart/react";
+
+import { ThemeContext } from "../../context";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
@@ -13,6 +15,7 @@ type EmojiProps = {
 };
 
 function Emoji({ handleChange, top }: EmojiProps) {
+  const { colorScheme } = useContext(ThemeContext);
   const [displayEmojiDropdown, setDisplayEmojiDropdown] = useState(false);
   let style: React.CSSProperties = {
     position: "absolute",
@@ -42,6 +45,7 @@ function Emoji({ handleChange, top }: EmojiProps) {
       <div style={style}>
         <Picker
           data={data}
+          theme={colorScheme}
           onEmojiSelect={(emojiObject: { native?: string }) => {
             setDisplayEmojiDropdown(false);
             if (emojiObject.native) handleChange(emojiObject.native);

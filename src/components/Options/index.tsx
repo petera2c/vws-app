@@ -45,7 +45,7 @@ function OptionsComponent({
     >
       <Dropdown
         popupRender={() => (
-          <Container className="column bg-white shadow-2 br8 gap8 pa16">
+          <Container className="column bg-surface shadow-2 br8 gap8 pa16">
             {objectUserID === userID && (
               <Container
                 className="button-8 clickable align-center justify-between gap8"

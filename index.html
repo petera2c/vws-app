@@ -9,6 +9,20 @@
     />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#2096f2" />
+    <script>
+      (function () {
+        var colorSchemes = { light: "light", dark: "dark" };
+        var stored = localStorage.getItem("theme");
+        var theme = stored;
+        if (!theme || theme === "system" || !colorSchemes[theme]) {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = colorSchemes[theme] || "light";
+      })();
+    </script>
 
     <link
       rel="preload"

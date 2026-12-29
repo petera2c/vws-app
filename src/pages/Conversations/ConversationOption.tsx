@@ -124,7 +124,7 @@ function ConversationOption({
     <Container
       className={
         "x-fill relative align-center justify-between clickable pa8 br4 " +
-        (isActive ? "bg-blue-1" : "")
+        (isActive ? "bg-accent-soft" : "")
       }
       onClick={() => {
         setActiveChatUserBasicInfos(userBasicInfoArray);
@@ -193,7 +193,7 @@ function ConversationOption({
 
       <Dropdown
         popupRender={() => (
-          <Container className="column x-fill bg-white border-all px16 py8 br8">
+          <Container className="column x-fill bg-surface border-all px16 py8 br8">
             <Container
               className="button-8 clickable align-center"
               onClick={() => {

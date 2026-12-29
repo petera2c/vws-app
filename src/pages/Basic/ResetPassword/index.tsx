@@ -16,11 +16,11 @@ function ResetPassword() {
   const oobCode = oobMatch?.[1] || "";
 
   return (
-    <Page className="column bg-blue-2" description="" title="Reset Password">
+    <Page className="column bg-page" description="" title="Reset Password">
       <Space align="center" className="py32" direction="vertical">
         <Space
           align="center"
-          className="container large bg-white pa16 br8"
+          className="container large bg-surface pa16 br8"
           direction="vertical"
           size="small"
         >

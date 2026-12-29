@@ -77,7 +77,7 @@ function AvatarSection() {
             className="ov-hidden gap16"
             style={{ maxHeight: "calc(70vh - 80px)" }}
           >
-            <Container className="column bg-white ov-auto pa16 br8">
+            <Container className="column bg-surface ov-auto pa16 br8">
               <button
                 className={
                   "flex align-center grey-1 gap8 mb16 " +
@@ -169,7 +169,7 @@ function AvatarSection() {
                 Skin
               </button>
             </Container>
-            <Container className="flex-fill column ov-auto bg-white br8">
+            <Container className="flex-fill column ov-auto bg-surface br8">
               {sectionsArray[activeSection].map((obj, index) => (
                 <Container key={index}>
                   <button

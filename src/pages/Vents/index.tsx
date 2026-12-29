@@ -65,7 +65,7 @@ function VentsPage() {
         <Container className="column flex-fill gap16">
           <NewVentComponent miniVersion />
 
-          <Container className="x-fill full-center bg-white br8 gap16 pa16">
+          <Container className="x-fill full-center bg-surface br8 gap16 pa16">
             <Link className="flex-fill" to="/recent">
               <h2
                 className={
@@ -108,7 +108,7 @@ function VentsPage() {
           {(whatPage === "trending" ||
             whatPage === "trending-week" ||
             whatPage === "trending-month") && (
-            <Container className="x-fill full-center bg-white br8 gap16 pa16">
+            <Container className="x-fill full-center bg-surface br8 gap16 pa16">
               <Link to="/trending">
                 <h2
                   className={

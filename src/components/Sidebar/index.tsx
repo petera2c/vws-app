@@ -61,7 +61,7 @@ function Sidebar() {
 
   return (
     <Space
-      className="container small column ov-auto bg-white border-top pt8 px16 pb16"
+      className="container small column ov-auto bg-surface border-top pt8 px16 pb16"
       direction="vertical"
     >
       <SideBarLink
@@ -89,7 +89,7 @@ function Sidebar() {
         icon={faQuoteLeft}
         link="/quote-contest"
         pathname={pathname}
-        text="Daily Quote Contest"
+        text="Monthly Quote Contest"
       />
       <SideBarLink
         icon={faStar}
@@ -175,7 +175,7 @@ function SideBarLink({
             ))}
             {totalOnlineUsers - firstOnlineUsers.length > 0 && (
               <Container
-                className="avatar very-small blue bg-blue-2"
+                className="avatar very-small blue bg-page"
                 style={{
                   transform: `translateX(-${firstOnlineUsers.length * 28}px)`,
                 }}

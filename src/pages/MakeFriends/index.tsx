@@ -34,11 +34,11 @@ function MakeFriendsPage() {
   }, [user]);
 
   return (
-    <Page className="bg-blue-2 align-center pa16">
+    <Page className="bg-page align-center pa16">
       {!user && (
         <Container
           className={
-            "column full-center bg-white pa16 br8 " +
+            "column full-center bg-surface pa16 br8 " +
             (isMobileOrTablet ? "mx8" : "container large ")
           }
         >
@@ -52,7 +52,7 @@ function MakeFriendsPage() {
       {user && !hasUserCompletedProfile(userInfo) && (
         <Container
           className={
-            "column full-center bg-white pa16 mt16 br8 " +
+            "column full-center bg-surface pa16 mt16 br8 " +
             (isMobileOrTablet ? "mx8" : "container large ")
           }
         >
@@ -68,7 +68,7 @@ function MakeFriendsPage() {
 
       <Container
         className={
-          "column full-center bg-white pa16 mt16 br8 " +
+          "column full-center bg-surface pa16 mt16 br8 " +
           (isMobileOrTablet ? "mx8" : "container large ")
         }
       >
@@ -94,7 +94,7 @@ function MakeFriendsPage() {
           })}
         </Container>
       )}
-      <Container className="column full-center bg-white pa16 mt16 br8">
+      <Container className="column full-center bg-surface pa16 mt16 br8">
         <Container className="x-fill wrap gap16">
           <div className="x-fill">
             <p>

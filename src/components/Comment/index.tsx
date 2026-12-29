@@ -109,7 +109,7 @@ function Comment({
 
   return (
     <Container
-      className="x-fill column bg-white mt1"
+      className="x-fill column bg-surface mt1"
       style={{
         borderTopLeftRadius: commentIndex === 0 ? "8px" : "",
         borderTopRightRadius: commentIndex === 0 ? "8px" : "",

@@ -15,8 +15,8 @@ function ConfirmAlertModal({
 }) {
   return (
     <Container className="modal-container full-center normal-cursor">
-      <Container className="modal container medium column ov-auto bg-white br4">
-        <Container className="x-fill justify-center bg-grey-10 py16">
+      <Container className="modal container medium column ov-auto bg-surface br4">
+        <Container className="x-fill justify-center bg-surface-muted py16">
           <h4 className="grey-11 tac">{title}</h4>
         </Container>
         <Container className="column x-fill pa16">

@@ -30,7 +30,7 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
     <Container className="modal-container">
       <Container
         className={
-          "modal column align-center ov-auto bg-white br4 " +
+          "modal column align-center ov-auto bg-surface br4 " +
           (isMobileOrTablet ? "mx8" : "container medium")
         }
       >

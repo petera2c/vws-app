@@ -38,7 +38,7 @@ function SearchPage() {
   }, [search, isUsers]);
 
   return (
-    <Page className="align-center bg-blue-2" title={search ? search : "Search"}>
+    <Page className="align-center bg-page" title={search ? search : "Search"}>
       <Container className="gap16">
         <button
           className={

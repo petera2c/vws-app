@@ -9,6 +9,7 @@ import type { UserBasicInfo } from "../types";
 
 import Container from "../components/containers/Container";
 import LoadingHeart from "../components/views/loaders/Heart";
+import ThemeProvider from "../components/ThemeProvider";
 import { getIsMobileOrTablet } from "../util";
 
 const BirthdayModal = loadable(() => import("../components/modals/Birthday"));
@@ -173,6 +174,7 @@ function RoutesComp() {
   }, [isMounted, user]);
 
   return (
+    <ThemeProvider>
     <UserContext.Provider
       value={{
         user,
@@ -201,7 +203,7 @@ function RoutesComp() {
               {!loading && (
                 <Suspense
                   fallback={
-                    <Container className="flex-fill justify-center bg-blue-2">
+                    <Container className="flex-fill justify-center bg-page">
                       <LoadingHeart />
                     </Container>
                   }
@@ -302,6 +304,7 @@ function RoutesComp() {
         </Router>
       </OnlineUsersContext.Provider>
     </UserContext.Provider>
+    </ThemeProvider>
   );
 }
 

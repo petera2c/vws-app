@@ -253,7 +253,7 @@ function Vent({
   return (
     <Container className="x-fill">
       {vent && (
-        <Container className="x-fill column bg-white pt16 br8">
+        <Container className="x-fill column bg-surface pt16 br8">
           <Container
             className={`column border-bottom gap8 py16 px32 ${
               disablePostOnClick ? "" : "clickable"
@@ -431,7 +431,7 @@ function Vent({
                 <Container className="border-bottom px32 py16">
                   <Dropdown
                     popupRender={() => (
-                      <Container className="column bg-white shadow-2 pa8 br8">
+                      <Container className="column bg-surface shadow-2 pa8 br8">
                         <p
                           className="button-4 py8"
                           onClick={() => {
@@ -545,7 +545,7 @@ function Vent({
 
           {!searchPreviewMode && displayCommentField && (
             <Container
-              className="sticky column x-fill bg-white border-top shadow-2 br8 pa16"
+              className="sticky column x-fill bg-surface border-top shadow-2 br8 pa16"
               style={{ bottom: 0 }}
             >
               {isUserAccountNewLocal && (

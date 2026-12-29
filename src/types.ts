@@ -155,3 +155,10 @@ export type OnlineUsersContextValue = {
   setTotalOnlineUsers: Dispatch<SetStateAction<number | undefined>>;
   totalOnlineUsers: number | undefined;
 };
+
+export type ThemeContextValue = {
+  colorScheme: "light" | "dark";
+  preference: "system" | "light" | "dark";
+  resolvedTheme: "light" | "dark";
+  setPreference: (preference: "system" | "light" | "dark") => void;
+};

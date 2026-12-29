@@ -1,5 +1,9 @@
 import { createContext } from "react";
-import type { OnlineUsersContextValue, UserContextValue } from "../types";
+import type {
+  OnlineUsersContextValue,
+  ThemeContextValue,
+  UserContextValue,
+} from "../types";
 
 const OnlineUsersContext = createContext<OnlineUsersContextValue>({
   firstOnlineUsers: [],
@@ -16,4 +20,11 @@ const UserContext = createContext<UserContextValue>({
   userSubscription: undefined,
 });
 
-export { OnlineUsersContext, UserContext };
+const ThemeContext = createContext<ThemeContextValue>({
+  colorScheme: "light",
+  preference: "system",
+  resolvedTheme: "light",
+  setPreference: () => {},
+});
+
+export { OnlineUsersContext, ThemeContext, UserContext };

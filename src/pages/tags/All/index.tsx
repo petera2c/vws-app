@@ -22,7 +22,7 @@ function AllTags() {
     <Page className="br-grey-2 pt32 px16 pb16">
       <Container>
         <Container className="column flex-fill gap16">
-          <Container className="column bg-white br8 gap16 pa32">
+          <Container className="column bg-surface br8 gap16 pa32">
             <h1 className="tac lh-1">All Tag Categories</h1>
             <p className="tac">
               Click on a category to find problems just like yours
@@ -43,7 +43,7 @@ function AllTags() {
 function Tag({ tag }: { tag: VentTag }) {
   return (
     <Link
-      className="button-8 column full-center bg-white br8 gap8 pa32"
+      className="button-8 column full-center bg-surface br8 gap8 pa32"
       to={`/tags/${tag.id}`}
     >
       <h2 className="ic tac">{tag.display}</h2>

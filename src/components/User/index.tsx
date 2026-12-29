@@ -83,7 +83,7 @@ function UserComponent({
 
   return (
     <Link
-      className="button-6 flex column container twentyvw ov-hidden bg-white br8 pa16"
+      className="button-6 flex column container twentyvw ov-hidden bg-surface br8 pa16"
       to={"/profile?" + userID}
     >
       <Container className="column x-fill flex-fill gap8">
