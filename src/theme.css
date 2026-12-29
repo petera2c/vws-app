@@ -1329,6 +1329,9 @@ body {
 .sidebar-link.active {
   background-color: var(--blue-color-1);
 }
+.sidebar-link.active {
+  color: var(--main-color);
+}
 .button-5 {
   background-color: var(--white-color);
   color: var(--grey-color-1);
