@@ -14,7 +14,7 @@ export default defineConfig({
     alias: [
       {
         find: /^react-dom$/,
-        replacement: path.resolve(__dirname, "src/reactDomWithCreateRoot.ts"),
+        replacement: path.resolve(import.meta.dirname, "reactDomWithCreateRoot.ts"),
       },
     ],
   },

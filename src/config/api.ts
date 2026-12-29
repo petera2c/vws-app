@@ -1,7 +1,6 @@
 import { getAuth } from "../auth";
 import { io, type Socket } from "socket.io-client";
-
-const apiBase = "";
+import { apiBase } from "./apiBase";
 
 let socket: Socket | undefined;
 
@@ -31,7 +30,8 @@ export const apiPost = async <T>(path: string, body: unknown): Promise<T> => {
 
 export const getSocket = () => {
   if (!socket) {
-    socket = io({ path: "/socket.io" });
+    if (apiBase) socket = io(apiBase, { path: "/socket.io" });
+    else socket = io({ path: "/socket.io" });
     getAuth().onAuthStateChanged(async (user) => {
       if (!socket) return;
       if (!user) {

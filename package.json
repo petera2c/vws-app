@@ -42,6 +42,7 @@
     "dev": "concurrently --kill-others --names web,api \"vite\" \"npm --prefix server start\"",
     "server": "npm --prefix server start",
     "build": "vite build",
+    "heroku-postbuild": "npm --prefix server ci",
     "preview": "vite preview",
     "deploy": "vite build && firebase deploy"
   },

@@ -1,6 +1,5 @@
 import { getDocs, collection, orderBy, query, where } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
-import dayjs from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Quote } from "../../../types";
 
@@ -12,8 +11,7 @@ export const getQuotes = async (
     query(
       collection(db, "quotes"),
       where("is_featured", "==", true),
-      where("server_timestamp", ">", dayjs().subtract(30, "day").valueOf()),
-      orderBy("server_timestamp", "desc")
+      orderBy("like_counter", "desc")
     )
   );
 

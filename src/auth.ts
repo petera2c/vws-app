@@ -1,3 +1,5 @@
+import { apiBase } from "./config/apiBase";
+
 export type User = {
   uid: string;
   email: string | null;
@@ -71,7 +73,7 @@ const authPost = async (path: string, body: unknown, token = readToken()) => {
     "Content-Type": "application/json",
   };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(path, {
+  const response = await fetch(`${apiBase}${path}`, {
     method: "POST",
     headers,
     body: JSON.stringify(body),
@@ -115,7 +117,7 @@ const restoreSession = async () => {
     return;
   }
   try {
-    const response = await fetch("/api/auth/me", {
+    const response = await fetch(`${apiBase}/api/auth/me`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -1,1 +1,1 @@
-web: node serveApp.js
+web: npm --prefix server start

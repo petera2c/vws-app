@@ -17,17 +17,15 @@ function QuoteWinnersPage() {
   const isMounted = useIsMounted();
 
   const [quotes, setQuotes] = useState<Quote[]>([]);
-  const [thisMonthYearFormatted, setThisMonthYearFormatted] = useState<string>();
 
   useEffect(() => {
-    if (isMounted()) setThisMonthYearFormatted(dayjs().format("MMMM YYYY"));
     getQuotes(isMounted, setQuotes);
   }, [isMounted, setQuotes]);
 
   return (
     <Page className="align-center gap16 pa32">
       <Container className="column bg-white br8 gap16 pa32">
-        <h1 className="tac lh-1">{thisMonthYearFormatted} Feel Good Quotes</h1>
+        <h1 className="tac lh-1">Feel Good Quotes</h1>
         <Container className="column">
           <h2 className="fs-22 grey-1 tac">Some of our favourites :)</h2>
         </Container>

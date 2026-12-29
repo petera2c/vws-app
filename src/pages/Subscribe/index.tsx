@@ -12,6 +12,7 @@ import { Button, message } from "antd";
 import axios from "axios";
 
 import { UserContext } from "../../context";
+import { apiBase } from "../../config/apiBase";
 
 import Container from "../../components/containers/Container";
 import Page from "../../components/containers/Page";
@@ -48,7 +49,7 @@ const CheckoutForm = () => {
     }
 
     axios
-      .post("/subscribe", {
+      .post(`${apiBase}/subscribe`, {
         payment_method: paymentMethod.id,
         email: user.email,
       })

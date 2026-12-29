@@ -13,7 +13,12 @@ import {
   newId,
   queryDocs,
 } from "./docs";
-import { deleteUserData, onFollowingWrite, runDocHooks } from "./hooks";
+import {
+  deleteUserData,
+  notifyQuoteContestWinner,
+  onFollowingWrite,
+  runDocHooks,
+} from "./hooks";
 import { connectMongo } from "./mongo";
 import { emitCollection, emitDoc, emitPath, setIo } from "./realtime";
 import { canReadDoc, canReadQuery, canWriteDoc } from "./rules";
@@ -98,6 +103,10 @@ const start = async () => {
   await loadEnv();
   await connectMongo();
   await ensureAuthIndexes();
+  await notifyQuoteContestWinner();
+  setInterval(() => {
+    notifyQuoteContestWinner().catch((error) => console.error(error));
+  }, 60 * 60 * 1000);
 
   const app = express();
   app.use(cors({ origin: true, credentials: true }));
