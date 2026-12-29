@@ -25,7 +25,7 @@ function QuoteWinnersPage() {
 
   return (
     <Page className="items-center gap-8 p-4">
-      <Container className="flex-col w-full items-center gap-2">
+      <Container className="flex-col w-full items-center gap-2 pt-8">
         <h1 className="text-center leading-none">Feel Good Quotes</h1>
         <p className="text-center">Some of our favourites :)</p>
       </Container>
