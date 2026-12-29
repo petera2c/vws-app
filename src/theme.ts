@@ -36,7 +36,7 @@ const isThemePreference = (value: string): value is ThemePreference => {
 export const getThemePreference = (): ThemePreference => {
   const stored = localStorage.getItem(themePreferenceKey);
   if (stored && isThemePreference(stored)) return stored;
-  return "system";
+  return "dark";
 };
 
 export const getThemeOption = (themeId: ThemeId) => {

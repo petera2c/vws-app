@@ -21,9 +21,9 @@ const UserContext = createContext<UserContextValue>({
 });
 
 const ThemeContext = createContext<ThemeContextValue>({
-  colorScheme: "light",
-  preference: "system",
-  resolvedTheme: "light",
+  colorScheme: "dark",
+  preference: "dark",
+  resolvedTheme: "dark",
   setPreference: () => {},
 });
 

@@ -47,7 +47,7 @@ function SettingsSection() {
     if (isMounted()) setIsMobileOrTablet(getIsMobileOrTablet());
   }, [isMounted]);
 
-  if (!user?.uid || !settingsSnapshot)
+  if (!user?.uid)
     return (
       <Container
         className={
@@ -84,6 +84,10 @@ function SettingsSection() {
             </Container>
           </Container>
 
+          {!settingsSnapshot && <LoadingHeart />}
+
+          {settingsSnapshot && (
+          <>
           <Container className="column">
             <h6 className="blue bold">Master Notifications</h6>
             <Setting
@@ -241,6 +245,8 @@ function SettingsSection() {
           <p className="">
             Your private information will never be shared with anyone. Ever.
           </p>
+          </>
+          )}
         </Container>
         <SubscribeColumn slot="1120703532" />
       </Container>
