@@ -5,6 +5,7 @@ import loadable from "@loadable/component";
 import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import Message from "./message";
 
@@ -237,18 +238,16 @@ function Chat({
       </Container>
 
       <Container className="flex-col w-full flex-1 overflow-hidden px-4">
-        {!messages ||
-          ((messages && messages.length) === 0 && (
-            <h4 className="text-center">
-              The conversation has been started but no messages have been sent!
-            </h4>
-          ))}
-
         <Container
           className={
             "flex-col flex-1 overflow-auto gap-2 " + (canLoadMore ? "" : "pt-2")
           }
         >
+          {messages.length === 0 && (
+            <EmptyState>
+              The conversation has been started but no messages have been sent!
+            </EmptyState>
+          )}
           {canLoadMore && messages.length > 0 && (
             <button
               className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent p-2 mb-2 rounded"

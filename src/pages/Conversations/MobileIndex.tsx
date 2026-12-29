@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "antd";
 
 import { UserContext } from "../../context";
 import type { Conversation } from "../../types";
@@ -8,6 +9,7 @@ import StarterModal from "../../components/modals/Starter";
 
 import Page from "../../components/containers/Page";
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 
 import ConversationOption from "./ConversationOption";
 import Chat from "./chat";
@@ -77,11 +79,15 @@ function MobileConversations() {
         style={{ display: activeConversation ? "none" : "flex" }}
       >
         {conversations.length === 0 && (
-          <Link className="" to="/people-online">
-            <h1 className="cursor-pointer hover:underline text-secondary fill-secondary text-center">
-              <span className="!text-accent !fill-accent">Start</span> a conversation with someone!
-            </h1>
-          </Link>
+          <EmptyState
+            action={
+              <Link to="/people-online">
+                <Button type="primary">See who is online</Button>
+              </Link>
+            }
+          >
+            Start a conversation with someone!
+          </EmptyState>
         )}
         {conversations.map((conversation) => {
           return (
@@ -129,28 +135,42 @@ function MobileConversations() {
       {activeConversation && (
         <Container className="relative min-w-[280px] w-screen max-w-[800px] flex-col overflow-hidden flex-1 bg-surface">
           {!activeConversation && user && user.emailVerified && (
-            <Link className="text-secondary fill-secondary text-center p-8" to="/people-online">
-              <h4 className="text-center">
-                Check your messages from friends on Vent With Strangers,{" "}
-              </h4>
-              <h1 className="!text-accent !fill-accent">See Who is Online :)</h1>
-            </Link>
-          )}
-          {(!user || (user && !user.emailVerified)) && (
-            <h4
-              className="cursor-pointer hover:underline text-secondary fill-secondary text-center p-8"
-              onClick={() => {
-                if (!user) setStarterModal(true);
-                else {
-                  userSignUpProgress(user);
-                }
-              }}
+            <EmptyState
+              action={
+                <Link to="/people-online">
+                  <Button type="primary">See who is online</Button>
+                </Link>
+              }
             >
-              Check your messages from friends on Vent With Strangers,
-              <span className="!text-accent !fill-accent">
-                {user ? " verify your email!" : " get started here!"}
-              </span>
-            </h4>
+              Check your messages from friends on Vent With Strangers
+            </EmptyState>
+          )}
+          {!user && (
+            <EmptyState
+              action={
+                <Button type="primary" onClick={() => setStarterModal(true)}>
+                  Get started
+                </Button>
+              }
+            >
+              Check your messages from friends on Vent With Strangers
+            </EmptyState>
+          )}
+          {user && !user.emailVerified && (
+            <EmptyState
+              action={
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    userSignUpProgress(user);
+                  }}
+                >
+                  Verify your email
+                </Button>
+              }
+            >
+              Check your messages from friends on Vent With Strangers
+            </EmptyState>
           )}
           {user &&
             user.emailVerified &&

@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import Page from "../../components/containers/Page";
 import UserComp from "../../components/User";
 
@@ -61,7 +62,7 @@ function OnlineUsers() {
         })}
       </Container>
       {onlineUsers.length === 0 && !canLoadMoreUsers && (
-        <h4 className="font-normal">No one is online right now.</h4>
+        <EmptyState>No one is online right now.</EmptyState>
       )}
       {canLoadMoreUsers && onlineUsers.length > 0 && (
         <Button

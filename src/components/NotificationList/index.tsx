@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 import Container from "../containers/Container";
+import EmptyState from "../EmptyState";
 
 dayjs.extend(relativeTime);
 
@@ -33,9 +34,7 @@ function NotificationList({
         );
       })}
       {((notifications && notifications.length === 0) || !notifications) && (
-        <Container className="items-center justify-center">
-          <h6 className="font-normal p-4">There are no notifications to show!</h6>
-        </Container>
+        <EmptyState>There are no notifications to show!</EmptyState>
       )}
     </Container>
   );

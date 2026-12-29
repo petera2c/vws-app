@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Container from "../../../components/containers/Container";
+import EmptyState from "../../../components/EmptyState";
 import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 
@@ -32,6 +33,7 @@ function AllTags() {
             {tags.map((tag) => (
               <Tag key={tag.id} tag={tag} />
             ))}
+            {tags.length === 0 && <EmptyState>No tags found.</EmptyState>}
           </Container>
         </Container>
         <SubscribeColumn slot="3294940691" />

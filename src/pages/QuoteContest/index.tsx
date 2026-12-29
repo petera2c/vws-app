@@ -9,6 +9,7 @@ import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import Options from "../../components/Options";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
@@ -122,6 +123,9 @@ function QuoteContestPage() {
                 >
                   Load More Quotes
                 </Button>
+              )}
+              {quotes.length === 0 && !canLoadMoreQuotes && (
+                <EmptyState>No quotes yet.</EmptyState>
               )}
             </Container>
 

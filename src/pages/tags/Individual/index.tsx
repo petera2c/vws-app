@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "antd";
 
 import Container from "../../../components/containers/Container";
+import EmptyState from "../../../components/EmptyState";
 import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 import Vent from "../../../components/Vent";
@@ -54,6 +55,9 @@ function IndividualTag() {
                 ventInit={{ ...vent, id: vent.id }}
               />
             ))}
+            {vents.length === 0 && !canLoadMoreVents && (
+              <EmptyState>No vents found.</EmptyState>
+            )}
           </Container>
           {canLoadMoreVents && vents.length > 0 && (
             <Button

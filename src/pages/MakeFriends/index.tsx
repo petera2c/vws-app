@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
 import UserComp from "../../components/User";
@@ -92,6 +93,7 @@ function MakeFriendsPage() {
               />
             );
           })}
+          {matches.length === 0 && <EmptyState>No matches yet.</EmptyState>}
         </Container>
       )}
       <Container className="flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg">

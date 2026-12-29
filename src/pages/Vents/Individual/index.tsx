@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "antd";
 
 import Container from "../../../components/containers/Container";
+import EmptyState from "../../../components/EmptyState";
 import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 import Vent from "../../../components/Vent";
@@ -52,8 +54,20 @@ function VentPage() {
 
   return (
     <Page className="p-4" title={title}>
-      <Container>
-        {ventFound === false && <h4>Vent Not Found</h4>}
+      <Container className="flex-1">
+        {ventFound === false && (
+          <EmptyState
+            action={
+              <Link to="/">
+                <Button size="large" type="primary">
+                  Go Home
+                </Button>
+              </Link>
+            }
+          >
+            Vent Not Found
+          </EmptyState>
+        )}
         {ventFound !== false && ventID && (
           <Container
             className="flex-col flex-1"

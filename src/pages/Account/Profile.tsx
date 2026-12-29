@@ -21,6 +21,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Comment from "../../components/Comment";
 import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
@@ -458,7 +459,9 @@ function ProfileSection() {
                       ventInit={vent}
                     />
                   ))}
-                {vents && vents.length === 0 && <h4>No vents found.</h4>}
+                {vents && vents.length === 0 && (
+                  <EmptyState>No vents found.</EmptyState>
+                )}
               </Space>
             </InfiniteScroll>
           )}
@@ -482,7 +485,9 @@ function ProfileSection() {
                     })}
                 </Container>
               )}
-              {comments && comments.length === 0 && <h4>No comments found.</h4>}
+              {comments && comments.length === 0 && (
+                <EmptyState>No comments found.</EmptyState>
+              )}
               {canLoadMoreComments && comments.length > 0 && (
                 <Button
                   block

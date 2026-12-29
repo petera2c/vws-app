@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Space } from "antd";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import User from "../../components/User";
@@ -84,7 +85,7 @@ function SearchPage() {
             })}
           {!users && <LoadingHeart />}
           {users && users.length === 0 && (
-            <h4 className="font-normal">No users found.</h4>
+            <EmptyState>No users found.</EmptyState>
           )}
         </Container>
       )}
@@ -115,7 +116,7 @@ function SearchPage() {
           )}
           {!vents && <LoadingHeart />}
           {vents && vents.length === 0 && (
-            <h4 className="font-normal">No vents found.</h4>
+            <EmptyState>No vents found.</EmptyState>
           )}
         </Container>
       )}

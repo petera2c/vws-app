@@ -14,6 +14,7 @@ import {
 } from "./util";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import Page from "../../components/containers/Page";
 
 dayjs.extend(relativeTime);
@@ -139,6 +140,9 @@ function RewardsPage() {
                 <p>{dayjs(obj.server_timestamp).fromNow()}</p>
               </Container>
             ))}
+            {recentRewards.length === 0 && (
+              <EmptyState>No rewards yet.</EmptyState>
+            )}
           </Container>
         </Space>
       </Container>

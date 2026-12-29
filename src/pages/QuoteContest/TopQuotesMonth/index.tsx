@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import dayjs from "dayjs";
 
 import Container from "../../../components/containers/Container";
+import EmptyState from "../../../components/EmptyState";
 import Page from "../../../components/containers/Page";
 
 import {
@@ -35,6 +36,7 @@ function QuoteWinnersPage() {
         {quotes.map((quote) => (
           <QuoteDisplay key={quote.id} quote={quote} />
         ))}
+        {quotes.length === 0 && <EmptyState>No quotes yet.</EmptyState>}
       </Container>
     </Page>
   );

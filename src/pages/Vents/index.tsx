@@ -5,6 +5,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { Button, Space } from "antd";
 
 import Container from "../../components/containers/Container";
+import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import MakeAd from "../../components/MakeAd";
 import NewVentComponent from "../../components/NewVent";
@@ -146,9 +147,13 @@ function VentsPage() {
             <InfiniteScroll
               dataLength={vents.length}
               endMessage={
-                <p className="!text-primary text-center mt-4">
-                  <b>Yay! You have seen it all</b>
-                </p>
+                vents.length === 0 ? (
+                  <EmptyState>No vents found.</EmptyState>
+                ) : (
+                  <p className="!text-primary text-center mt-4">
+                    <b>Yay! You have seen it all</b>
+                  </p>
+                )
               }
               hasMore={canLoadMore}
               loader={

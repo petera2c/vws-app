@@ -149,7 +149,6 @@
   h4 {
     color: var(--text-primary);
     margin: 0;
-    text-align: left;
     font-size: var(--twenty-two-font-size);
   }
   h5 {
@@ -164,7 +163,6 @@
   p {
     color: var(--text-secondary);
     margin: 0;
-    text-align: left;
     font-size: var(--eighteen-font-size);
     font-weight: normal;
     white-space: pre-line;
@@ -176,7 +174,6 @@
   li {
     color: var(--text-secondary);
     margin: 0;
-    text-align: left;
     font-size: var(--eighteen-font-size);
     font-weight: normal;
     white-space: pre-line;

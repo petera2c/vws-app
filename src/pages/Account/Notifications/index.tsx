@@ -58,14 +58,14 @@ function NotificationsPage() {
     >
       <Container
         className={
-          "flex-col overflow-visible gap-4 " +
+          "flex-col flex-1 overflow-visible gap-4 " +
           (isMobileOrTablet ? "" : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
         }
       >
         <Container className="items-center justify-center bg-surface overflow-hidden rounded-lg p-8">
           <h1 className="font-semibold text-center">Notifications</h1>
         </Container>
-        <Container className="bg-surface overflow-hidden rounded-lg">
+        <Container className="flex-1 bg-surface overflow-hidden rounded-lg">
           <NotificationList notifications={notifications} />
         </Container>
         {canShowLoadMore && notifications.length > 0 && (
