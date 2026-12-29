@@ -10,7 +10,7 @@ import {
   Timestamp,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -19,7 +19,7 @@ import { db } from "../../config/db_init";
 import { message } from "antd";
 
 import { calculateKarma, userSignUpProgress } from "../../util";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
 import type {

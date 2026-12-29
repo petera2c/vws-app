@@ -6,7 +6,7 @@ import {
   limit,
   onSnapshot,
   query,
-} from "firebase/firestore";
+} from "./db/firestore";
 import {
   equalTo,
   get,
@@ -15,13 +15,13 @@ import {
   query as query2,
   ref,
   set,
-} from "firebase/database";
-import { getAuth, sendEmailVerification, signOut } from "firebase/auth";
+} from "./db/database";
+import { getAuth, sendEmailVerification, signOut } from "./auth";
 import { db, db2 } from "./config/db_init";
 import reactStringReplace from "react-string-replace";
 import dayjs from "dayjs";
 import { message, Modal } from "antd";
-import type { User } from "firebase/auth";
+import type { User } from "./auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
 import type {
@@ -187,16 +187,21 @@ export const getIsUserOnline = (
 ) => {
   const dbRef = ref(db2, "status/" + userID);
 
-  onValue(dbRef, (snapshot) => {
-    if (isRecentlyOnline(snapshot.val())) setIsUserOnline(snapshot.val());
-    else if (snapshot.val() && snapshot.val().state === "online")
-      setIsUserOnline({ ...snapshot.val(), state: "offline" });
-    else if (snapshot.val() && snapshot.val().state === "offline") {
-      setIsUserOnline(snapshot.val());
+  return onValue(dbRef, (snapshot) => {
+    const value = snapshot.val();
+    if (!value || typeof value !== "object") return;
+    const status: UserStatus = {};
+    if ("state" in value && typeof value.state === "string") status.state = value.state;
+    if ("index" in value && typeof value.index === "number") status.index = value.index;
+    if ("last_online" in value && typeof value.last_online === "number")
+      status.last_online = value.last_online;
+    if (isRecentlyOnline(status)) setIsUserOnline(status);
+    else if (status.state === "online")
+      setIsUserOnline({ ...status, state: "offline" });
+    else if (status.state === "offline") {
+      setIsUserOnline(status);
     }
   });
-
-  return dbRef;
 };
 
 export const getTotalOnlineUsers = (callback: (totalOnlineUsers: number) => void) => {
@@ -236,8 +241,8 @@ export const getUserAvatars = (
     snapshot.forEach((data) => {
       if (isRecentlyOnline(data.val())) {
         usersOnline.push({
-          lastOnline: data.val().index,
-          userID: data.key,
+          lastOnline: readStatusIndex(data.val()),
+          userID: data.key || undefined,
         });
       }
     });
@@ -284,9 +289,17 @@ export const hasUserBlockedUser = async (
 
 const ONLINE_WINDOW_MS = 8 * 60 * 60 * 1000;
 
-export const isRecentlyOnline = (status?: UserStatus | null) => {
-  if (!status || status.state !== "online" || !status.index) return false;
+export const isRecentlyOnline = (status?: unknown) => {
+  if (!status || typeof status !== "object") return false;
+  if (!("state" in status) || status.state !== "online") return false;
+  if (!("index" in status) || typeof status.index !== "number") return false;
   return Date.now() - status.index < ONLINE_WINDOW_MS;
+};
+
+const readStatusIndex = (status: unknown) => {
+  if (!status || typeof status !== "object") return;
+  if (!("index" in status) || typeof status.index !== "number") return;
+  return status.index;
 };
 
 export const getIsMobileOrTablet = () => window.innerWidth < 940;

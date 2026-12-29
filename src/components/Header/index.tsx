@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
-import { sendEmailVerification } from "firebase/auth";
+import { sendEmailVerification } from "../../auth";
 import { Button, Dropdown, message } from "antd";
 
 import { faBell } from "@fortawesome/free-solid-svg-icons";

@@ -18,6 +18,8 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm ci --prefix functions
       - run: npx tsc --noEmit -p functions
+      - run: npm ci --prefix server
+      - run: npx tsc --noEmit -p server
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

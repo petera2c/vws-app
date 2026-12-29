@@ -5,7 +5,7 @@ import {
   orderBy,
   query,
   startAfter,
-} from "firebase/firestore";
+} from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 
 import { getEndAtValueTimestamp } from "../../../util";

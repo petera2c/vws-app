@@ -11,10 +11,10 @@ import {
   startAfter,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { getEndAtValueTimestamp, soundNotify } from "../../util";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Notification, UserBasicInfo } from "../../types";

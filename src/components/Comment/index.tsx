@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { MentionsInput, Mention } from "react-mentions";
-import { off } from "firebase/database";
+import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 

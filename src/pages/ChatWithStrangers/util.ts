@@ -1,4 +1,4 @@
-import { doc, setDoc, Timestamp } from "firebase/firestore";
+import { doc, setDoc, Timestamp } from "../../db/firestore";
 import { db } from "../../config/db_init";
 
 export const joinQueue = async (userID: string) => {

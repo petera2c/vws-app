@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { off } from "firebase/database";
+import { off } from "../../db/database";
 import loadable from "@loadable/component";
 import { Button } from "antd";
 
@@ -8,7 +8,6 @@ import Container from "../../components/containers/Container";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import Message from "./message";
 
-import type { DatabaseReference } from "firebase/database";
 import type { Dispatch, SetStateAction } from "react";
 import type { ChatMessage, Conversation, UserBasicInfo } from "../../types";
 import {
@@ -88,7 +87,7 @@ function Chat({
 
   useEffect(() => {
     let messageListenerUnsubscribe: (() => void) | undefined;
-    let isUserTypingUnsubscribe: DatabaseReference | undefined;
+    let isUserTypingUnsubscribe: (() => void) | undefined;
 
     setIsMobileOrTablet(getIsMobileOrTablet());
     setCanLoadMore(true);

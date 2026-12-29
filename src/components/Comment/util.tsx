@@ -7,10 +7,10 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { message } from "antd";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { Comment, IsMounted } from "../../types";
 

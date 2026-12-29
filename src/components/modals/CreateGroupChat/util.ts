@@ -4,7 +4,7 @@ import {
   doc,
   Timestamp,
   updateDoc,
-} from "firebase/firestore";
+} from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 import type { NavigateFunction } from "react-router-dom";
 import type { Conversation, UserBasicInfo } from "../../../types";

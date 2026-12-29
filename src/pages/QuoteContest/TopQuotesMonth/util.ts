@@ -1,4 +1,4 @@
-import { getDocs, collection, orderBy, query, where } from "firebase/firestore";
+import { getDocs, collection, orderBy, query, where } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 import dayjs from "dayjs";
 import type { Dispatch, SetStateAction } from "react";

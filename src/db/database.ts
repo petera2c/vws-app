@@ -1,0 +1,186 @@
+import { apiPost, getSocket } from "../config/api";
+
+export const db2 = {};
+
+export type DatabaseReference = {
+  path: string;
+};
+
+type Snapshot = {
+  val: () => unknown;
+  key: string | null;
+  forEach: (callback: (child: Snapshot) => void) => void;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+const makeSnapshot = (path: string, value: unknown): Snapshot => {
+  const parts = path.split("/").filter(Boolean);
+  return {
+    val: () => value,
+    key: parts[parts.length - 1] || null,
+    forEach: (callback) => {
+      if (!isRecord(value)) return;
+      for (const [key, child] of Object.entries(value)) {
+        callback(makeSnapshot(`${path}/${key}`, child));
+      }
+    },
+  };
+};
+
+type QueryRef = {
+  path: string;
+  filters: Array<{ type: string; value?: unknown; field?: string }>;
+};
+
+export const ref = (_db: unknown, path: string): DatabaseReference => ({ path });
+
+export const get = async (reference: DatabaseReference | QueryRef) => {
+  const path = reference.path;
+  const result = await apiPost<{ value: unknown }>("/api/rtdb/get", { path });
+  let value = result.value;
+  if ("filters" in reference && isRecord(value)) {
+    value = applyQuery(value, reference);
+  }
+  return makeSnapshot(path, value);
+};
+
+export const query = (
+  reference: DatabaseReference,
+  ...filters: Array<{ type: string; value?: unknown; field?: string }>
+): QueryRef => ({
+  path: reference.path,
+  filters,
+});
+
+export const orderByChild = (field: string) => ({ type: "orderByChild", field });
+export const orderByKey = () => ({ type: "orderByKey" });
+export const equalTo = (value: unknown) => ({ type: "equalTo", value });
+export const limitToLast = (value: number) => ({ type: "limitToLast", value });
+export const limitToFirst = (value: number) => ({ type: "limitToFirst", value });
+export const startAfter = (value: unknown) => ({ type: "startAfter", value });
+export const endAt = (value: unknown, key?: string) => ({
+  type: "endAt",
+  value,
+  key,
+});
+
+const applyQuery = (
+  value: Record<string, unknown>,
+  queryRef: QueryRef
+) => {
+  let entries = Object.entries(value);
+  const order = queryRef.filters.find(
+    (filter) => filter.type === "orderByChild" || filter.type === "orderByKey"
+  );
+  const equal = queryRef.filters.find((filter) => filter.type === "equalTo");
+  const start = queryRef.filters.find((filter) => filter.type === "startAfter");
+  const end = queryRef.filters.find((filter) => filter.type === "endAt");
+  const last = queryRef.filters.find((filter) => filter.type === "limitToLast");
+  const first = queryRef.filters.find((filter) => filter.type === "limitToFirst");
+
+  if (equal) {
+    entries = entries.filter(([, child]) => {
+      if (order?.field && isRecord(child)) return child[order.field] === equal.value;
+      return child === equal.value;
+    });
+  }
+
+  entries.sort((a, b) => {
+    if (order?.type === "orderByChild" && order.field) {
+      const aValue = isRecord(a[1]) ? a[1][order.field] : a[1];
+      const bValue = isRecord(b[1]) ? b[1][order.field] : b[1];
+      if (aValue === bValue) return a[0] < b[0] ? -1 : 1;
+      if (typeof aValue === "number" && typeof bValue === "number")
+        return aValue < bValue ? -1 : 1;
+      return String(aValue) < String(bValue) ? -1 : 1;
+    }
+    return a[0] < b[0] ? -1 : 1;
+  });
+
+  if (start?.value !== undefined) {
+    entries = entries.filter(([key]) => key > String(start.value));
+  }
+  if (end?.value !== undefined) {
+    entries = entries.filter(([, child]) => {
+      const childValue =
+        isRecord(child) && order?.field ? child[order.field] : child;
+      if (typeof childValue === "number" && typeof end.value === "number")
+        return childValue <= end.value;
+      return String(childValue) <= String(end.value);
+    });
+  }
+  if (typeof last?.value === "number") entries = entries.slice(-last.value);
+  if (typeof first?.value === "number") entries = entries.slice(0, first.value);
+
+  return Object.fromEntries(entries);
+};
+
+export const set = async (reference: DatabaseReference, value: unknown) => {
+  await apiPost("/api/rtdb/set", { path: reference.path, value });
+};
+
+export const update = async (
+  reference: DatabaseReference,
+  value: Record<string, unknown>
+) => {
+  await apiPost("/api/rtdb/update", { path: reference.path, value });
+};
+
+export const serverTimestamp = () => Date.now();
+
+export const onValue = (
+  reference: DatabaseReference,
+  callback: (snapshot: Snapshot) => void
+) => {
+  const socket = getSocket();
+  const load = async () => {
+    if (reference.path === ".info/connected") {
+      callback(makeSnapshot(reference.path, socket.connected));
+      return;
+    }
+    const snapshot = await get(reference);
+    callback(snapshot);
+  };
+  const onPath = (payload: { path: string }) => {
+    if (
+      payload.path === reference.path ||
+      reference.path.startsWith(payload.path) ||
+      payload.path.startsWith(reference.path)
+    )
+      load();
+  };
+
+  if (reference.path === ".info/connected") {
+    socket.on("connect", load);
+    socket.on("disconnect", load);
+    load();
+    return () => {
+      socket.off("connect", load);
+      socket.off("disconnect", load);
+    };
+  }
+
+  socket.emit("subscribePath", { path: reference.path });
+  socket.on("path", onPath);
+  load();
+  return () => {
+    socket.emit("unsubscribePath", { path: reference.path });
+    socket.off("path", onPath);
+  };
+};
+
+export const off = (reference?: DatabaseReference | (() => void)) => {
+  if (typeof reference === "function") reference();
+};
+
+export const onDisconnect = (reference: DatabaseReference) => ({
+  set: async (value: unknown) => {
+    const socket = getSocket();
+    const handler = () => {
+      set(reference, value);
+    };
+    socket.on("disconnect", handler);
+  },
+});

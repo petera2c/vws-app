@@ -12,32 +12,37 @@ type ContainerProps = {
   testMode?: boolean;
 };
 
-const Container = ({
-  children,
-  className,
-  forwardedRef2,
-  id,
-  onClick,
-  onMouseLeave,
-  onScroll,
-  style,
-  testMode,
-}: ContainerProps) => {
-  if (testMode) className += " test-mode";
+const Container = React.forwardRef<HTMLDivElement, ContainerProps>(
+  (
+    {
+      children,
+      className,
+      forwardedRef2,
+      id,
+      onClick,
+      onMouseLeave,
+      onScroll,
+      style,
+      testMode,
+    },
+    ref
+  ) => {
+    if (testMode) className += " test-mode";
 
-  return (
-    <div
-      className={`main-container light-scrollbar ${className}`}
-      id={id}
-      onClick={onClick}
-      onMouseLeave={onMouseLeave}
-      onScroll={onScroll}
-      ref={forwardedRef2}
-      style={style}
-    >
-      {children}
-    </div>
-  );
-};
+    return (
+      <div
+        className={`main-container light-scrollbar ${className}`}
+        id={id}
+        onClick={onClick}
+        onMouseLeave={onMouseLeave}
+        onScroll={onScroll}
+        ref={ref || forwardedRef2}
+        style={style}
+      >
+        {children}
+      </div>
+    );
+  }
+);
 
 export default Container;

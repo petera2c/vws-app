@@ -11,7 +11,7 @@ import {
   startAfter,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import {
   get,
   limitToFirst,
@@ -20,21 +20,21 @@ import {
   query as query2,
   set,
   startAfter as startAfter2,
-} from "firebase/database";
+} from "../../db/database";
 import {
   getAuth,
   sendEmailVerification,
   updateEmail,
   updatePassword,
   updateProfile,
-} from "firebase/auth";
+} from "../../auth";
 
 import { db, db2 } from "../../config/db_init";
 
 import { message } from "antd";
 
 import { displayNameErrors, getEndAtValueTimestamp } from "../../util";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
 import type { Comment, IsMounted, UserBasicInfo, Vent } from "../../types";
@@ -94,8 +94,13 @@ export const getBlockedUsers = async (
   if (!isMounted()) return;
 
   let newBlockedUsers: string[] = [];
+  const blocked = snapshot.val();
+  if (!blocked || typeof blocked !== "object") {
+    setCanLoadMore(false);
+    return;
+  }
 
-  for (let index in snapshot.val()) {
+  for (let index in blocked) {
     if (index === "0" && blockedUsers && blockedUsers.length > 0) continue;
     newBlockedUsers.push(index);
   }
@@ -125,7 +130,7 @@ export const getIsFollowing = async (
     ref(db2, "following/" + userID + "/" + userIDToFollow)
   );
 
-  if (isMounted()) setIsFollowing(isFollowingDoc.val());
+  if (isMounted()) setIsFollowing(Boolean(isFollowingDoc.val()));
 };
 
 export const getUser = async (
@@ -268,13 +273,13 @@ export const updateUser = async (
 
   if (
     birthdayChanged ||
-    userInfo.bio !== bio ||
+    (userInfo.bio || "") !== (bio || "") ||
     userInfo.education !== education ||
-    userInfo.gender !== gender ||
+    (userInfo.gender || "") !== (gender || "") ||
     userInfo.kids !== kids ||
     userInfo.partying !== partying ||
     userInfo.politics !== politics ||
-    userInfo.pronouns !== pronouns ||
+    (userInfo.pronouns || "") !== (pronouns || "") ||
     userInfo.religion !== religion
   ) {
     if (gender && gender.length > 15)
@@ -286,11 +291,16 @@ export const updateUser = async (
 
     changesFound = true;
 
-    if (education === undefined) deleteAccountField("education", user.uid);
-    if (kids === undefined) deleteAccountField("kids", user.uid);
-    if (partying === undefined) deleteAccountField("partying", user.uid);
-    if (politics === undefined) deleteAccountField("politics", user.uid);
-    if (religion === undefined) deleteAccountField("religion", user.uid);
+    if (education === undefined && userInfo.education !== undefined)
+      deleteAccountField("education", user.uid);
+    if (kids === undefined && userInfo.kids !== undefined)
+      deleteAccountField("kids", user.uid);
+    if (partying === undefined && userInfo.partying !== undefined)
+      deleteAccountField("partying", user.uid);
+    if (politics === undefined && userInfo.politics !== undefined)
+      deleteAccountField("politics", user.uid);
+    if (religion === undefined && userInfo.religion !== undefined)
+      deleteAccountField("religion", user.uid);
 
     setDoc(
       doc(db, "users_info", user.uid),

@@ -9,14 +9,14 @@ import {
   Timestamp,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../db/firestore";
 import {
   onDisconnect,
   onValue,
   ref,
   serverTimestamp,
   set,
-} from "firebase/database";
+} from "../db/database";
 import { db, db2 } from "../config/db_init";
 import dayjs from "dayjs";
 import type { Dispatch, SetStateAction } from "react";

@@ -13,14 +13,14 @@ import {
   Timestamp,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import { db } from "../../config/db_init";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { message } from "antd";
 
 import { getEndAtValueTimestamp } from "../../util";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Quote } from "../../types";
 
@@ -195,7 +195,7 @@ export const saveQuote = async (
       value: quote,
     });
 
-    const newQuoteDoc = await getDoc(newQuote);
+    const newQuoteDoc = await getDoc(doc(db, "quotes", newQuote.id));
 
     message.success("Quote saved!");
 

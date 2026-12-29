@@ -34,11 +34,13 @@
     "react-string-replace": "^1.1.1",
     "react-textarea-autosize": "^8.5.9",
     "react-usestateref": "^1.0.8",
+    "socket.io-client": "^4.8.1",
     "universal-cookie": "^8.0.1"
   },
   "scripts": {
     "start": "vite",
-    "dev": "npm --prefix functions run build && concurrently --kill-others --names web,functions \"vite\" \"firebase emulators:start --only functions --project vent-with-strangers-2acc6\"",
+    "dev": "concurrently --kill-others --names web,api \"vite\" \"npm --prefix server start\"",
+    "server": "npm --prefix server start",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && firebase deploy"

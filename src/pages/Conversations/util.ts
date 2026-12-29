@@ -15,7 +15,7 @@ import {
   Timestamp,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import {
   get,
   onValue,
@@ -23,7 +23,7 @@ import {
   serverTimestamp,
   set,
   update,
-} from "firebase/database";
+} from "../../db/database";
 import { db, db2 } from "../../config/db_init";
 
 import { message } from "antd";
@@ -34,7 +34,6 @@ import {
 } from "../../util";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
-import type { DatabaseReference } from "firebase/database";
 import type { ChatMessage, Conversation, IsMounted } from "../../types";
 
 export const conversationListener = (
@@ -136,7 +135,8 @@ export const getIsChatMuted = (
   userID: string
 ) => {
   get(ref(db2, "muted/" + conversationID + "/" + userID)).then((doc) => {
-    if (isMounted()) setIsMuted(doc.val());
+    const value = doc.val();
+    if (isMounted()) setIsMuted(typeof value === "boolean" ? value : undefined);
   });
 };
 
@@ -150,13 +150,13 @@ export const isUserTypingListener = (
   setShowPartnerIsTyping: Dispatch<SetStateAction<boolean>>,
   userID: string
 ) => {
-  let dbRef: DatabaseReference;
   if (partnerID) {
-    dbRef = ref(db2, "is_typing/" + conversationID + "/" + partnerID);
+    const dbRef = ref(db2, "is_typing/" + conversationID + "/" + partnerID);
 
-    onValue(dbRef, (snapshot) => {
+    return onValue(dbRef, (snapshot) => {
       if (isMounted()) {
-        if (isTimestampWithinSeconds(snapshot.val())) {
+        const typingAt = snapshot.val();
+        if (typeof typingAt === "number" && isTimestampWithinSeconds(typingAt)) {
           setShowPartnerIsTyping(true);
           setTimeout(scrollToBottom, 800);
 
@@ -172,14 +172,16 @@ export const isUserTypingListener = (
       }
     });
   } else {
-    dbRef = ref(db2, "is_typing/" + conversationID);
+    const dbRef = ref(db2, "is_typing/" + conversationID);
 
-    onValue(dbRef, (snapshot) => {
+    return onValue(dbRef, (snapshot) => {
       if (isMounted()) {
         const test = snapshot.val();
+        if (!test || typeof test !== "object") return;
         for (let index in test) {
           if (index === userID) continue;
-          if (isTimestampWithinSeconds(test[index])) {
+          const typingAt = Object.entries(test).find(([key]) => key === index)?.[1];
+          if (typeof typingAt === "number" && isTimestampWithinSeconds(typingAt)) {
             setNumberOfUsersTyping((currentArray) => {
               if (currentArray.findIndex((userID) => userID === index) !== -1)
                 return currentArray;
@@ -207,8 +209,6 @@ export const isUserTypingListener = (
       }
     });
   }
-
-  return dbRef;
 };
 
 export const isTimestampWithinSeconds = (timestamp: number) => {
@@ -233,8 +233,8 @@ export const messageListener = (
         first = false;
       } else if (querySnapshot.docs && querySnapshot.docs[0]) {
         if (
-          querySnapshot.docChanges()[0].type === "added" ||
-          querySnapshot.docChanges()[0].type === "removed"
+          querySnapshot.docChanges()[0]?.type === "added" ||
+          querySnapshot.docChanges()[0]?.type === "removed"
         ) {
           if (isMounted()) {
             console.log(querySnapshot.docs[0].data().body);

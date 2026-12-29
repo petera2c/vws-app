@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { off } from "firebase/database";
+import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import loadable from "@loadable/component";
@@ -17,7 +17,6 @@ import ConfirmAlertModal from "../../components/modals/ConfirmAlert";
 import Container from "../../components/containers/Container";
 import KarmaBadge from "../../components/views/KarmaBadge";
 
-import type { DatabaseReference } from "firebase/database";
 import type { Conversation, UserBasicInfo } from "../../types";
 import {
   blockUser,
@@ -294,7 +293,7 @@ function DisplayOnlineAndName({
   const [isUserOnline, setIsUserOnline] = useState(false);
 
   useEffect(() => {
-    let isUserOnlineSubscribe: DatabaseReference | undefined;
+    let isUserOnlineSubscribe: (() => void) | undefined;
 
     if (!chatName)
       isUserOnlineSubscribe = getIsUserOnline((isUserOnlineObj) => {

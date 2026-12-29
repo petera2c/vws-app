@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, updateDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
-import { useDocument } from "react-firebase-hooks/firestore";
+import { useDocument } from "../../db/useDocument";
 import { Button, message } from "antd";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";

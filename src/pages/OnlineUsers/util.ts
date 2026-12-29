@@ -1,4 +1,4 @@
-import { equalTo, get, orderByChild, query, ref } from "firebase/database";
+import { equalTo, get, orderByChild, query, ref } from "../../db/database";
 import { isRecentlyOnline } from "../../util";
 import { db2 } from "../../config/db_init";
 import type { Dispatch, SetStateAction } from "react";
@@ -17,10 +17,11 @@ export const getOnlineUsers = (
       let usersArray: OnlineUser[] = [];
 
       snapshot.forEach((data) => {
-        if (isRecentlyOnline(data.val())) {
+        const value = data.val();
+        if (isRecentlyOnline(value) && value && typeof value === "object" && "index" in value && typeof value.index === "number") {
           usersArray.push({
-            lastOnline: data.val().index,
-            userID: data.key,
+            lastOnline: value.index,
+            userID: data.key || undefined,
           });
         }
       });

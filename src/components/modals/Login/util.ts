@@ -1,4 +1,4 @@
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { getAuth, signInWithEmailAndPassword } from "../../../auth";
 
 import type { Dispatch, SetStateAction } from "react";
 

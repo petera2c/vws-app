@@ -7,7 +7,7 @@ import {
   orderBy,
   query,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import { db } from "../../config/db_init";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Reward } from "../../types";

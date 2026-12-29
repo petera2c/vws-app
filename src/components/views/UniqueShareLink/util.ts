@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 
 import type { Dispatch, SetStateAction } from "react";

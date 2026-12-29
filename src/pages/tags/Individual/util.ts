@@ -6,7 +6,7 @@ import {
   query,
   startAfter,
   where,
-} from "firebase/firestore";
+} from "../../../db/firestore";
 
 import { db } from "../../../config/db_init";
 

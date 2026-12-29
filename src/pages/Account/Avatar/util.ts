@@ -1,4 +1,4 @@
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, updateDoc } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 import { message } from "antd";
 import type { Dispatch, SetStateAction } from "react";

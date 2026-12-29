@@ -1,4 +1,4 @@
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
 import type { UserBasicInfo } from "../../types";
 
@@ -19,16 +19,21 @@ export const getUserMatches = async (
 
   if (!authorDoc.exists()) return;
 
+  const matches = authorDoc.data()?.matches;
+  if (!Array.isArray(matches)) return;
+
   let counter = 0;
   let userMatchesWithInfo: UserBasicInfo[] = [];
 
-  for (let index in authorDoc.data().matches) {
+  for (let index in matches) {
     counter++;
+    const matchID = matches[index];
+    if (typeof matchID !== "string") continue;
 
-    getDoc(doc(db, "users_info", authorDoc.data().matches[index])).then(
+    getDoc(doc(db, "users_info", matchID)).then(
       (infoDoc) => {
         getDoc(
-          doc(db, "users_display_name", authorDoc.data().matches[index])
+          doc(db, "users_display_name", matchID)
         ).then((displayDoc) => {
           counter--;
 

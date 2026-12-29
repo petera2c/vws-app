@@ -7,7 +7,7 @@ import {
   query,
   startAfter,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import {
   endAt,
   get,
@@ -15,14 +15,13 @@ import {
   orderByChild,
   query as query2,
   ref,
-} from "firebase/database";
+} from "../../db/database";
 import { db, db2 } from "../../config/db_init";
 import { getEndAtValueTimestamp } from "../../util";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Vent } from "../../types";
-import type { DataSnapshot } from "firebase/database";
-import type { QuerySnapshot, DocumentData } from "firebase/firestore";
+import type { DocumentSnapshot } from "../../db/firestore";
 
 export const getVents = async (
   isMounted: IsMounted,
@@ -34,8 +33,8 @@ export const getVents = async (
 ) => {
   let startAt = getEndAtValueTimestamp(vents);
 
-  let snapshot: QuerySnapshot<DocumentData> | { docs: QuerySnapshot<DocumentData>["docs"] } | undefined;
-  let snapshotRTDB: DataSnapshot | undefined;
+  let snapshot: { docs: DocumentSnapshot[] } | undefined;
+  let snapshotRTDB: Awaited<ReturnType<typeof get>> | undefined;
   if (whatPage === "recent") {
     snapshot = await getDocs(
       query(
@@ -92,9 +91,15 @@ export const getVents = async (
     let newVents: Vent[] = [];
 
     snapshotRTDB.forEach((data) => {
+      const value = data.val();
+      let serverTimestamp: number | undefined;
+      if (value && typeof value === "object" && "server_timestamp" in value) {
+        const stamp = (value as { server_timestamp?: unknown }).server_timestamp;
+        if (typeof stamp === "number") serverTimestamp = stamp;
+      }
       newVents.unshift({
-        id: data.key,
-        server_timestamp: data.val().server_timestamp,
+        id: data.key || undefined,
+        server_timestamp: serverTimestamp,
       });
     });
 
@@ -173,8 +178,8 @@ export const newVentListener = (
         first = false;
       } else if (querySnapshot.docs && querySnapshot.docs[0]) {
         if (
-          querySnapshot.docChanges()[0].type === "added" ||
-          querySnapshot.docChanges()[0].type === "removed"
+          querySnapshot.docChanges()[0]?.type === "added" ||
+          querySnapshot.docChanges()[0]?.type === "removed"
         ) {
           if (isMounted())
             setWaitingVents((vents) => [

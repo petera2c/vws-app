@@ -6,7 +6,7 @@ import Container from "../../containers/Container";
 import { useIsMounted } from "../../../util";
 import { createShareLink, getSecondUID } from "./util";
 
-import type { User } from "firebase/auth";
+import type { User } from "../../../auth";
 
 function UniqueShareLink({ user }: { user?: User }) {
   const isMounted = useIsMounted();

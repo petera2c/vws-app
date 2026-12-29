@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { off } from "firebase/database";
+import { off } from "../../../db/database";
 import loadable from "@loadable/component";
 import { Divider, message } from "antd";
 
@@ -12,7 +12,6 @@ import KarmaBadge from "../../views/KarmaBadge";
 
 import { UserContext } from "../../../context";
 import type { Dispatch, SetStateAction } from "react";
-import type { DatabaseReference } from "firebase/database";
 import type { UserBasicInfo } from "../../../types";
 
 import { getIsUserOnline, getUserBasicInfo, useIsMounted } from "../../../util";
@@ -316,7 +315,7 @@ function DisplayExistingUser({
   const [isUserOnline, setIsUserOnline] = useState(false);
 
   useEffect(() => {
-    let isUserOnlineSubscribe: DatabaseReference | undefined;
+    let isUserOnlineSubscribe: (() => void) | undefined;
 
     isUserOnlineSubscribe = getIsUserOnline((isUserOnlineObj) => {
       if (isUserOnlineObj && isUserOnlineObj.state && isMounted()) {

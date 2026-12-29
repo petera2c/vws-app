@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import loadable from "@loadable/component";
 import { useIdleTimer } from "react-idle-timer";
 
-import { getAuth, onAuthStateChanged, type User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, type User } from "../auth";
 import { OnlineUsersContext, UserContext } from "../context";
 import type { UserBasicInfo } from "../types";
 
@@ -25,6 +25,7 @@ const PrivacyPolicyPage = React.lazy(() => import("./Basic/PrivacyPolicy"));
 const RulesPage = React.lazy(() => import("./Basic/Rules"));
 const SiteInfoPage = React.lazy(() => import("./Basic/SiteInfo"));
 const VerifiedEmailPage = React.lazy(() => import("./Basic/VerifiedEmail"));
+const ResetPasswordPage = React.lazy(() => import("./Basic/ResetPassword"));
 
 const AccountPage = React.lazy(() => import("./Account/Account"));
 const AvatarPage = React.lazy(() => import("./Account/Avatar"));
@@ -278,6 +279,10 @@ function RoutesComp() {
                     <Route
                       path="verified-email"
                       element={<VerifiedEmailPage />}
+                    />
+                    <Route
+                      path="reset-password"
+                      element={<ResetPasswordPage />}
                     />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>

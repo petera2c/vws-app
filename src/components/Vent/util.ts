@@ -13,7 +13,7 @@ import {
   startAfter,
   Timestamp,
   where,
-} from "firebase/firestore";
+} from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { message } from "antd";
 
@@ -22,7 +22,7 @@ import {
   getEndAtValueTimestampAsc,
   userSignUpProgress,
 } from "../../util";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
 import type { Comment, IsMounted, UserBasicInfo, Vent } from "../../types";
@@ -161,8 +161,8 @@ export const newVentCommentListener = (
         first = false;
       } else if (querySnapshot.docs && querySnapshot.docs[0]) {
         if (
-          querySnapshot.docChanges()[0].type === "added" ||
-          querySnapshot.docChanges()[0].type === "removed"
+          querySnapshot.docChanges()[0]?.type === "added" ||
+          querySnapshot.docChanges()[0]?.type === "removed"
         ) {
           if (isMounted()) {
             if (querySnapshot.docs[0].data().userID === userID)

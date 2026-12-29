@@ -2,8 +2,9 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   sendEmailVerification,
-} from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+} from "../../../auth";
+import { doc, setDoc } from "../../../db/firestore";
+import { apiPost } from "../../../config/api";
 import { db } from "../../../config/db_init";
 import dayjs from "dayjs";
 import { message } from "antd";
@@ -42,6 +43,7 @@ export const signUp = (
   createUserWithEmailAndPassword(getAuth(), email.replace(/ /g, ""), password)
     .then(async (res) => {
       if (res.user) {
+        await apiPost("/api/setupUser", {});
         await setDoc(doc(db, "users_display_name", res.user.uid), {
           server_timestamp: dayjs(res.user.metadata.creationTime).valueOf(),
           displayName,

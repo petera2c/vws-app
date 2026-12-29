@@ -1,5 +1,5 @@
-import type { User } from "firebase/auth";
-import type { DocumentData, QueryDocumentSnapshot } from "firebase/firestore";
+import type { User } from "./auth";
+import type { QueryDocumentSnapshot } from "./db/firestore";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 export type Avatar = {
   accessoriesType?: string;
@@ -45,7 +45,7 @@ export type UserBasicInfo = {
 };
 
 export type PaginatedItem = {
-  doc?: QueryDocumentSnapshot<DocumentData>;
+  doc?: QueryDocumentSnapshot;
   id?: string;
   useToPaginate?: boolean;
 };

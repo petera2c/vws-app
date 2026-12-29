@@ -1,0 +1,332 @@
+import { createServer } from "http";
+import cors from "cors";
+import express from "express";
+import { Server } from "socket.io";
+import { readAuthUser, verifyIdToken } from "./auth";
+import { addAuthRoutes } from "./authRoutes";
+import { deleteAccount, ensureAuthIndexes } from "./authUsers";
+import {
+  applyWrite,
+  deleteDoc,
+  getDoc,
+  getRawDoc,
+  newId,
+  queryDocs,
+} from "./docs";
+import { deleteUserData, onFollowingWrite, runDocHooks } from "./hooks";
+import { connectMongo } from "./mongo";
+import { emitCollection, emitDoc, emitPath, setIo } from "./realtime";
+import { canReadDoc, canReadQuery, canWriteDoc } from "./rules";
+import { readPath, updatePath, writePath } from "./rtdb";
+import type { DocData, QueryFilter, QueryOrder, QueryRequest } from "./types";
+
+const isQueryOp = (value: string): value is QueryFilter["op"] =>
+  value === "==" ||
+  value === "!=" ||
+  value === ">" ||
+  value === ">=" ||
+  value === "<" ||
+  value === "<=" ||
+  value === "array-contains" ||
+  value === "in";
+
+const readRecord = (value: unknown): DocData => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const next: DocData = {};
+  for (const [key, item] of Object.entries(value)) next[key] = item;
+  return next;
+};
+
+const readQuery = (value: unknown): QueryRequest => {
+  const body = readRecord(value);
+  const filters: QueryFilter[] = [];
+  const orderBy: QueryOrder[] = [];
+  if (Array.isArray(body.filters)) {
+    for (const item of body.filters) {
+      const filter = readRecord(item);
+      if (
+        typeof filter.field === "string" &&
+        typeof filter.op === "string" &&
+        isQueryOp(filter.op)
+      )
+        filters.push({
+          field: filter.field,
+          op: filter.op,
+          value: filter.value,
+        });
+    }
+  }
+  if (Array.isArray(body.orderBy)) {
+    for (const item of body.orderBy) {
+      const order = readRecord(item);
+      if (typeof order.field === "string")
+        orderBy.push({
+          field: order.field,
+          direction: order.direction === "desc" ? "desc" : "asc",
+        });
+    }
+  }
+  return {
+    collection: String(body.collection || ""),
+    filters,
+    orderBy,
+    limit: typeof body.limit === "number" ? body.limit : undefined,
+    startAfter: Array.isArray(body.startAfter) ? body.startAfter : undefined,
+  };
+};
+
+const loadEnv = async () => {
+  try {
+    process.loadEnvFile?.(".env.local");
+  } catch {
+    try {
+      process.loadEnvFile?.("../.env.local");
+    } catch {
+      // The process can still start if MONGODB_URI is already set.
+    }
+  }
+};
+
+const stripId = (doc: DocData | null) => {
+  if (!doc) return null;
+  const { id, ...data } = doc;
+  void id;
+  return data;
+};
+
+const start = async () => {
+  await loadEnv();
+  await connectMongo();
+  await ensureAuthIndexes();
+
+  const app = express();
+  app.use(cors({ origin: true, credentials: true }));
+  app.use(express.json({ limit: "2mb" }));
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ ok: true });
+  });
+
+  addAuthRoutes(app);
+
+  app.post("/api/getDoc", async (req, res) => {
+    const user = await readAuthUser(req);
+    const collection = String(req.body.collection || "");
+    const id = String(req.body.id || "");
+    const raw = await getRawDoc(collection, id);
+    const data = raw ? stripId({ id: raw._id, ...raw, _id: undefined }) : null;
+    if (!raw) {
+      if (!(await canReadQuery(collection, user)) && !user)
+        return res.status(403).json({ error: "forbidden" });
+      return res.json({ doc: null });
+    }
+    const allowed = await canReadDoc(collection, id, data, user);
+    if (!allowed) return res.status(403).json({ error: "forbidden" });
+    res.json({ doc: await getDoc(collection, id) });
+  });
+
+  app.post("/api/query", async (req, res) => {
+    const user = await readAuthUser(req);
+    const request = readQuery(req.body);
+    if (!(await canReadQuery(request.collection, user)))
+      return res.status(403).json({ error: "forbidden" });
+    const docs = await queryDocs(request);
+    const visible = [];
+    for (const doc of docs) {
+      if (!doc) continue;
+      const { id, ...data } = doc;
+      if (await canReadDoc(request.collection, String(id), data, user))
+        visible.push(doc);
+    }
+    res.json({ docs: visible });
+  });
+
+  app.post("/api/setDoc", async (req, res) => {
+    const user = await readAuthUser(req);
+    const collection = String(req.body.collection || "");
+    const id = String(req.body.id || newId());
+    const data = readRecord(req.body.data);
+    const merge = Boolean(req.body.merge);
+    const beforeRaw = await getRawDoc(collection, id);
+    const before = beforeRaw ? stripId({ id: beforeRaw._id, ...beforeRaw }) : null;
+    const after = merge && before ? { ...before, ...data } : data;
+    if (!(await canWriteDoc(collection, id, before, after, user)))
+      return res.status(403).json({ error: "forbidden" });
+    const doc = await applyWrite(collection, id, data, merge || Boolean(before));
+    await runDocHooks(collection, id, before, stripId(doc));
+    await emitDoc(collection, id);
+    emitCollection(collection);
+    res.json({ doc: await getDoc(collection, id) });
+  });
+
+  app.post("/api/addDoc", async (req, res) => {
+    req.body.id = newId();
+    req.body.merge = false;
+    const user = await readAuthUser(req);
+    const collection = String(req.body.collection || "");
+    const id = String(req.body.id);
+    const data = readRecord(req.body.data);
+    if (!(await canWriteDoc(collection, id, null, data, user)))
+      return res.status(403).json({ error: "forbidden" });
+    await applyWrite(collection, id, data, false);
+    await runDocHooks(collection, id, null, data);
+    await emitDoc(collection, id);
+    emitCollection(collection);
+    res.json({ doc: await getDoc(collection, id) });
+  });
+
+  app.post("/api/updateDoc", async (req, res) => {
+    const user = await readAuthUser(req);
+    const collection = String(req.body.collection || "");
+    const id = String(req.body.id || "");
+    const data = readRecord(req.body.data);
+    const beforeRaw = await getRawDoc(collection, id);
+    if (!beforeRaw) return res.status(404).json({ error: "missing" });
+    const before = stripId({ id: beforeRaw._id, ...beforeRaw });
+    const after = { ...(before || {}), ...data };
+    if (!(await canWriteDoc(collection, id, before, after, user)))
+      return res.status(403).json({ error: "forbidden" });
+    await applyWrite(collection, id, data, true);
+    const next = await getDoc(collection, id);
+    await runDocHooks(collection, id, before, stripId(next));
+    await emitDoc(collection, id);
+    emitCollection(collection);
+    res.json({ doc: next });
+  });
+
+  app.post("/api/deleteDoc", async (req, res) => {
+    const user = await readAuthUser(req);
+    const collection = String(req.body.collection || "");
+    const id = String(req.body.id || "");
+    const beforeRaw = await getRawDoc(collection, id);
+    const before = beforeRaw ? stripId({ id: beforeRaw._id, ...beforeRaw }) : null;
+    if (!(await canWriteDoc(collection, id, before, null, user)))
+      return res.status(403).json({ error: "forbidden" });
+    await deleteDoc(collection, id);
+    await runDocHooks(collection, id, before, null);
+    await emitDoc(collection, id);
+    emitCollection(collection);
+    res.json({ ok: true });
+  });
+
+  app.post("/api/rtdb/get", async (req, res) => {
+    const path = String(req.body.path || "");
+    res.json({ value: await readPath(path) });
+  });
+
+  app.post("/api/rtdb/set", async (req, res) => {
+    const user = await readAuthUser(req);
+    const path = String(req.body.path || "");
+    const value = req.body.value;
+    const parts = path.split("/").filter(Boolean);
+    if (!user) return res.status(403).json({ error: "forbidden" });
+    if (parts[0] === "status" && parts[1] !== user.uid)
+      return res.status(403).json({ error: "forbidden" });
+    if (parts[0] === "following" && parts[1] !== user.uid)
+      return res.status(403).json({ error: "forbidden" });
+    if (parts[0] === "block_check_new" && parts[1] !== user.uid)
+      return res.status(403).json({ error: "forbidden" });
+    if (parts[0] === "is_typing" && parts[2] && parts[2] !== user.uid)
+      return res.status(403).json({ error: "forbidden" });
+    if (parts[0] === "muted" && parts[2] !== user.uid)
+      return res.status(403).json({ error: "forbidden" });
+
+    const beforeFollowing =
+      parts[0] === "following" && parts[2]
+        ? await readPath(path)
+        : undefined;
+    await writePath(path, value);
+    if (parts[0] === "following" && parts[1] && parts[2]) {
+      await onFollowingWrite(parts[1], parts[2], Boolean(value));
+    }
+    await emitPath(path, await readPath(path));
+    void beforeFollowing;
+    res.json({ ok: true, value: await readPath(path) });
+  });
+
+  app.post("/api/rtdb/update", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!user) return res.status(403).json({ error: "forbidden" });
+    const path = String(req.body.path || "");
+    await updatePath(path, readRecord(req.body.value));
+    await emitPath(path, await readPath(path));
+    res.json({ ok: true });
+  });
+
+  app.post("/api/setupUser", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!user) return res.status(403).json({ error: "forbidden" });
+    const { newUserSetup } = await import("./hooks");
+    await newUserSetup(user.uid);
+    res.json({ ok: true });
+  });
+
+  app.post("/api/deleteAccount", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!user) return res.status(403).json({ error: "forbidden" });
+    await deleteUserData(user.uid);
+    await deleteAccount(user.uid);
+    res.json({ ok: true });
+  });
+
+  app.post("/subscribe", (_req, res) => {
+    res.status(503).send({
+      message: "Subscriptions are unavailable right now.",
+      success: false,
+    });
+  });
+
+  const httpServer = createServer(app);
+  const io = new Server(httpServer, { cors: { origin: true } });
+  setIo(io);
+
+  io.on("connection", (socket) => {
+    socket.on("auth", async (token: string) => {
+      try {
+        const user = await verifyIdToken(token);
+        socket.data.uid = user.uid;
+      } catch {
+        socket.data.uid = undefined;
+      }
+    });
+
+    socket.on("subscribeDoc", ({ collection, id }) => {
+      socket.join(`doc:${collection}:${id}`);
+    });
+    socket.on("unsubscribeDoc", ({ collection, id }) => {
+      socket.leave(`doc:${collection}:${id}`);
+    });
+    socket.on("subscribeCol", ({ collection }) => {
+      socket.join(`col:${collection}`);
+    });
+    socket.on("unsubscribeCol", ({ collection }) => {
+      socket.leave(`col:${collection}`);
+    });
+    socket.on("subscribePath", ({ path }) => {
+      socket.join(`path:${path}`);
+    });
+    socket.on("unsubscribePath", ({ path }) => {
+      socket.leave(`path:${path}`);
+    });
+
+    socket.on("disconnect", async () => {
+      const uid = socket.data.uid;
+      if (!uid) return;
+      await writePath(`status/${uid}`, {
+        last_online: Date.now(),
+        state: "offline",
+      });
+      await emitPath(`status/${uid}`, await readPath(`status/${uid}`));
+    });
+  });
+
+  const port = Number(process.env.PORT || 4000);
+  httpServer.listen(port, () => {
+    console.log(`Mongo API listening on ${port}`);
+  });
+};
+
+start().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

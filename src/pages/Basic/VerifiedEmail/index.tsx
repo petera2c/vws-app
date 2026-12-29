@@ -15,9 +15,15 @@ function VerifiedEmail() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!search) return;
+    if (!search) {
+      setErrorMessage("This verification link is missing a code.");
+      return;
+    }
     const oobMatch = /oobCode=([^&]+)/.exec(search);
-    if (!oobMatch?.[1]) return;
+    if (!oobMatch?.[1]) {
+      setErrorMessage("This verification link is missing a code.");
+      return;
+    }
     const oobCode = oobMatch[1];
 
     handleVerifyEmail(navigate, oobCode, setErrorMessage, setVerifiedSuccessly);

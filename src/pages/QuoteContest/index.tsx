@@ -15,7 +15,7 @@ import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
-import type { User } from "firebase/auth";
+import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { Quote } from "../../types";
 

@@ -1,4 +1,4 @@
-import { applyActionCode, getAuth } from "firebase/auth";
+import { applyActionCode, getAuth } from "../../../auth";
 
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
