@@ -32,7 +32,7 @@ function QuoteWinnersPage() {
         </Container>
       </Container>
 
-      <Container className="justify-center w-full flex shrink-0 flex-wrap gap-4">
+      <Container className="justify-center items-start w-full flex shrink-0 flex-wrap gap-4">
         {quotes.map((quote) => (
           <QuoteDisplay key={quote.id} quote={quote} />
         ))}
@@ -55,7 +55,7 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
-    <Container className="flex-col w-full bg-surface rounded-lg gap-2 p-4">
+    <Container className="flex-col w-fit max-w-[280px] bg-surface rounded-lg gap-2 p-4">
       <p className="italic !text-primary text-xl text-center">
         "{capitolizeFirstChar(quote.value)}"
       </p>

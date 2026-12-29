@@ -5,7 +5,6 @@ import dayjs from "dayjs";
 import { Button, message } from "antd";
 
 import { faCircleChevronUp } from "@fortawesome/free-solid-svg-icons";
-import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -183,7 +182,7 @@ function QuoteContestPage() {
                 size="large"
                 type="primary"
               >
-                Submit My Quote
+                Submit
               </Button>
             </Container>
           </Container>
@@ -251,90 +250,85 @@ function Quote({
   if (isContentBlocked) return <div />;
 
   return (
-    <Container className={"py-4 " + (isLast ? "" : "border-b border-line [&.active]:border-accent")}>
-      <Container className="flex-1 items-center gap-4">
-        <FontAwesomeIcon className="!text-accent !fill-accent" icon={faQuoteLeft} size="3x" />
-        <Container className="flex-col flex-1 items-center gap-2">
-          <p className="italic text-center">{quote.value}</p>
-          <Link to={"/profile?" + quote.userID}>
-            <p className="!text-accent !fill-accent text-center">
-              - {capitolizeFirstChar(author.displayName)}
-            </p>
-          </Link>
-        </Container>
+    <Container
+      className={
+        "relative items-center justify-center py-4 " +
+        (isLast ? "" : "border-b border-line [&.active]:border-accent")
+      }
+    >
+      <Container className="flex-col w-full items-center gap-1 px-16">
+        <p className="italic !text-primary text-[22px] text-center">"{quote.value}"</p>
+        <Link to={"/profile?" + quote.userID}>
+          <p className="cursor-pointer text-secondary hover:text-accent text-xl text-center">
+            - {capitolizeFirstChar(author.displayName)}
+          </p>
+        </Link>
       </Container>
-      <Container className="gap-2">
-        <Container className="items-end">
+      <Container className="absolute right-0 items-center gap-2">
+        {user && (
+          <Options
+            canUserInteractFunction={
+              userSignUpProgress(user, true)
+                ? () => {
+                    const userInteractionIssues = userSignUpProgress(user);
+
+                    if (userInteractionIssues) {
+                      if (userInteractionIssues === "NSI")
+                        return setStarterModal(true);
+                    }
+                  }
+                : false
+            }
+            deleteFunction={(quoteID) =>
+              deleteQuote(
+                quoteID,
+                setCanUserCreateQuote,
+                setQuoteID,
+                setQuotes
+              )
+            }
+            editFunction={() => {
+              setQuoteID(quote.id);
+              setMyQuote(quote.value);
+            }}
+            objectID={quote.id}
+            objectUserID={quote.userID}
+            reportFunction={(option) => {
+              reportQuote(option, quote.id, user.uid);
+            }}
+            userID={user.uid}
+          />
+        )}
+        <Container
+          className="cursor-pointer items-center gap-1"
+          onClick={async () => {
+            const userInteractionIssues = userSignUpProgress(user);
+
+            if (userInteractionIssues) {
+              if (userInteractionIssues === "NSI") setStarterModal(true);
+              return;
+            }
+
+            await likeOrUnlikeQuote(Boolean(hasLiked), quote, user);
+
+            await getHasUserLikedQuote(quote.id, setHasLiked, user.uid);
+
+            quote.like_counter = Math.max(quote.like_counter || 0, 0);
+            if (hasLiked)
+              quote.like_counter = Math.max(quote.like_counter - 1, 0);
+            else quote.like_counter++;
+
+            setQuote({ ...quote });
+          }}
+        >
+          <FontAwesomeIcon
+            className={`text-secondary hover:text-accent ${hasLiked ? "!text-accent !fill-accent" : "text-muted"}`}
+            icon={faCircleChevronUp}
+            size="2x"
+          />
           <h4 className="text-muted" style={{ lineHeight: 1.1 }}>
             {Math.max(quote.like_counter || 0, 0)}
           </h4>
-        </Container>
-
-        <Container
-          className={
-            "flex-col items-center gap-1 " +
-            (user ? "justify-between " : "justify-end")
-          }
-        >
-          {user && (
-            <Options
-              canUserInteractFunction={
-                userSignUpProgress(user, true)
-                  ? () => {
-                      const userInteractionIssues = userSignUpProgress(user);
-
-                      if (userInteractionIssues) {
-                        if (userInteractionIssues === "NSI")
-                          return setStarterModal(true);
-                      }
-                    }
-                  : false
-              }
-              deleteFunction={(quoteID) =>
-                deleteQuote(
-                  quoteID,
-                  setCanUserCreateQuote,
-                  setQuoteID,
-                  setQuotes
-                )
-              }
-              editFunction={() => {
-                setQuoteID(quote.id);
-                setMyQuote(quote.value);
-              }}
-              objectID={quote.id}
-              objectUserID={quote.userID}
-              reportFunction={(option) => {
-                reportQuote(option, quote.id, user.uid);
-              }}
-              userID={user.uid}
-            />
-          )}
-
-          <FontAwesomeIcon
-            className={`cursor-pointer text-secondary hover:text-accent ${hasLiked ? "!text-accent !fill-accent" : "text-muted"}`}
-            icon={faCircleChevronUp}
-            onClick={async () => {
-              const userInteractionIssues = userSignUpProgress(user);
-
-              if (userInteractionIssues) {
-                if (userInteractionIssues === "NSI") setStarterModal(true);
-                return;
-              }
-
-              await likeOrUnlikeQuote(Boolean(hasLiked), quote, user);
-
-              await getHasUserLikedQuote(quote.id, setHasLiked, user.uid);
-
-              quote.like_counter = Math.max(quote.like_counter || 0, 0);
-              if (hasLiked)
-                quote.like_counter = Math.max(quote.like_counter - 1, 0);
-              else quote.like_counter++;
-
-              setQuote({ ...quote });
-            }}
-            size="2x"
-          />
         </Container>
       </Container>
     </Container>
