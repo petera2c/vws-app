@@ -54,14 +54,29 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
   let algorithm = antdTheme.defaultAlgorithm;
   if (colorScheme === "dark") algorithm = antdTheme.darkAlgorithm;
 
+  const token = useMemo(() => {
+    let colorBgBase = readThemeToken("--bg-surface") || "#fff";
+    if (colorScheme === "dark")
+      colorBgBase = readThemeToken("--bg-page") || "#121a22";
+
+    return {
+      colorPrimary: readThemeToken("--bg-accent") || "#2096f2",
+      colorBgBase,
+      colorTextBase: readThemeToken("--text-primary") || "#3a4046",
+      colorError: readThemeToken("--danger") || "#f44336",
+      colorBgContainer: readThemeToken("--bg-surface") || "#fff",
+      colorBgElevated: readThemeToken("--bg-surface") || "#fff",
+      colorBorder: readThemeToken("--border") || "#e1e6ea",
+      colorText: readThemeToken("--text-primary") || "#3a4046",
+    };
+  }, [colorScheme, resolvedTheme]);
+
   return (
     <ThemeContext.Provider value={value}>
       <ConfigProvider
         theme={{
           algorithm,
-          token: {
-            colorPrimary: readThemeToken("--accent") || "#2096f2",
-          },
+          token,
         }}
       >
         <App component={false}>{children}</App>
