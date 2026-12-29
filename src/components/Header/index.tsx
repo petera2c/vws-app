@@ -208,12 +208,9 @@ function Header() {
               </button>
             )}
             {!user && (
-              <button
-                className="white blue-fade px32 py8 br4"
-                onClick={() => setActiveModal("signUp")}
-              >
+              <Button onClick={() => setActiveModal("signUp")} type="primary">
                 Sign Up
-              </button>
+              </Button>
             )}
             {user && (
               <Container className="align-center gap16">
