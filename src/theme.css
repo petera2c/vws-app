@@ -86,7 +86,7 @@
   --thirty-two-font-size: 32px;
   --forty-font-size: 40px;
 
-  --font-theme: "Nunito Sans";
+  --font-theme: "Nunito Sans", sans-serif;
 }
 
 [data-theme="dark"] {
