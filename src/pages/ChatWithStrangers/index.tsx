@@ -356,40 +356,41 @@ function ChatWithStrangersPage() {
                 </button>
               )}
             </Container>
-            <Container className="w-full flex-col gap-2">
-              <Container className="w-full flex-col bg-page rounded-lg p-3 min-h-[120px] max-h-[180px] overflow-auto">
-                {chatMessages.map((chatMessage, index) => (
-                  <p
-                    className={
-                      chatMessage.fromSelf ? "text-accent" : "text-primary"
-                    }
-                    key={index}
-                  >
-                    {chatMessage.text}
-                  </p>
-                ))}
+            {callStatus === "inCall" && (
+              <Container className="w-full flex-col gap-2">
+                <Container className="w-full flex-col bg-page rounded-lg p-3 min-h-[120px] max-h-[180px] overflow-auto">
+                  {chatMessages.map((chatMessage, index) => (
+                    <p
+                      className={
+                        chatMessage.fromSelf ? "text-accent" : "text-primary"
+                      }
+                      key={index}
+                    >
+                      {chatMessage.text}
+                    </p>
+                  ))}
+                </Container>
+                <Container className="w-full gap-2">
+                  <input
+                    className="flex-1 border border-line rounded-lg px-3 py-2 bg-surface text-primary"
+                    onChange={(event) => setChatInput(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter") return;
+                      const text = chatInput.trim();
+                      if (!text) return;
+                      sendVideoChat(text);
+                      setChatMessages((messages) => [
+                        ...messages,
+                        { fromSelf: true, text },
+                      ]);
+                      setChatInput("");
+                    }}
+                    placeholder="Type a message"
+                    value={chatInput}
+                  />
+                </Container>
               </Container>
-              <Container className="w-full gap-2">
-                <input
-                  className="flex-1 border border-line rounded-lg px-3 py-2 bg-surface text-primary"
-                  disabled={callStatus !== "inCall"}
-                  onChange={(event) => setChatInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    const text = chatInput.trim();
-                    if (!text) return;
-                    sendVideoChat(text);
-                    setChatMessages((messages) => [
-                      ...messages,
-                      { fromSelf: true, text },
-                    ]);
-                    setChatInput("");
-                  }}
-                  placeholder="Type a message"
-                  value={chatInput}
-                />
-              </Container>
-            </Container>
+            )}
           </Container>
         </Container>
         <SubscribeColumn slot="1591936277" />
