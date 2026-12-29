@@ -1,12 +1,5 @@
 import React, { useCallback, useEffect, useRef } from "react";
-import {
-  collection,
-  doc,
-  getDoc,
-  limit,
-  onSnapshot,
-  query,
-} from "./db/firestore";
+import { doc, getDoc } from "./db/firestore";
 import {
   equalTo,
   get,
@@ -57,24 +50,6 @@ export const capitolizeFirstLetterOfEachWord = (string: string) => {
   return string
     .toLowerCase()
     .replace(/(^\w{1})|(\s{1}\w{1})/g, (match: string) => match.toUpperCase());
-};
-
-export const chatQueueEmptyListener = (
-  isMounted: IsMounted,
-  setQueueLength: Dispatch<SetStateAction<number>>
-) => {
-  const unsubscribe = onSnapshot(
-    query(collection(db, "chat_queue"), limit(10)),
-    (snapshot) => {
-      if (!isMounted()) return;
-
-      if (snapshot.docs && snapshot.docs.length > 0)
-        setQueueLength(snapshot.docs.length);
-      else setQueueLength(-1);
-    }
-  );
-
-  return unsubscribe;
 };
 
 export const combineObjectWithID = <T extends { id?: string }>(

@@ -17,8 +17,8 @@ import Container from "../containers/Container";
 import { OnlineUsersContext } from "../../context";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import type { UserBasicInfo } from "../../types";
+import { videoWaitingListener } from "../../pages/ChatWithStrangers/util";
 import {
-  chatQueueEmptyListener,
   getTotalOnlineUsers,
   getUserAvatars,
   isPageActive,
@@ -41,15 +41,12 @@ function Sidebar() {
     setTotalOnlineUsers,
   } = useContext(OnlineUsersContext);
 
-  const [queueLength, setQueueLength] = useState(-1);
+  const [waitingCount, setWaitingCount] = useState(0);
 
   useEffect(() => {
-    let chatQueueListenerUnsubscribe: (() => void) | undefined;
-
-    chatQueueListenerUnsubscribe = chatQueueEmptyListener(
-      isMounted,
-      setQueueLength
-    );
+    const unsubscribeWaiting = videoWaitingListener((count) => {
+      if (isMounted()) setWaitingCount(count);
+    });
 
     getTotalOnlineUsers((totalOnlineUsers) => {
       if (isMounted()) {
@@ -58,7 +55,7 @@ function Sidebar() {
       }
     });
     return () => {
-      if (chatQueueListenerUnsubscribe) chatQueueListenerUnsubscribe();
+      unsubscribeWaiting();
     };
   }, [isMounted, setFirstOnlineUsers, setTotalOnlineUsers]);
 
@@ -85,8 +82,7 @@ function Sidebar() {
         link="/chat-with-strangers"
         pathname={pathname}
         text={
-          "Chat With Strangers" +
-          (queueLength === -1 ? "" : ` (${queueLength})`)
+          "Video Chat" + (waitingCount > 0 ? ` (${waitingCount})` : "")
         }
       />
       <SideBarLink

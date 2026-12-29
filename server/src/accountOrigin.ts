@@ -6,12 +6,12 @@ const firstForwardedIp = (value: string | string[] | undefined) => {
   return "";
 };
 
-const cleanIp = (value: string) => {
+export const cleanIp = (value: string) => {
   if (value.startsWith("::ffff:")) return value.slice(7);
   return value;
 };
 
-const isPrivateIp = (ip: string) => {
+export const isPrivateIp = (ip: string) => {
   if (ip === "127.0.0.1" || ip === "::1") return true;
   if (ip.startsWith("10.") || ip.startsWith("192.168.") || ip.startsWith("fc") || ip.startsWith("fd"))
     return true;

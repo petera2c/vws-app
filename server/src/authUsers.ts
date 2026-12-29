@@ -15,6 +15,7 @@ export type AuthAccount = {
   resetExpires?: number;
   ip?: string;
   country?: string;
+  banned?: boolean;
 };
 
 const accounts = () => getDb().collection<AuthAccount>("auth_users");

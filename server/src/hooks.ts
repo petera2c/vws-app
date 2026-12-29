@@ -9,6 +9,7 @@ import {
 } from "./docs";
 import { readPath, writePath } from "./rtdb";
 import { emitCollection, emitDoc, emitPath } from "./realtime";
+import { recordUserReport } from "./bans";
 import type { DocData } from "./types";
 
 const now = () => Date.now();
@@ -335,6 +336,7 @@ export const onVentReportCreated = async (id: string) => {
   const vent = await getRawDoc("vents", ventID);
   if (typeof vent?.userID === "string") {
     await incrementField("users_display_name", vent.userID, "karma", -30);
+    await recordUserReport(userID, vent.userID, "vent");
     await setDocFields("admin_notifications", newId(), {
       ventID,
       user_that_reported: userID,
@@ -426,6 +428,7 @@ export const onCommentReportCreated = async (id: string, data: DocData) => {
   const comment = await getRawDoc("comments", commentID);
   if (typeof comment?.userID === "string") {
     await incrementField("users_display_name", comment.userID, "karma", -30);
+    await recordUserReport(userID, comment.userID, "comment");
     await setDocFields("admin_notifications", newId(), {
       commentID,
       user_that_reported: userID,
@@ -681,6 +684,7 @@ export const onQuoteReportCreated = async (id: string) => {
   const quote = await getRawDoc("quotes", quoteID);
   if (typeof quote?.userID === "string") {
     await incrementField("users_display_name", quote.userID, "karma", -30);
+    await recordUserReport(userID, quote.userID, "quote");
     await setDocFields("admin_notifications", newId(), {
       quoteID,
       user_that_reported: userID,
@@ -828,7 +832,6 @@ export const runDocHooks = async (
   if (collection === "comment_likes") await onCommentLikeWrite(id, before, after);
   if (collection === "comment_reports" && after && !before)
     await onCommentReportCreated(id, after);
-  if (collection === "chat_queue") await onChatQueueWrite(id, after);
   if (collection === "conversations") await onConversationWrite(id, before, after);
   if (collection === "messages" && after && !before && after.conversationID)
     await onMessageCreated(String(after.conversationID), after);

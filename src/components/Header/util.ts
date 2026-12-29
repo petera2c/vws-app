@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   limit,
@@ -183,24 +182,6 @@ export const howCompleteIsUserProfile = (
   if (userBasicInfo.avatar) percentage += 0.125;
 
   setMissingAccountPercentage(percentage);
-};
-
-export const isUserInQueueListener = (
-  isMounted: IsMounted,
-  setIsUserInQueue: Dispatch<SetStateAction<boolean>>,
-  userID: string
-) => {
-  const unsubscribe = onSnapshot(doc(db, "chat_queue", userID), (doc) => {
-    if (doc.data() && doc.data().userID === userID && isMounted())
-      setIsUserInQueue(true);
-    else if (isMounted()) setIsUserInQueue(false);
-  });
-
-  return unsubscribe;
-};
-
-export const leaveQueue = async (userID: string) => {
-  await deleteDoc(doc(db, "chat_queue", userID));
 };
 
 export const readNotifications = (

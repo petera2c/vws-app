@@ -21,10 +21,10 @@ export const getMetaData = (page: string, search: string) => {
     title = "Avatar";
   } else if (page === "/chat-with-strangers") {
     description =
-      "Chat anonymously with great strangers. Our site is free of bullies, bots and perverts. Everything is 100% free and no credit card is required.";
+      "Video chat anonymously with strangers. Our site is free of bullies, bots and perverts. Everything is 100% free and no credit card is required.";
     keywords =
-      "vent with someone,anonymously chat,random chat,vent chat,chat rooms,chat with strangers";
-    title = "Chat With Strangers";
+      "vent with someone,anonymously chat,random chat,video chat,chat rooms,chat with strangers";
+    title = "Video Chat With Strangers";
   } else if (page === "/chat") {
     description = "Your inbox.";
     keywords = "";

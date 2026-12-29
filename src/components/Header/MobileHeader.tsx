@@ -30,8 +30,8 @@ import StarterModal from "../modals/Starter";
 
 import { ThemeContext, UserContext, OnlineUsersContext } from "../../context";
 
+import { videoWaitingListener } from "../../pages/ChatWithStrangers/util";
 import {
-  chatQueueEmptyListener,
   getTotalOnlineUsers,
   getUserAvatars,
   isPageActive,
@@ -42,8 +42,6 @@ import {
   conversationsListener,
   newNotificationsListener,
   getUnreadConversations,
-  isUserInQueueListener,
-  leaveQueue,
   readNotifications,
   resetUnreadConversationCount,
 } from "./util";
@@ -63,11 +61,10 @@ function Header() {
   const { colorScheme } = useContext(ThemeContext);
 
   const [accountSectionActive, setAccountSectionActive] = useState(false);
-  const [isUserInQueue, setIsUserInQueue, isUserInQueueRef] = useState<boolean>();
   const [mobileHeaderActive, setMobileHeaderActive] = useState(false);
   const [notificationCounter, setNotificationCounter] = useState(0);
   const [notifications, setNotifications] = useState([]);
-  const [queueLength, setQueueLength] = useState(-1);
+  const [waitingCount, setWaitingCount] = useState(0);
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(
     false
   );
@@ -81,16 +78,13 @@ function Header() {
   );
 
   useEffect(() => {
-    let chatQueueListenerUnsubscribe: (() => void) | undefined;
     let conversationsUnsubscribe: (() => void) | undefined;
-    let isUserInQueueUnsubscribe: (() => void) | undefined;
     let newConversationsListenerUnsubscribe: (() => void) | undefined;
     let newNotificationsListenerUnsubscribe: (() => void) | undefined;
 
-    chatQueueListenerUnsubscribe = chatQueueEmptyListener(
-      isMounted,
-      setQueueLength
-    );
+    const unsubscribeWaiting = videoWaitingListener((count) => {
+      if (isMounted()) setWaitingCount(count);
+    });
     getTotalOnlineUsers((totalOnlineUsers) => {
       if (isMounted()) {
         setTotalOnlineUsers(totalOnlineUsers);
@@ -107,11 +101,6 @@ function Header() {
         );
 
       conversationsUnsubscribe = conversationsListener(navigate, user.uid);
-      isUserInQueueUnsubscribe = isUserInQueueListener(
-        isMounted,
-        setIsUserInQueue,
-        user.uid
-      );
 
       newConversationsListenerUnsubscribe = getUnreadConversations(
         isMounted,
@@ -130,7 +119,6 @@ function Header() {
 
     const cleanup = () => {
       if (conversationsUnsubscribe) conversationsUnsubscribe();
-      if (user && isUserInQueueRef.current) leaveQueue(user.uid);
 
       window.removeEventListener("beforeunload", cleanup);
     };
@@ -139,8 +127,7 @@ function Header() {
 
     return () => {
       cleanup();
-      if (chatQueueListenerUnsubscribe) chatQueueListenerUnsubscribe();
-      if (isUserInQueueUnsubscribe) isUserInQueueUnsubscribe();
+      unsubscribeWaiting();
       if (newNotificationsListenerUnsubscribe)
         newNotificationsListenerUnsubscribe();
       if (newConversationsListenerUnsubscribe)
@@ -148,11 +135,9 @@ function Header() {
     };
   }, [
     isMounted,
-    isUserInQueueRef,
     navigate,
     pathname,
     setFirstOnlineUsers,
-    setIsUserInQueue,
     setTotalOnlineUsers,
     unreadConversationsCount,
     user,
@@ -401,8 +386,7 @@ function Header() {
             >
               <FontAwesomeIcon className="mr-2" icon={faComments} />
               <p className="!text-inherit">
-                {"Chat With Strangers" +
-                  (queueLength === -1 ? "" : ` (${queueLength})`)}
+                {"Video Chat" + (waitingCount > 0 ? ` (${waitingCount})` : "")}
               </p>
             </Link>
             <Link
@@ -457,18 +441,6 @@ function Header() {
             </Space>
           )}
         </Space>
-      )}
-      {user && isUserInQueue && (
-        <Container className="w-full items-center justify-center bg-surface border-t border-line [&.active]:border-accent gap-2 py-2 px-4">
-          <p>You are in queue to chat with a stranger</p>
-          <Button
-            onClick={() => leaveQueue(user.uid)}
-            size="large"
-            type="primary"
-          >
-            Leave Queue
-          </Button>
-        </Container>
       )}
       {user && !user.emailVerified && (
         <Container className="w-full items-center justify-center bg-page px-4">

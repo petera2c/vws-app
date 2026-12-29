@@ -33,6 +33,7 @@ export const verifyIdToken = async (token: string): Promise<AuthUser> => {
   if (!payload.sub) throw new Error("Token is missing a user id");
   const account = await findAccountById(payload.sub);
   if (!account) throw new Error("Account is missing");
+  if (account.banned) throw new Error("Account is banned");
   return { uid: account._id };
 };
 

@@ -25,6 +25,7 @@ import {
 import { connectMongo } from "./mongo";
 import { emitCollection, emitDoc, emitPath, setIo } from "./realtime";
 import { canReadDoc, canReadQuery, canWriteDoc } from "./rules";
+import { attachVideoChat, readIceServers } from "./videoChat";
 import { readPath, updatePath, writePath } from "./rtdb";
 import type { DocData, QueryFilter, QueryOrder, QueryRequest } from "./types";
 
@@ -266,6 +267,12 @@ const start = async () => {
     res.json({ ok: true });
   });
 
+  app.post("/api/video/ice", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!user) return res.status(403).json({ error: "forbidden" });
+    res.json({ iceServers: readIceServers() });
+  });
+
   app.post("/api/setupUser", async (req, res) => {
     const user = await readAuthUser(req);
     if (!user) return res.status(403).json({ error: "forbidden" });
@@ -303,6 +310,7 @@ const start = async () => {
   const httpServer = createServer(app);
   const io = new Server(httpServer, { cors: { origin: true } });
   setIo(io);
+  attachVideoChat(io);
 
   io.on("connection", (socket) => {
     socket.on("auth", async (token: string) => {

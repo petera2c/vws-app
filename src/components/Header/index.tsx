@@ -25,8 +25,6 @@ import {
   newNotificationsListener,
   getNotifications,
   getUnreadConversations,
-  isUserInQueueListener,
-  leaveQueue,
   readNotifications,
   resetUnreadConversationCount,
 } from "./util";
@@ -46,7 +44,6 @@ function Header() {
   const { colorScheme } = useContext(ThemeContext);
 
   const [activeModal, setActiveModal] = useState("");
-  const [isUserInQueue, setIsUserInQueue, isUserInQueueRef] = useState<boolean>();
   const [notificationCounter, setNotificationCounter] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [showFeedbackContainer, setShowFeedbackContainer] = useState(false);
@@ -60,7 +57,6 @@ function Header() {
 
   useEffect(() => {
     let conversationsUnsubscribe: (() => void) | undefined;
-    let isUserInQueueUnsubscribe: (() => void) | undefined;
     let newConversationsListenerUnsubscribe: (() => void) | undefined;
     let newNotificationsListenerUnsubscribe: (() => void) | undefined;
 
@@ -82,11 +78,6 @@ function Header() {
       );
 
       conversationsUnsubscribe = conversationsListener(navigate, user.uid);
-      isUserInQueueUnsubscribe = isUserInQueueListener(
-        isMounted,
-        setIsUserInQueue,
-        user.uid
-      );
       newConversationsListenerUnsubscribe = getUnreadConversations(
         isMounted,
         pathname.substring(0, 7) === "/search",
@@ -106,7 +97,6 @@ function Header() {
       if (newNotificationsListenerUnsubscribe)
         newNotificationsListenerUnsubscribe();
       if (conversationsUnsubscribe) conversationsUnsubscribe();
-      if (user && isUserInQueueRef.current) leaveQueue(user.uid);
 
       window.removeEventListener("beforeunload", cleanup);
     };
@@ -115,13 +105,12 @@ function Header() {
 
     return () => {
       cleanup();
-      if (isUserInQueueUnsubscribe) isUserInQueueUnsubscribe();
       if (newConversationsListenerUnsubscribe)
         newConversationsListenerUnsubscribe();
       if (newNotificationsListenerUnsubscribe)
         newNotificationsListenerUnsubscribe();
     };
-  }, [isMounted, isUserInQueueRef, navigate, pathname, setIsUserInQueue, user]);
+  }, [isMounted, navigate, pathname, user]);
 
   return (
     <Container className="flex-col w-full">
@@ -340,14 +329,6 @@ function Header() {
           setActiveModal={setActiveModal}
         />
       </Container>
-      {user && isUserInQueue && (
-        <Container className="w-full items-center justify-center bg-surface border-t border-line [&.active]:border-accent gap-2 py-2">
-          <p>You are in queue to chat with a stranger</p>
-          <Button onClick={() => leaveQueue(user.uid)} size="large" type="link">
-            Leave Queue
-          </Button>
-        </Container>
-      )}
       {user && !user.emailVerified && (
         <Container className="w-full items-center justify-center bg-page px-4">
           <h4 className="text-center mr-4">Please verify your email address!</h4>

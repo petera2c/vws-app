@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import type { Express, Request, Response } from "express";
 import { readAccountOrigin } from "./accountOrigin";
+import { isIpBanned } from "./bans";
 import { publicUser, readAccount, signUserToken } from "./auth";
 import {
   findAccountByEmail,
@@ -70,6 +71,8 @@ export const addAuthRoutes = (app: Express) => {
 
     const uid = randomBytes(14).toString("hex");
     const origin = await readAccountOrigin(req);
+    if (await isIpBanned(origin.ip))
+      return res.status(403).json({ error: "This account is banned" });
     await insertAccount({
       _id: uid,
       email,
@@ -90,6 +93,9 @@ export const addAuthRoutes = (app: Express) => {
     const account = await findAccountByEmail(email);
     if (!account || !(await passwordMatches(password, account)))
       return res.status(400).json({ error: "Invalid email or password" });
+    const origin = await readAccountOrigin(req);
+    if (account.banned || (await isIpBanned(origin.ip)))
+      return res.status(403).json({ error: "This account is banned" });
 
     if (!account.passwordHash) {
       await updateAccount(account._id, {
@@ -99,7 +105,6 @@ export const addAuthRoutes = (app: Express) => {
       });
     }
     if (!account.ip) {
-      const origin = await readAccountOrigin(req);
       await updateAccount(account._id, {
         ip: origin.ip,
         country: origin.country,
