@@ -32,7 +32,7 @@ function QuoteWinnersPage() {
 
       <Container className="flex-col w-full gap-8">
         {getQuoteRows(quotes).map((quoteRow) => (
-          <Container className="w-full flex-wrap items-start gap-8" key={quoteRow[0].id}>
+          <Container className="w-full items-start gap-8" key={quoteRow[0].id}>
             {quoteRow.map((quote) => (
               <QuoteDisplay key={quote.id} quote={quote} />
             ))}
@@ -57,15 +57,15 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
-    <Container className="flex-col grow min-w-[min(100%,280px)] basis-auto bg-surface rounded-lg gap-4 p-8">
+    <Container className="flex-col flex-1 min-w-0 bg-surface rounded-lg gap-4 p-8">
       <p className="italic !text-primary text-xl text-center leading-relaxed break-words">
         "{capitolizeFirstChar(quote.value)}"
       </p>
-      <Container className="w-full min-w-0 flex-wrap items-center justify-between gap-4">
-        <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0 break-words" to={"/profile?" + quote.userID}>
+      <Container className="w-full min-w-0 items-center justify-between gap-4">
+        <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0" to={"/profile?" + quote.userID}>
           - {capitolizeFirstChar(userBasicInfo.displayName)}
         </Link>
-        <p>
+        <p className="shrink-0 whitespace-nowrap">
           {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
         </p>
       </Container>
