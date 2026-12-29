@@ -24,17 +24,19 @@ function QuoteWinnersPage() {
   }, [isMounted, setQuotes]);
 
   return (
-    <Page className="items-center gap-4 p-4">
-      <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
+    <Page className="items-center gap-8 p-4">
+      <Container className="flex-col w-full items-center gap-2">
         <h1 className="text-center leading-none">Feel Good Quotes</h1>
-        <Container className="flex-col">
-          <h2 className="text-[22px] text-secondary fill-secondary text-center">Some of our favourites :)</h2>
-        </Container>
+        <p className="text-center">Some of our favourites :)</p>
       </Container>
 
-      <Container className="justify-center items-start w-full flex shrink-0 flex-wrap gap-4">
-        {quotes.map((quote) => (
-          <QuoteDisplay key={quote.id} quote={quote} />
+      <Container className="flex-col w-full gap-8">
+        {getQuoteRows(quotes).map((quoteRow) => (
+          <Container className="w-full items-start gap-8" key={quoteRow[0].id}>
+            {quoteRow.map((quote) => (
+              <QuoteDisplay key={quote.id} quote={quote} />
+            ))}
+          </Container>
         ))}
         {quotes.length === 0 && <EmptyState>No quotes yet.</EmptyState>}
       </Container>
@@ -55,18 +57,37 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
-    <Container className="flex-col w-fit max-w-[280px] bg-surface rounded-lg gap-2 p-4">
-      <p className="italic !text-primary text-xl text-center">
+    <Container className="flex-col grow !shrink min-w-0 basis-auto bg-surface rounded-lg gap-4 p-8">
+      <p className="italic !text-primary text-xl text-center leading-relaxed">
         "{capitolizeFirstChar(quote.value)}"
       </p>
-      <Link className="cursor-pointer text-secondary hover:text-accent text-xl text-center" to={"/profile?" + quote.userID}>
-        - {capitolizeFirstChar(userBasicInfo.displayName)}
-      </Link>
-      <p className="text-right">
-        {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
-      </p>
+      <Container className="w-full items-center justify-between gap-4">
+        <Link className="cursor-pointer text-secondary hover:text-accent text-xl" to={"/profile?" + quote.userID}>
+          - {capitolizeFirstChar(userBasicInfo.displayName)}
+        </Link>
+        <p>
+          {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
+        </p>
+      </Container>
     </Container>
   );
 }
+
+const getQuoteRows = (quotes: Quote[]) => {
+  const quoteRows: Quote[][] = [];
+
+  for (let index = 0; index < quotes.length; index += 2) {
+    quoteRows.push(quotes.slice(index, index + 2));
+  }
+
+  const lastQuoteRow = quoteRows[quoteRows.length - 1];
+  const previousQuoteRow = quoteRows[quoteRows.length - 2];
+  if (lastQuoteRow?.length === 1 && previousQuoteRow && lastQuoteRow[0]) {
+    previousQuoteRow.push(lastQuoteRow[0]);
+    quoteRows.pop();
+  }
+
+  return quoteRows;
+};
 
 export default QuoteWinnersPage;
