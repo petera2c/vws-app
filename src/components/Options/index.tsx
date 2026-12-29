@@ -44,7 +44,7 @@ function OptionsComponent({
       }}
     >
       <Dropdown
-        overlay={
+        popupRender={() => (
           <Container className="column bg-white shadow-2 br8 gap8 pa16">
             {objectUserID === userID && (
               <Container
@@ -99,7 +99,7 @@ function OptionsComponent({
               </Container>
             )}
           </Container>
-        }
+        )}
         placement="bottomRight"
         trigger={["click"]}
       >

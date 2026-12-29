@@ -213,9 +213,8 @@ function AccountSection() {
                         : null
                     }
                     format="YYYY/MM/DD"
-                    onChange={(dateString) => {
-                      if (!dateString) return setBirthDate(null);
-                      const date = dayjs(dateString);
+                    onChange={(date) => {
+                      if (!date) return setBirthDate(null);
 
                       const diffInYears = dayjs().diff(date) / 31536000000;
                       if (diffInYears > 11) setBirthDate(date);

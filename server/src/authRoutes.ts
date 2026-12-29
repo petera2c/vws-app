@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import type { Express, Request, Response } from "express";
+import { readAccountOrigin } from "./accountOrigin";
 import { publicUser, readAccount, signUserToken } from "./auth";
 import {
   findAccountByEmail,
@@ -68,6 +69,7 @@ export const addAuthRoutes = (app: Express) => {
       return res.status(400).json({ error: "Email already in use" });
 
     const uid = randomBytes(14).toString("hex");
+    const origin = await readAccountOrigin(req);
     await insertAccount({
       _id: uid,
       email,
@@ -75,6 +77,8 @@ export const addAuthRoutes = (app: Express) => {
       displayName,
       passwordHash: await hashPassword(password),
       createdAt: Date.now(),
+      ip: origin.ip,
+      country: origin.country,
     });
     await sendVerifyEmail(uid, email);
     res.json(await issueSession(uid));
@@ -92,6 +96,13 @@ export const addAuthRoutes = (app: Express) => {
         passwordHash: await hashPassword(password),
         firebasePasswordHash: "",
         firebaseSalt: "",
+      });
+    }
+    if (!account.ip) {
+      const origin = await readAccountOrigin(req);
+      await updateAccount(account._id, {
+        ip: origin.ip,
+        country: origin.country,
       });
     }
     res.json(await issueSession(account._id));

@@ -562,16 +562,22 @@ export const onMessageCreated = async (
 };
 
 export const onQuoteCreated = async (quoteID: string, quote: DocData) => {
-  const month = String(new Date().getUTCMonth() + 1).padStart(2, "0");
-  const day = String(new Date().getUTCDate()).padStart(2, "0");
-  const year = String(new Date().getUTCFullYear());
-  const todaysFormattedDate = `${month}-${day}-${year}`;
+  const startOfThisMonth = new Date();
+  startOfThisMonth.setUTCDate(1);
+  startOfThisMonth.setUTCHours(0, 0, 0, 0);
+  const month = String(startOfThisMonth.getUTCMonth() + 1).padStart(2, "0");
+  const year = String(startOfThisMonth.getUTCFullYear());
+  const thisMonthFormattedDate = `${month}-${year}`;
 
   const existing = await queryDocs({
     collection: "quotes",
     filters: [
       { field: "userID", op: "==", value: quote.userID },
-      { field: "formatted_date", op: "==", value: todaysFormattedDate },
+      {
+        field: "server_timestamp",
+        op: ">=",
+        value: startOfThisMonth.getTime(),
+      },
     ],
   });
   if (existing.some((item) => item?.id && item.id !== quoteID)) {
@@ -583,7 +589,7 @@ export const onQuoteCreated = async (quoteID: string, quote: DocData) => {
   if (typeof quote.userID === "string")
     await bumpRewards(quote.userID, "created_quotes_counter");
   await setDocFields("quotes", quoteID, {
-    formatted_date: todaysFormattedDate,
+    formatted_date: thisMonthFormattedDate,
     like_counter: 0,
     server_timestamp: now(),
   });
@@ -591,20 +597,29 @@ export const onQuoteCreated = async (quoteID: string, quote: DocData) => {
   await emitDoc("quotes", quoteID);
 };
 
-const formattedUtcDate = (date: Date) => {
+const formattedUtcMonth = (date: Date) => {
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
   const year = String(date.getUTCFullYear());
-  return `${month}-${day}-${year}`;
+  return `${month}-${year}`;
 };
 
-const featureQuoteContestWinner = async (
-  formattedDate: string,
-  award: boolean
-) => {
+export const notifyQuoteContestWinner = async () => {
+  const startOfThisMonth = new Date();
+  startOfThisMonth.setUTCDate(1);
+  startOfThisMonth.setUTCHours(0, 0, 0, 0);
+  const startOfLastMonth = new Date(startOfThisMonth);
+  startOfLastMonth.setUTCMonth(startOfLastMonth.getUTCMonth() - 1);
+
   const winners = await queryDocs({
     collection: "quotes",
-    filters: [{ field: "formatted_date", op: "==", value: formattedDate }],
+    filters: [
+      {
+        field: "server_timestamp",
+        op: ">=",
+        value: startOfLastMonth.getTime(),
+      },
+      { field: "server_timestamp", op: "<", value: startOfThisMonth.getTime() },
+    ],
     orderBy: [{ field: "like_counter", direction: "desc" }],
     limit: 1,
   });
@@ -614,7 +629,7 @@ const featureQuoteContestWinner = async (
     await setDocFields("quotes", winner.id, { is_featured: true });
     await emitDoc("quotes", winner.id);
   }
-  if (!award) return;
+  const formattedDate = formattedUtcMonth(startOfLastMonth);
   const contest = await getRawDoc("quote_contests", formattedDate);
   if (contest) return;
   await setDocFields("quote_contests", formattedDate, {
@@ -628,38 +643,6 @@ const featureQuoteContestWinner = async (
     "You have won a Quote Contest! +50 Karma Points",
     winner.userID
   );
-};
-
-export const notifyQuoteContestWinner = async () => {
-  const startOfToday = new Date();
-  startOfToday.setUTCHours(0, 0, 0, 0);
-  const yesterday = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
-  const previous = await queryDocs({
-    collection: "quotes",
-    filters: [
-      {
-        field: "server_timestamp",
-        op: ">=",
-        value: startOfToday.getTime() - 30 * 24 * 60 * 60 * 1000,
-      },
-      { field: "server_timestamp", op: "<", value: startOfToday.getTime() },
-    ],
-  });
-  const formattedDates: string[] = [];
-  for (const quote of previous) {
-    if (typeof quote.formatted_date !== "string") continue;
-    if (!formattedDates.includes(quote.formatted_date))
-      formattedDates.push(quote.formatted_date);
-  }
-  const yesterdayFormattedDate = formattedUtcDate(yesterday);
-  if (!formattedDates.includes(yesterdayFormattedDate))
-    formattedDates.push(yesterdayFormattedDate);
-  for (const formattedDate of formattedDates) {
-    await featureQuoteContestWinner(
-      formattedDate,
-      formattedDate === yesterdayFormattedDate
-    );
-  }
 };
 
 export const onQuoteDeleted = async (quoteID: string) => {

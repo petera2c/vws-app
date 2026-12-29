@@ -34,6 +34,8 @@ const ensureIndexes = async (database: Db) => {
     database.collection("quotes").createIndex({ formatted_date: 1, like_counter: -1 }),
     database.collection("quotes").createIndex({ userID: 1, formatted_date: 1 }),
     database.collection("quotes").createIndex({ is_featured: 1, server_timestamp: -1 }),
+    database.collection("quotes").createIndex({ server_timestamp: -1, like_counter: -1 }),
+    database.collection("quotes").createIndex({ userID: 1, server_timestamp: -1 }),
     database.collection("rewards").createIndex({ userID: 1, server_timestamp: -1 }),
     database.collection("users_display_name").createIndex({ displayName: 1 }),
     database.collection("chat_queue").createIndex({ server_timestamp: 1 }),

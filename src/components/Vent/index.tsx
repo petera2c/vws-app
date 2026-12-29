@@ -430,7 +430,7 @@ function Vent({
               {vent.comment_counter > 0 && (
                 <Container className="border-bottom px32 py16">
                   <Dropdown
-                    overlay={
+                    popupRender={() => (
                       <Container className="column bg-white shadow-2 pa8 br8">
                         <p
                           className="button-4 py8"
@@ -487,7 +487,7 @@ function Vent({
                           Last
                         </p>
                       </Container>
-                    }
+                    )}
                     trigger={["click"]}
                   >
                     <button className="blue">Sort By: {activeSort}</button>

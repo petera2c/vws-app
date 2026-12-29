@@ -359,7 +359,7 @@ function ProfileSection() {
                   user &&
                   search !== user.uid && (
                     <Dropdown
-                      overlay={
+                      popupRender={() => (
                         <Container className="column x-fill bg-white border-all px16 py8 br8">
                           <Container
                             className="button-8 clickable align-center"
@@ -375,7 +375,7 @@ function ProfileSection() {
                             />
                           </Container>
                         </Container>
-                      }
+                      )}
                       placement="bottomRight"
                       trigger={["click"]}
                     >

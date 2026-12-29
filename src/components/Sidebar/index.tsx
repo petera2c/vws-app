@@ -4,7 +4,6 @@ import loadable from "@loadable/component";
 import { Space } from "antd";
 
 import { faComments } from "@fortawesome/free-solid-svg-icons";
-import { faHeart } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
 import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
@@ -78,12 +77,6 @@ function Sidebar() {
         totalOnlineUsers={totalOnlineUsers}
       />
       <SideBarLink
-        icon={faQuoteLeft}
-        link="/quote-contest"
-        pathname={pathname}
-        text="Daily Quote Contest"
-      />
-      <SideBarLink
         icon={faComments}
         link="/chat-with-strangers"
         pathname={pathname}
@@ -91,6 +84,12 @@ function Sidebar() {
           "Chat With Strangers" +
           (queueLength === -1 ? "" : ` (${queueLength})`)
         }
+      />
+      <SideBarLink
+        icon={faQuoteLeft}
+        link="/quote-contest"
+        pathname={pathname}
+        text="Daily Quote Contest"
       />
       <SideBarLink
         icon={faStar}
@@ -116,18 +115,6 @@ function Sidebar() {
         pathname={pathname}
         text="VWS Info"
       />
-
-      <a
-        className="grid-1 align-center button-4 clickable py8 "
-        href="https://forms.gle/fQ5xyZL52HZTEp2C7"
-        rel="noreferrer"
-        target="_blank"
-      >
-        <Container className="blue x-fill full-center">
-          <FontAwesomeIcon icon={faHeart} style={{ fontSize: "1.25rem" }} />
-        </Container>
-        <h5 className="ellipsis ic">Give Feedback</h5>
-      </a>
     </Space>
   );
 }
@@ -151,21 +138,25 @@ function SideBarLink({
   text,
   totalOnlineUsers,
 }: SideBarLinkProps) {
+  const hasOnlineAvatars = Boolean(firstOnlineUsers?.length);
+  let gridClass = "grid-1";
+  if (hasOnlineAvatars) gridClass = "grid-2";
+
   if (link)
     return (
       <Link
         className={
-          "align-center button-4 clickable py8 " +
-          isPageActive(link, pathname) +
-          (firstOnlineUsers ? " grid-2" : " grid-1")
+          "align-center sidebar-link br8 clickable py8 " +
+          gridClass +
+          isPageActive(link, pathname)
         }
         to={link}
       >
-        <Container className="blue x-fill full-center">
+        <Container className="x-fill full-center">
           <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
         </Container>
-        <h5 className="ellipsis ic">{text}</h5>
-        {firstOnlineUsers && (
+        <h5 className="ic">{text}</h5>
+        {hasOnlineAvatars && firstOnlineUsers && (
           <Container className="flex-fill align-end">
             {firstOnlineUsers.map((userBasicInfo, index) => (
               <Container
@@ -200,13 +191,13 @@ function SideBarLink({
   if (onClick)
     return (
       <Container
-        className="x-fill align-center grid-1 button-4 clickable py8"
+        className="x-fill align-center grid-1 sidebar-link br8 clickable py8"
         onClick={onClick}
       >
         <Container className="flex x-fill full-center">
           <FontAwesomeIcon icon={icon} style={{ fontSize: "1.25rem" }} />
         </Container>
-        <h5 className="grey-1 ic">{text}</h5>
+        <h5 className="ic">{text}</h5>
       </Container>
     );
 }

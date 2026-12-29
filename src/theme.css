@@ -1321,6 +1321,14 @@ body {
   color: var(--main-color);
   border-color: var(--main-color);
 }
+.sidebar-link {
+  cursor: pointer;
+  color: var(--grey-color-1);
+}
+.sidebar-link:hover,
+.sidebar-link.active {
+  background-color: var(--blue-color-1);
+}
 .button-5 {
   background-color: var(--white-color);
   color: var(--grey-color-1);

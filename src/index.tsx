@@ -3,8 +3,6 @@ import { createRoot } from "react-dom/client";
 
 import Routes from "./pages/";
 
-import "antd/dist/antd.min.css";
-import "emoji-mart/css/emoji-mart.css";
 import "./theme.css";
 
 const rootElement = document.getElementById("root");

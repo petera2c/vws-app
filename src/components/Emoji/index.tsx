@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Picker } from "emoji-mart";
+import data from "@emoji-mart/data";
+import Picker from "@emoji-mart/react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
@@ -40,9 +41,10 @@ function Emoji({ handleChange, top }: EmojiProps) {
       </button>
       <div style={style}>
         <Picker
-          onSelect={(emojiObject) => {
+          data={data}
+          onEmojiSelect={(emojiObject: { native?: string }) => {
             setDisplayEmojiDropdown(false);
-            if ("native" in emojiObject) handleChange(emojiObject.native);
+            if (emojiObject.native) handleChange(emojiObject.native);
           }}
         />
       </div>

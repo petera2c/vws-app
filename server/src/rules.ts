@@ -38,6 +38,7 @@ export const canReadDoc = async (
   data: DocData | null,
   user?: AuthUser
 ) => {
+  if (collection === "auth_users") return false;
   if (
     collection === "vents" ||
     collection === "comments" ||
@@ -113,6 +114,7 @@ export const canWriteDoc = async (
   user?: AuthUser
 ) => {
   if (!user) return false;
+  if (collection === "auth_users") return false;
 
   if (collection === "chat_queue") return isOwner(user, id);
   if (collection === "comments") {
@@ -211,6 +213,7 @@ export const canReadQuery = async (
   collection: string,
   user?: AuthUser
 ) => {
+  if (collection === "auth_users") return false;
   if (
     collection === "vents" ||
     collection === "comments" ||

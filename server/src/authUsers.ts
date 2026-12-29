@@ -13,6 +13,8 @@ export type AuthAccount = {
   verifyToken?: string;
   resetToken?: string;
   resetExpires?: number;
+  ip?: string;
+  country?: string;
 };
 
 const accounts = () => getDb().collection<AuthAccount>("auth_users");

@@ -192,7 +192,7 @@ function ConversationOption({
       </Container>
 
       <Dropdown
-        overlay={
+        popupRender={() => (
           <Container className="column x-fill bg-white border-all px16 py8 br8">
             <Container
               className="button-8 clickable align-center"
@@ -231,7 +231,7 @@ function ConversationOption({
               <FontAwesomeIcon className="ml8" icon={faTrash} />
             </Container>
           </Container>
-        }
+        )}
         placement="bottomRight"
         trigger={["click"]}
       >

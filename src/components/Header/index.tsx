@@ -217,7 +217,7 @@ function Header() {
             {user && (
               <Container className="align-center gap16">
                 <Dropdown
-                  overlay={
+                  popupRender={() => (
                     <div className="bg-white shadow-2 pa8 br8">
                       <AccountLink
                         icon={faCircleNodes}
@@ -252,7 +252,7 @@ function Header() {
                         text="Sign Out"
                       />
                     </div>
-                  }
+                  )}
                   placement="bottomRight"
                   trigger={["click"]}
                 >
@@ -269,7 +269,7 @@ function Header() {
                 </Dropdown>
 
                 <Dropdown
-                  overlay={
+                  popupRender={() => (
                     <Container
                       className="column container small bg-white shadow-2 ov-auto br8"
                       style={{
@@ -289,8 +289,8 @@ function Header() {
                         </Link>
                       </Container>
                     </Container>
-                  }
-                  onVisibleChange={() => {
+                  )}
+                  onOpenChange={() => {
                     readNotifications(notifications, setNotificationCounter);
                   }}
                   trigger={["click"]}
