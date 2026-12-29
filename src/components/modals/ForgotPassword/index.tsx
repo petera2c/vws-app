@@ -60,7 +60,7 @@ function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
                 rules={[{ required: true, message: "Required" }]}
               >
                 <input
-                  className="py-2 px-4 mb-2 rounded"
+                  className="w-full py-2 px-4 mb-2 rounded"
                   type="text"
                   placeholder="Email Address"
                 />

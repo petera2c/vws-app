@@ -61,7 +61,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                 rules={[{ required: true, message: "Required" }]}
               >
                 <input
-                  className="py-2 px-4 mb-2 rounded"
+                  className="w-full py-2 px-4 mb-2 rounded"
                   type="text"
                   placeholder="Display Name"
                 />
@@ -71,7 +71,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                 rules={[{ required: true, message: "Required" }]}
               >
                 <input
-                  className="py-2 px-4 rounded"
+                  className="w-full py-2 px-4 rounded"
                   type="text"
                   placeholder="Email Address"
                 />
@@ -90,7 +90,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                     rules={[{ required: true, message: "Required" }]}
                   >
                     <input
-                      className="py-2 px-4 mb-2 rounded"
+                      className="w-full py-2 px-4 mb-2 rounded"
                       type={canSeePassword ? "" : "password"}
                       placeholder="Password"
                     />
@@ -108,7 +108,7 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
                       rules={[{ required: true, message: "Required" }]}
                     >
                       <input
-                        className="py-2 px-4 mb-2 rounded"
+                        className="w-full py-2 px-4 mb-2 rounded"
                         type={canSeePassword ? "" : "password"}
                         placeholder="Confirm Password"
                       />

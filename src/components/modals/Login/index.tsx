@@ -53,7 +53,7 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
                 rules={[{ required: true, message: "Required" }]}
               >
                 <input
-                  className="py-2 px-4 mb-2 rounded"
+                  className="w-full py-2 px-4 mb-2 rounded"
                   type="text"
                   placeholder="Email Address"
                 />
@@ -65,7 +65,7 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
                   rules={[{ required: true, message: "Required" }]}
                 >
                   <input
-                    className="flex-1 py-2 px-4 mb-2 rounded"
+                    className="w-full flex-1 py-2 px-4 mb-2 rounded"
                     type={canSeePassword ? "" : "password"}
                     placeholder="Password"
                   />
