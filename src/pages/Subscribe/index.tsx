@@ -102,11 +102,11 @@ const stripePromise = loadStripe(
 
 const App = () => (
   <Page
-    className="align-center bg-page"
+    className="align-center bg-page pa16"
     description="Help Support Vent With Strangers"
     title="Subscribe"
   >
-    <Container className="column container large align-center bg-surface pa32 ma32 br8">
+    <Container className="column container large align-center bg-surface pa32 br8">
       <h1 className="grey-1 tac mb16">Subscribing will...</h1>
       <ul className="fs-18 primary mb16">
         <li>Get rid of ads</li>

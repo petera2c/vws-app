@@ -38,11 +38,11 @@ function SearchPage() {
   }, [search, isUsers]);
 
   return (
-    <Page className="align-center bg-page" title={search ? search : "Search"}>
+    <Page className="align-center bg-page pa16" title={search ? search : "Search"}>
       <Container className="gap16">
         <button
           className={
-            "button-2 no-bold py8 px16 my16 br8 " + (isUsers ? "active" : "")
+            "button-2 no-bold py8 px16 mb16 br8 " + (isUsers ? "active" : "")
           }
           onClick={() => setIsUsers(true)}
         >
@@ -50,7 +50,7 @@ function SearchPage() {
         </button>
         <button
           className={
-            "button-2 no-bold py8 px16 my16 br8 " + (isUsers ? "" : "active")
+            "button-2 no-bold py8 px16 mb16 br8 " + (isUsers ? "" : "active")
           }
           onClick={() => setIsUsers(false)}
         >
@@ -60,10 +60,10 @@ function SearchPage() {
       {isUsers && (
         <Container
           className={
-            "wrap full-center gap32 " +
+            "wrap full-center gap16 " +
             (isMobileOrTablet
-              ? "container mobile-full px16"
-              : "container large px16")
+              ? "container mobile-full"
+              : "container large")
           }
         >
           {users &&
@@ -91,10 +91,10 @@ function SearchPage() {
       {!isUsers && (
         <Container
           className={
-            "column align-center py32 " +
+            "column align-center " +
             (isMobileOrTablet
-              ? "container mobile-full px16"
-              : "container large px16")
+              ? "container mobile-full"
+              : "container large")
           }
         >
           {vents && (

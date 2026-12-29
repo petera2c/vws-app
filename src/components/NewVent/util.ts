@@ -83,15 +83,15 @@ export const checkVentTitle = (title: string) => {
 };
 
 export const getQuote = async () => {
-  const yesterdaysFormattedDate = dayjs(Timestamp.now().toMillis())
+  const lastMonthFormattedDate = dayjs(Timestamp.now().toMillis())
     .utcOffset(0)
-    .subtract(1, "days")
-    .format("MM-DD-YYYY");
+    .subtract(1, "month")
+    .format("MM-YYYY");
 
   const quotesSnapshot = await getDocs(
     query(
       collection(db, "quotes"),
-      where("formatted_date", "==", yesterdaysFormattedDate),
+      where("formatted_date", "==", lastMonthFormattedDate),
       orderBy("like_counter", "desc"),
       limit(1)
     )

@@ -50,7 +50,7 @@ export const getMetaData = (page: string, search: string) => {
     title = "Feel Good Quotes";
   } else if (page === "/quote-contest") {
     description =
-      "View geel good quotes. We have a daily contest to see who can create the best feel good quote. View past winners and all quotes.";
+      "View geel good quotes. We have a monthly contest to see who can create the best feel good quote. View past winners and all quotes.";
     keywords = "feel good quotes";
     title = "Feel Good Quote Contest";
   } else if (page === "/recent") {

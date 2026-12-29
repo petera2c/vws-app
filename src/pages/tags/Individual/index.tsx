@@ -14,16 +14,17 @@ function IndividualTag() {
   const { tagID } = useParams();
   const isMounted = useIsMounted();
 
-  const [canLoadMoreVents, setCanLoadMoreVents] = useState(true);
+  const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
   const [vents, setVents] = useState([]);
 
   useEffect(() => {
+    setCanLoadMoreVents(false);
     getTagVents(isMounted, setCanLoadMoreVents, setVents, tagID);
   }, [isMounted, setVents, tagID]);
 
   return (
     <Page
-      className="br-grey-2 pt32 px16 pb16"
+      className="pa16"
       description={
         "Read vents about " +
         viewTagFunction(tagID) +
@@ -42,7 +43,7 @@ function IndividualTag() {
               View All Tags
             </Link>
           </Container>
-          <Container className="column gap8">
+          <Container className="column gap16">
             {vents.map((vent, index) => (
               <Vent
                 key={vent.id}
@@ -54,7 +55,7 @@ function IndividualTag() {
               />
             ))}
           </Container>
-          {canLoadMoreVents && (
+          {canLoadMoreVents && vents.length > 0 && (
             <Button
               onClick={() => {
                 getTagVents(

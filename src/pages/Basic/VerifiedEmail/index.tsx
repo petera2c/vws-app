@@ -30,11 +30,11 @@ function VerifiedEmail() {
   }, [navigate, search]);
 
   return (
-    <Page className="column bg-page" description="" title="Email Verified">
+    <Page className="column bg-page pa16" description="" title="Email Verified">
       <Space align="center" className="py32" direction="vertical">
         <Space
           align="center"
-          className="container large bg-surface pa16 br8"
+          className="container large bg-surface pa32 br8"
           direction="vertical"
           size="small"
         >

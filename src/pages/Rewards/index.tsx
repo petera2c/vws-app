@@ -51,7 +51,7 @@ function RewardsPage() {
   return (
     <Page className="pa16">
       <Container>
-        <Space className="column flex-fill" direction="vertical">
+        <Space className="column flex-fill" direction="vertical" size="middle">
           <Container className="column bg-surface pa32 br8">
             <h1 className="tac mb32">Your Upcoming Rewards</h1>
             <Container
@@ -127,7 +127,7 @@ function RewardsPage() {
               </Space>
             </Container>
           </Container>
-          <Container className="column flex-fill gap8">
+          <Container className="column flex-fill gap16">
             <h1>Recent Rewards</h1>
             {recentRewards.map((obj, index) => (
               <Container

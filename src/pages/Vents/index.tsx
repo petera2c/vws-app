@@ -168,7 +168,7 @@ function VentsPage() {
               }
               scrollableTarget="scrollable-div"
             >
-              <Space className="x-fill" direction="vertical" size="large">
+              <Space className="x-fill" direction="vertical" size="middle">
                 {waitingVents.length > 0 && (
                   <Button
                     className="x-fill "

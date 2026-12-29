@@ -44,7 +44,7 @@ function QuoteContestPage() {
   const isMounted = useIsMounted();
   const { user, userBasicInfo } = useContext(UserContext);
 
-  const [canLoadMoreQuotes, setCanLoadMoreQuotes] = useState(true);
+  const [canLoadMoreQuotes, setCanLoadMoreQuotes] = useState(false);
   const [canUserCreateQuote, setCanUserCreateQuote] = useState(true);
   const [contestTimeLeft, setContestTimeLeft] = useState<number>();
   const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
@@ -58,11 +58,11 @@ function QuoteContestPage() {
 
     if (user) getCanUserCreateQuote(isMounted, setCanUserCreateQuote, user.uid);
     getQuotes(isMounted, undefined, setCanLoadMoreQuotes, setQuotes);
-    let timeLeftDayjs = dayjs().utcOffset(0).add(1, "day");
+    let timeLeftDayjs = dayjs().utcOffset(0).add(1, "month");
+    timeLeftDayjs = timeLeftDayjs.set("date", 1);
     timeLeftDayjs = timeLeftDayjs.set("hour", 0);
     timeLeftDayjs = timeLeftDayjs.set("minute", 0);
-    timeLeftDayjs = timeLeftDayjs.set("hour", 0);
-    timeLeftDayjs = timeLeftDayjs.set("hour", 0);
+    timeLeftDayjs = timeLeftDayjs.set("second", 0);
 
     countdown(isMounted, timeLeftDayjs, setContestTimeLeft);
     let interval = setInterval(
@@ -77,16 +77,16 @@ function QuoteContestPage() {
 
   return (
     <Page className="pa16">
-      <Container className="gap8" style={{ height: "100%" }}>
+      <Container className="gap16" style={{ height: "100%" }}>
         <Container className="column flex-fill">
-          <Container className="column flex-fill ov-hidden bg-white br8">
-            <Container className="column flex-fill ov-auto gap8 pt8 px16">
-              <Container className="column border-bottom gap8 px16 pb16">
+          <Container className="column flex-fill ov-hidden bg-surface br8">
+            <Container className="column flex-fill ov-auto gap16 pa16">
+              <Container className="column border-bottom gap8 pb16">
                 <h1 className="tac">Feel Good Quote Contest</h1>
                 <Container className="column gap4">
                   <p className="tac">
-                    Every day we display a feel good quote. The winner from this
-                    contest will be show cased for the following day
+                    Every month we display a feel good quote. The winner from this
+                    contest will be show cased for the following month
                   </p>
                   <p className="tac lh-1">
                     Time left in contest: {formatSeconds(contestTimeLeft)}
@@ -108,7 +108,7 @@ function QuoteContestPage() {
                   />
                 );
               })}
-              {canLoadMoreQuotes && (
+              {canLoadMoreQuotes && quotes.length > 0 && (
                 <Button
                   onClick={() =>
                     getQuotes(
@@ -161,9 +161,10 @@ function QuoteContestPage() {
                   if (userInteractionIssues) {
                     if (userInteractionIssues === "NSI")
                       return setStarterModal(true);
+                    return;
                   }
 
-                  if (myQuote)
+                  if (myQuote && user)
                     saveQuote(
                       canUserCreateQuote,
                       isMounted,
@@ -246,7 +247,7 @@ function Quote({
   if (isContentBlocked) return <div />;
 
   return (
-    <Container className={"py8 " + (isLast ? "" : "border-bottom")}>
+    <Container className={"py16 " + (isLast ? "" : "border-bottom")}>
       <Container className="flex-fill align-center gap16">
         <FontAwesomeIcon className="blue" icon={faQuoteLeft} size="3x" />
         <Container className="column flex-fill align-center gap8">
@@ -317,7 +318,7 @@ function Quote({
                 return;
               }
 
-              await likeOrUnlikeQuote(hasLiked, quote, user);
+              await likeOrUnlikeQuote(Boolean(hasLiked), quote, user);
 
               await getHasUserLikedQuote(quote.id, setHasLiked, user.uid);
 

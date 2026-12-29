@@ -253,9 +253,9 @@ function Vent({
   return (
     <Container className="x-fill">
       {vent && (
-        <Container className="x-fill column bg-surface pt16 br8">
+        <Container className="x-fill column bg-surface br8">
           <Container
-            className={`column border-bottom gap8 py16 px32 ${
+            className={`column border-bottom gap8 py16 px16 ${
               disablePostOnClick ? "" : "clickable"
             }`}
             onClick={() => {
@@ -327,7 +327,7 @@ function Vent({
           </Container>
           <SmartLink
             className={
-              "main-container column border-bottom py16 px32 " +
+              "main-container column border-bottom py16 px16 " +
               (disablePostOnClick ? "" : "clickable")
             }
             disablePostOnClick={disablePostOnClick}
@@ -356,7 +356,7 @@ function Vent({
           {!searchPreviewMode && (
             <Container
               className={
-                "relative justify-between wrap py16 px32 gap8 " +
+                "relative justify-between wrap py16 px16 gap8 " +
                 (!searchPreviewMode && displayCommentField
                   ? "border-bottom"
                   : "")
@@ -428,7 +428,7 @@ function Vent({
           {!searchPreviewMode && displayCommentField && comments && (
             <Container className="column gap16">
               {vent.comment_counter > 0 && (
-                <Container className="border-bottom px32 py16">
+                <Container className="border-bottom px16 py16">
                   <Dropdown
                     popupRender={() => (
                       <Container className="column bg-surface shadow-2 pa8 br8">
@@ -495,7 +495,7 @@ function Vent({
                 </Container>
               )}
               {comments && comments.length > 0 && (
-                <Container className="column px32 pb16">
+                <Container className="column px16 pb16">
                   {comments.map((comment, index) => {
                     return (
                       <Comment
@@ -508,7 +508,7 @@ function Vent({
                       />
                     );
                   })}
-                  {canLoadMoreComments && (
+                  {canLoadMoreComments && comments.length > 0 && (
                     <button
                       className="blue underline"
                       onClick={() => {
@@ -531,7 +531,7 @@ function Vent({
               )}
               {vent.comment_counter === 0 &&
                 (!comments || (comments && comments.length === 0)) && (
-                  <p className="tac px32 py16">
+                  <p className="tac px16 py16">
                     There are no comments yet. Please help this person :)
                   </p>
                 )}

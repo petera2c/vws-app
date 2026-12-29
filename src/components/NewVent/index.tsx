@@ -153,7 +153,7 @@ function NewVentComponent({
       }}
     >
       <Container
-        className={"column br4 pa32 " + (isMinified ? "gap8" : "gap16")}
+        className={"column br4 " + (isMinified ? "pa16 gap8" : "pa32 gap16")}
       >
         {!miniVersion && quote && (
           <Container className="column flex-fill align-center">

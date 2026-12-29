@@ -23,7 +23,7 @@ function QuoteWinnersPage() {
   }, [isMounted, setQuotes]);
 
   return (
-    <Page className="align-center gap16 pa32">
+    <Page className="align-center gap16 pa16">
       <Container className="column bg-surface br8 gap16 pa32">
         <h1 className="tac lh-1">Feel Good Quotes</h1>
         <Container className="column">

@@ -73,8 +73,8 @@ function ProfileSection() {
   let { search } = location;
 
   const [blockModal, setBlockModal] = useState(false);
-  const [canLoadMoreComments, setCanLoadMoreComments] = useState(true);
-  const [canLoadMoreVents, setCanLoadMoreVents] = useState(true);
+  const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
+  const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
   const [isFollowing, setIsFollowing] = useState<boolean>();
   const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [isUserOnline, setIsUserOnline] = useState<
@@ -106,6 +106,8 @@ function ProfileSection() {
 
     setVents([]);
     setComments([]);
+    setCanLoadMoreComments(false);
+    setCanLoadMoreVents(false);
 
     if (search) {
       isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
@@ -463,7 +465,7 @@ function ProfileSection() {
           {!postsSection && (
             <Container className="x-fill column">
               {comments && comments.length > 0 && (
-                <Container className="column bg-surface br8 px32 py16">
+                <Container className="column bg-surface br8 pa16">
                   {comments &&
                     comments.map((comment, index) => {
                       return (
@@ -481,7 +483,7 @@ function ProfileSection() {
                 </Container>
               )}
               {comments && comments.length === 0 && <h4>No comments found.</h4>}
-              {canLoadMoreComments && (
+              {canLoadMoreComments && comments.length > 0 && (
                 <Button
                   block
                   className="mt16"

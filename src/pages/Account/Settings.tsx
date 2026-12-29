@@ -62,7 +62,7 @@ function SettingsSection() {
   return (
     <Page className="pa16">
       <Container>
-        <Container className="column flex-fill bg-surface br8 gap16 mb2 pa16">
+        <Container className="column flex-fill bg-surface br8 gap16 pa16">
           <Container className="column">
             <h6 className="blue bold">Appearance</h6>
             <Container className="gap8 wrap mt8">
@@ -223,7 +223,7 @@ function SettingsSection() {
                 userID={user.uid}
               />
             ))}
-            {canLoadMore && (
+            {canLoadMore && blockedUsers.length > 0 && (
               <Button
                 onClick={() => {
                   getBlockedUsers(
@@ -306,7 +306,7 @@ function Setting({
 
   return (
     <Container
-      className="clickable align-center"
+      className="clickable align-center py8"
       onClick={() => {
         if (setAll) {
           handleChange(master, !settingsSnapshot.data()?.[master]);

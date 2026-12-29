@@ -36,10 +36,9 @@ export const deleteQuote = async (
 
   if (setQuotes)
     setQuotes((quotes) => {
-      quotes.splice(
-        quotes.findIndex((comment) => comment.id === quoteID),
-        1
-      );
+      const quoteIndex = quotes.findIndex((comment) => comment.id === quoteID);
+      if (quoteIndex === -1) return quotes;
+      quotes.splice(quoteIndex, 1);
       return [...quotes];
     });
   setCanUserCreateQuote(true);
@@ -52,22 +51,22 @@ export const getCanUserCreateQuote = async (
   setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>,
   userID: string
 ) => {
-  const todaysFormattedDate = dayjs(Timestamp.now().toMillis())
+  const thisMonthFormattedDate = dayjs(Timestamp.now().toMillis())
     .utcOffset(0)
-    .format("MM-DD-YYYY");
+    .format("MM-YYYY");
 
-  const userQuotesTodaySnapshot = await getDocs(
+  const userQuotesThisMonthSnapshot = await getDocs(
     query(
       collection(db, "quotes"),
-      where("formatted_date", "==", todaysFormattedDate),
+      where("formatted_date", "==", thisMonthFormattedDate),
       where("userID", "==", userID),
       limit(1)
     )
   );
 
   if (
-    userQuotesTodaySnapshot.docs &&
-    userQuotesTodaySnapshot.docs.length > 0 &&
+    userQuotesThisMonthSnapshot.docs &&
+    userQuotesThisMonthSnapshot.docs.length > 0 &&
     isMounted()
   )
     setCanUserCreateQuote(false);
@@ -83,7 +82,10 @@ export const getHasUserLikedQuote = async (
     doc(db, "quote_likes", quoteID + "|||" + userID)
   );
 
-  if (!quoteHasLikedDoc.exists()) return;
+  if (!quoteHasLikedDoc.exists()) {
+    setHasLiked(false);
+    return;
+  }
   const value = quoteHasLikedDoc.data()?.liked;
 
   setHasLiked(Boolean(value));
@@ -96,44 +98,49 @@ export const getQuotes = async (
   setQuotes: Dispatch<SetStateAction<Quote[]>>
 ) => {
   let startAt = getEndAtValueTimestamp(quotes);
-  const todaysFormattedDate = dayjs().utcOffset(0).format("MM-DD-YYYY");
+  const thisMonthFormattedDate = dayjs().utcOffset(0).format("MM-YYYY");
 
-  const quotesSnapshot = await getDocs(
-    query(
-      collection(db, "quotes"),
-      where("formatted_date", "==", todaysFormattedDate),
-      orderBy("like_counter", "desc"),
-      startAfter(startAt),
-      limit(10)
-    )
-  );
+  try {
+    const quotesSnapshot = await getDocs(
+      query(
+        collection(db, "quotes"),
+        where("formatted_date", "==", thisMonthFormattedDate),
+        orderBy("like_counter", "desc"),
+        startAfter(startAt),
+        limit(10)
+      )
+    );
 
-  if (!isMounted()) return;
+    if (!isMounted()) return;
 
-  let newQuotes: Quote[] = [];
+    let newQuotes: Quote[] = [];
 
-  if (quotesSnapshot.docs && quotesSnapshot.docs.length > 0) {
-    for (let index in quotesSnapshot.docs) {
-      const quoteDoc = quotesSnapshot.docs[index];
-      newQuotes.push({
-        id: quoteDoc.id,
-        doc: quoteDoc,
-        ...quoteDoc.data(),
-      });
-    }
+    if (quotesSnapshot.docs && quotesSnapshot.docs.length > 0) {
+      for (let index in quotesSnapshot.docs) {
+        const quoteDoc = quotesSnapshot.docs[index];
+        newQuotes.push({
+          id: quoteDoc.id,
+          doc: quoteDoc,
+          ...quoteDoc.data(),
+        });
+      }
 
-    if (newQuotes.length < 10) setCanLoadMoreQuotes(false);
-    if (quotes) {
-      return setQuotes((oldQuotes) => {
-        if (oldQuotes) return [...oldQuotes, ...newQuotes];
-        else return newQuotes;
-      });
-    } else return setQuotes(newQuotes);
-  } else setCanLoadMoreQuotes(false);
+      if (newQuotes.length < 10) setCanLoadMoreQuotes(false);
+      else setCanLoadMoreQuotes(true);
+      if (quotes) {
+        return setQuotes((oldQuotes) => {
+          if (oldQuotes) return [...oldQuotes, ...newQuotes];
+          else return newQuotes;
+        });
+      } else return setQuotes(newQuotes);
+    } else setCanLoadMoreQuotes(false);
+  } catch {
+    if (isMounted()) setCanLoadMoreQuotes(false);
+  }
 };
 
-export const likeOrUnlikeQuote = (
-  hasLiked: boolean,
+export const likeOrUnlikeQuote = async (
+  hasLiked: boolean | undefined,
   quote: Quote,
   user?: User | null
 ) => {
@@ -142,7 +149,7 @@ export const likeOrUnlikeQuote = (
       "You must sign in or register an account to support a comment!"
     );
 
-  setDoc(doc(db, "quote_likes", quote.id + "|||" + user.uid), {
+  await setDoc(doc(db, "quote_likes", quote.id + "|||" + user.uid), {
     liked: !hasLiked,
     quoteID: quote.id,
     userID: user.uid,
@@ -183,6 +190,7 @@ export const saveQuote = async (
     if (isMounted()) {
       setQuotes((oldQuotes) => {
         const quoteIndex = oldQuotes.findIndex((quote) => quote.id === quoteID);
+        if (quoteIndex === -1) return oldQuotes;
         oldQuotes[quoteIndex].value = quote;
         return [...oldQuotes];
       });
@@ -208,6 +216,6 @@ export const saveQuote = async (
       setMyQuote("");
     }
   } else {
-    message.error("You can only create one quote per day");
+    message.error("You can only create one quote per month");
   }
 };

@@ -19,7 +19,7 @@ function AllTags() {
   }, [isMounted]);
 
   return (
-    <Page className="br-grey-2 pt32 px16 pb16">
+    <Page className="pa16">
       <Container>
         <Container className="column flex-fill gap16">
           <Container className="column bg-surface br8 gap16 pa32">

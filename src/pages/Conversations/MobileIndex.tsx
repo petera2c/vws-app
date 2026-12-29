@@ -35,7 +35,7 @@ function MobileConversations() {
   const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState<
     { displayName?: string; id?: string }[]
   >();
-  const [canLoadMore, setCanLoadMore] = useState(true);
+  const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [starterModal, setStarterModal] = useState(!user);
 
@@ -71,9 +71,9 @@ function MobileConversations() {
   }, [isMounted, user]);
 
   return (
-    <Page className="bg-page">
+    <Page className="bg-page pa16">
       <Container
-        className="flex-fill column ov-auto bg-surface pa8 br4"
+        className="flex-fill column ov-auto bg-surface pa16 br4"
         style={{ display: activeConversation ? "none" : "flex" }}
       >
         {conversations.length === 0 && (
@@ -100,7 +100,7 @@ function MobileConversations() {
             />
           );
         })}
-        {!userSignUpProgress(user, true) && canLoadMore && (
+        {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
           <button
             className="button-2 pa8 my8 br4"
             onClick={() => {
@@ -110,6 +110,7 @@ function MobileConversations() {
                 (newConversations) => {
                   if (isMounted()) {
                     if (newConversations.length < 5) setCanLoadMore(false);
+                    else setCanLoadMore(true);
 
                     setConversations((oldConversations) => [
                       ...oldConversations,

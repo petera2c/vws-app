@@ -61,7 +61,7 @@ function Sidebar() {
 
   return (
     <Space
-      className="container small column ov-auto bg-surface border-top pt8 px16 pb16"
+      className="container small column ov-auto bg-surface border-top pa16"
       direction="vertical"
     >
       <SideBarLink

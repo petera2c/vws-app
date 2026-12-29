@@ -318,6 +318,7 @@ export const getMessages = async (
     });
 
     if (newMessages.length < 10) setCanLoadMore(false);
+    else setCanLoadMore(true);
     if (first) {
       setMessages(newMessages);
       setTimeout(() => {
@@ -434,7 +435,7 @@ export const setInitialConversationsAndActiveConversation = async (
 
   const search = window.location.search;
 
-  if (newConversations.length < 5 && isMounted()) setCanLoadMore(false);
+  if (isMounted()) setCanLoadMore(newConversations.length >= 5);
 
   if (search) {
     const foundConversation = newConversations.find(

@@ -17,7 +17,7 @@ function AboutUsPage() {
   return (
     <Page className="pa16">
       <Container>
-        <Container className="flex-fill column bg-white br8 gap16 pa32">
+        <Container className="flex-fill column bg-surface br8 gap16 pa32">
           <Container className="column gap8">
             <h1 className="tac">Vent Online With People Who Care</h1>
             <p className="tac fw-400 mb16">
@@ -30,11 +30,11 @@ function AboutUsPage() {
 
           <Container className="column gap8">
             <Link to="/quote-contest">
-              <h4>Daily Feel Good Quote Contest</h4>
+              <h4>Monthly Feel Good Quote Contest</h4>
             </Link>
             <p>
-              Every day we display a feel good quote. The winner from this
-              contest will be show cased for the following day. Submit your
+              Every month we display a feel good quote. The winner from this
+              contest will be show cased for the following month. Submit your
               quote to potentially win.
             </p>
           </Container>

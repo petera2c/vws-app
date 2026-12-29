@@ -174,7 +174,7 @@ function AvatarSection() {
                 <Container key={index}>
                   <button
                     className={
-                      "flex-fill grey-1 py16 " +
+                      "flex-fill grey-1 py16 px16 " +
                       (index !== sectionsArray[activeSection].length - 1
                         ? "border-bottom "
                         : " ") +

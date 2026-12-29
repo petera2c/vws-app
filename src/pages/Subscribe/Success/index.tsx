@@ -21,8 +21,8 @@ function SubscriptionSuccessPage() {
   }, [setUserSubscription, user]);
 
   return (
-    <Page className="bg-page align-center" title="Success">
-      <Space className="column container large full-center bg-surface pa32 ma32 br8">
+    <Page className="bg-page align-center pa16" title="Success">
+      <Space className="column container large full-center bg-surface pa32 br8">
         <h1>Subscription Successful!</h1>
         <p>We are so thankful that you joined a paid plan :)</p>
         <Link to="/">

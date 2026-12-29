@@ -79,7 +79,7 @@ function Chat({
     true
   );
   const [arrayOfUsersTyping, setArrayOfUsersTyping] = useState<string[]>([]);
-  const [canLoadMore, setCanLoadMore] = useState(true);
+  const [canLoadMore, setCanLoadMore] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageString, setMessageString] = useState("");
@@ -90,7 +90,7 @@ function Chat({
     let isUserTypingUnsubscribe: (() => void) | undefined;
 
     setIsMobileOrTablet(getIsMobileOrTablet());
-    setCanLoadMore(true);
+    setCanLoadMore(false);
     setShowPartnerIsTyping(false);
 
     if (
@@ -249,7 +249,7 @@ function Chat({
             "column flex-fill ov-auto gap8 " + (canLoadMore ? "" : "pt8")
           }
         >
-          {canLoadMore && (
+          {canLoadMore && messages.length > 0 && (
             <button
               className="button-2 pa8 mb8 br4"
               onClick={() =>

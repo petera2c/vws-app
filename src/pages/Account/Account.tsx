@@ -80,8 +80,8 @@ function AccountSection() {
   return (
     <Page className="pa16">
       <Container>
-        <Container className="flex-fill column">
-          <form className="flex-fill column bg-surface pa16 mb2 br8">
+        <Container className="flex-fill column gap16">
+          <form className="flex-fill column bg-surface pa16 br8">
             <h6 className="blue bold mb16">Personal Information</h6>
             <Container className="wrap">
               <Container

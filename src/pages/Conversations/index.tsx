@@ -37,7 +37,7 @@ function Conversations() {
     is_group?: boolean;
     members?: string[];
   }>();
-  const [canLoadMore, setCanLoadMore] = useState(true);
+  const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [groupChatEditting, setGroupChatEditting] = useState<unknown>();
   const [isCreateGroupModalVisible, setIsCreateGroupModalVisible] =
@@ -78,8 +78,8 @@ function Conversations() {
 
   return (
     <Page className="bg-page ov-hidden">
-      <Container className="flex-fill x-fill gap4 ov-hidden pa4">
-        <Container className="container small column ov-auto bg-surface br4 pa8">
+      <Container className="flex-fill x-fill gap16 ov-hidden pa16">
+        <Container className="container small column ov-auto bg-surface br4 pa16">
           {user && user.emailVerified && (
             <Button
               className="mb8"
@@ -120,7 +120,7 @@ function Conversations() {
                 />
               );
             })}
-          {!userSignUpProgress(user, true) && canLoadMore && (
+          {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
             <button
               className="button-2 pa8 my8 br4"
               onClick={() => {
@@ -130,6 +130,7 @@ function Conversations() {
                   (newConversations) => {
                     if (isMounted()) {
                       if (newConversations.length < 5) setCanLoadMore(false);
+                      else setCanLoadMore(true);
 
                       setConversations((oldConversations) => [
                         ...oldConversations,
