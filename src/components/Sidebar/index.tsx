@@ -75,7 +75,6 @@ function Sidebar() {
           (totalOnlineUsers === 1 ? " Person" : " People") +
           " Online"
         }
-        totalOnlineUsers={totalOnlineUsers}
       />
       <SideBarLink
         icon={faComments}
@@ -126,7 +125,6 @@ type SideBarLinkProps = {
   onClick?: () => void;
   pathname: string;
   text: string;
-  totalOnlineUsers?: number;
 };
 
 function SideBarLink({
@@ -136,13 +134,8 @@ function SideBarLink({
   pathname,
   firstOnlineUsers,
   text,
-  totalOnlineUsers,
 }: SideBarLinkProps) {
   const hasOnlineAvatars = Boolean(firstOnlineUsers?.length);
-  const extraOnlineUsers =
-    totalOnlineUsers && firstOnlineUsers
-      ? totalOnlineUsers - firstOnlineUsers.length
-      : 0;
 
   if (link)
     return (
@@ -169,16 +162,6 @@ function SideBarLink({
                 />
               </Container>
             ))}
-            {extraOnlineUsers > 0 && (
-              <p
-                className="!text-[12px] font-normal text-muted"
-                style={{
-                  transform: `translateX(-${firstOnlineUsers.length * 28}px)`,
-                }}
-              >
-                +{extraOnlineUsers}
-              </p>
-            )}
           </Container>
         )}
       </Link>
