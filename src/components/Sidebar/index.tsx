@@ -61,7 +61,7 @@ function Sidebar() {
 
   return (
     <Space
-      className="relative min-w-[280px] w-[20vw] max-w-[320px] flex-col overflow-auto bg-surface border-r border-line py-3 px-2"
+      className="relative min-w-[280px] w-[20vw] max-w-[320px] flex-col overflow-auto bg-surface py-3 px-2"
       direction="vertical"
       size={2}
     >
