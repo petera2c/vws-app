@@ -13,7 +13,9 @@ function BirthdayModal({ close }: { close: () => void }) {
   const isMounted = useIsMounted();
 
   const [canClose, setCanClose] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

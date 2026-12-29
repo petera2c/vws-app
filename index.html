@@ -26,19 +26,22 @@
       })();
     </script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      href="https://fonts.googleapis.com/css?family=Nunito+Sans&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css?family=Nunito+Sans:400,700,900&display=optional"
+      rel="stylesheet"
+      type="text/css"
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css?family=Nunito+Sans&display=swap"
-        rel="stylesheet"
-        type="text/css"
-      />
-    </noscript>
+    <style>
+      #seo-fallback {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+    </style>
 
     <meta name="vent-data" content="vent-data-example" />
     <title data-react-helmet="true">

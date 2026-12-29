@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import loadable from "@loadable/component";
 
 import Container from "../../containers/Container";
 import KarmaBadge from "../../views/KarmaBadge";
+import MakeAvatar from "../../views/MakeAvatar";
 
 import { capitolizeFirstChar } from "../../../util";
 import type { UserBasicInfo } from "../../../types";
-
-const MakeAvatar = loadable(() => import("../../views/MakeAvatar"));
 
 type DisplayNameProps = {
   big?: boolean;
@@ -38,11 +36,11 @@ function DisplayName({
   userID,
 }: DisplayNameProps) {
   const [capitolizedDisplayName, setCapitolizedDisplayName] = useState(
-    "Anonymous"
+    capitolizeFirstChar(displayName) || "Anonymous"
   );
 
   useEffect(() => {
-    setCapitolizedDisplayName(capitolizeFirstChar(displayName));
+    setCapitolizedDisplayName(capitolizeFirstChar(displayName) || "Anonymous");
   }, [displayName]);
 
   if (isLink)

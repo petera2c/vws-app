@@ -13,6 +13,7 @@ const OnlineUsersContext = createContext<OnlineUsersContextValue>({
 });
 
 const UserContext = createContext<UserContextValue>({
+  authLoading: true,
   setUserBasicInfo: () => {},
   setUserSubscription: () => {},
   user: undefined,

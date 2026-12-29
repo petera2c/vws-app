@@ -23,7 +23,9 @@ function RewardsPage() {
   const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [recentRewards, setRecentRewards] = useState<
     { karma_gained?: number; server_timestamp?: number; title?: string }[]
   >([]);

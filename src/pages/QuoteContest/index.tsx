@@ -47,7 +47,9 @@ function QuoteContestPage() {
   const [canLoadMoreQuotes, setCanLoadMoreQuotes] = useState(false);
   const [canUserCreateQuote, setCanUserCreateQuote] = useState(true);
   const [contestTimeLeft, setContestTimeLeft] = useState<number>();
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [myQuote, setMyQuote] = useState("");
   const [quoteID, setQuoteID] = useState<string>();
   const [quotes, setQuotes] = useState<Quote[]>([]);

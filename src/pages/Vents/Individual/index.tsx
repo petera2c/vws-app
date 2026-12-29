@@ -29,7 +29,9 @@ function VentPage() {
   const { pathname } = location;
 
   const [title, setTitle] = useState("");
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [ventFound, setVentFound] = useState<boolean>();
 
   const objectFromMetaData = getMeta("vent-data");

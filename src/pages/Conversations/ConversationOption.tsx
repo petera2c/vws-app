@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import loadable from "@loadable/component";
 import { Dropdown, message, Modal } from "antd";
 
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
@@ -15,6 +14,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
 import KarmaBadge from "../../components/views/KarmaBadge";
+import MakeAvatar from "../../components/views/MakeAvatar";
 
 import type { Conversation, UserBasicInfo } from "../../types";
 import {
@@ -31,8 +31,6 @@ import {
   muteChat,
   readConversation,
 } from "./util";
-
-const MakeAvatar = loadable(() => import("../../components/views/MakeAvatar"));
 
 dayjs.extend(relativeTime);
 

@@ -20,7 +20,9 @@ function LoginModal({ setActiveModal }: LoginModalProps) {
   }>();
 
   const [canSeePassword, setCanSeePassword] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

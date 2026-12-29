@@ -23,7 +23,9 @@ function SearchPage() {
     }
   }
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [isUsers, setIsUsers] = useState(true);
   const [users, setUsers] = useState([]);
   const [vents, setVents] = useState([]);

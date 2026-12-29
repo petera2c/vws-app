@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
 import HandleOutsideClick from "../containers/HandleOutsideClick";
+import MakeAvatar from "../views/MakeAvatar";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
@@ -37,7 +38,6 @@ import {
 } from "./util";
 
 const Emoji = loadable(() => import("../Emoji"));
-const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 const TITLE_LENGTH_MINIMUM = 0;
 const TITLE_LENGTH_MAXIMUM = 100;
@@ -59,7 +59,9 @@ function NewVentComponent({
 
   const [description, setDescription] = useState("");
   const [isMinified, setIsMinified] = useState(miniVersion);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [quote, setQuote] = useState<Quote>();
   const [saving, setSaving] = useState(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
@@ -155,14 +157,18 @@ function NewVentComponent({
       <Container
         className={"flex-col rounded " + (isMinified ? "p-4 gap-2" : "p-8 gap-4")}
       >
-        {!miniVersion && quote && (
-          <Container className="flex-col flex-1 items-center">
-            <h1 className="text-[22px] italic text-center">"{quote.value}"</h1>
-            <Link to={"/profile?" + quote.userID}>
-              <p className="cursor-pointer text-secondary hover:text-accent text-center leading-none">
-                - {capitolizeFirstChar(quote.displayName)}
-              </p>
-            </Link>
+        {!miniVersion && (
+          <Container className="flex-col flex-1 items-center min-h-[72px]">
+            {quote && (
+              <>
+                <h1 className="text-[22px] italic text-center">"{quote.value}"</h1>
+                <Link to={"/profile?" + quote.userID}>
+                  <p className="cursor-pointer text-secondary hover:text-accent text-center leading-none">
+                    - {capitolizeFirstChar(quote.displayName)}
+                  </p>
+                </Link>
+              </>
+            )}
           </Container>
         )}
         {!miniVersion &&
@@ -344,31 +350,35 @@ function NewVentComponent({
             )}
           </Container>
         )}
-        {isMinified && quote && (
-          <Container className="flex-1 items-center justify-center">
-            <Container className="flex-col flex-1 items-center">
-              <h1
-                className={
-                  "text-lg !font-normal text-secondary fill-secondary italic text-center " +
-                  (getIsMobileOrTablet() ? "flex-1" : "relative min-w-0 w-full basis-auto")
-                }
-              >
-                {quote.value}
-              </h1>
-              <Link to={"/profile?" + quote.userID}>
-                <p className="!text-accent !fill-accent text-center leading-none">
-                  - {capitolizeFirstChar(quote.displayName)}
-                </p>
-              </Link>
-            </Container>
-            <Tooltip
-              placement="bottom"
-              title="Win the Feel Good Quote Contest to have your quote featured here :)"
-            >
-              <Link to="/quote-contest">
-                <FontAwesomeIcon icon={faCircleQuestion} />
-              </Link>
-            </Tooltip>
+        {isMinified && (
+          <Container className="flex-1 items-center justify-center min-h-[72px]">
+            {quote && (
+              <>
+                <Container className="flex-col flex-1 items-center">
+                  <h1
+                    className={
+                      "text-lg !font-normal text-secondary fill-secondary italic text-center " +
+                      (getIsMobileOrTablet() ? "flex-1" : "relative min-w-0 w-full basis-auto")
+                    }
+                  >
+                    {quote.value}
+                  </h1>
+                  <Link to={"/profile?" + quote.userID}>
+                    <p className="!text-accent !fill-accent text-center leading-none">
+                      - {capitolizeFirstChar(quote.displayName)}
+                    </p>
+                  </Link>
+                </Container>
+                <Tooltip
+                  placement="bottom"
+                  title="Win the Feel Good Quote Contest to have your quote featured here :)"
+                >
+                  <Link to="/quote-contest">
+                    <FontAwesomeIcon icon={faCircleQuestion} />
+                  </Link>
+                </Tooltip>
+              </>
+            )}
           </Container>
         )}
       </Container>

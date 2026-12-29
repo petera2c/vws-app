@@ -56,7 +56,9 @@ function ChatWithStrangersPage() {
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<VideoChatMessage[]>([]);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [reportModal, setReportModal] = useState(false);
   const [starterModal, setStarterModal] = useState<boolean | string>();
   const [waitingCount, setWaitingCount] = useState(0);

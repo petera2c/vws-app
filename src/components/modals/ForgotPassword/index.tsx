@@ -14,7 +14,9 @@ type ForgotPasswordModalProps = {
 function ForgotPasswordModal({ setActiveModal }: ForgotPasswordModalProps) {
   const [form] = Form.useForm<{ email: string }>();
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

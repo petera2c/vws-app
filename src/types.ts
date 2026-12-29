@@ -142,6 +142,7 @@ export type IsMounted = () => boolean;
 export type IsMountedRef = MutableRefObject<boolean>;
 
 export type UserContextValue = {
+  authLoading: boolean;
   setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>;
   setUserSubscription: Dispatch<SetStateAction<boolean | undefined>>;
   user: User | undefined;

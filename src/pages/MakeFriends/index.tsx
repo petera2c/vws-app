@@ -14,7 +14,9 @@ import { getUserInfo, getUserMatches, hasUserCompletedProfile } from "./util";
 function MakeFriendsPage() {
   const { user } = useContext(UserContext);
 
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [matches, setMatches] = useState([]);
   const [starterModal, setStarterModal] = useState(!user);
   const [userInfo, setUserInfo] = useState({});

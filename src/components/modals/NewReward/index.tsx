@@ -15,7 +15,9 @@ function NewRewardModal({
   close: () => void;
   newReward: { karma_gained?: number; title?: string };
 }) {
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [canClose, setCanClose] = useState(false);
 
   useEffect(() => {

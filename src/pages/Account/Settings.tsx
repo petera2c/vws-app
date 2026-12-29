@@ -29,7 +29,9 @@ function SettingsSection() {
 
   const [blockedUsers, setBlockedUsers] = useState<string[]>([]);
   const [canLoadMore, setCanLoadMore] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
 
   const settingsRef = user?.uid ? doc(db, "users_settings", user.uid) : null;
   const [settingsSnapshot] = useDocument(settingsRef);

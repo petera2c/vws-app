@@ -42,7 +42,9 @@ import {
   topArray,
 } from "./util";
 
-const Avatar = loadable(() => import("@gamepark/avataaars"));
+const Avatar = loadable(() => import("@gamepark/avataaars"), {
+  fallback: <div style={{ width: "100px", height: "100px" }} />,
+});
 
 function AvatarSection() {
   const isMounted = useIsMounted();

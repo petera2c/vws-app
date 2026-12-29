@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import loadable from "@loadable/component";
 
 import { MentionsInput, Mention } from "react-mentions";
 import type { SuggestionDataItem } from "react-mentions";
@@ -16,6 +15,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../Comment";
 import Container from "../containers/Container";
+import MakeAvatar from "../views/MakeAvatar";
 import EmptyState from "../EmptyState";
 import KarmaBadge from "../views/KarmaBadge";
 import LoadingHeart from "../views/loaders/Heart";
@@ -50,8 +50,6 @@ import {
   startConversation,
   ventHasLiked,
 } from "./util";
-
-const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 dayjs.extend(relativeTime);
 
@@ -328,7 +326,7 @@ function Vent({
           </Container>
           <SmartLink
             className={
-              "flex min-w-0 box-border max-w-full transition-all duration-200 flex-col border-b border-line [&.active]:border-accent py-4 px-4 " +
+              "flex min-w-0 box-border max-w-full flex-col border-b border-line [&.active]:border-accent py-4 px-4 " +
               (disablePostOnClick ? "" : "cursor-pointer")
             }
             disablePostOnClick={disablePostOnClick}

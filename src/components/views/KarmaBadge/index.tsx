@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Tooltip } from "antd";
 
@@ -8,6 +8,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
 import type { UserBasicInfo } from "../../../types";
+import { calculateKarma } from "../../../util";
 
 interface Props {
   noOnClick?: boolean;
@@ -24,20 +25,12 @@ const KarmaBadge: React.FC<Props> = ({
 }) => {
   const navigate = useNavigate();
 
-  const [karma, setKarma] = useState(0);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
-
-  useEffect(() => {
-    import("../../../util").then((functions) => {
-      if (typeof userBasicInfo === "object")
-        setKarma(functions.calculateKarma(userBasicInfo));
-    });
-    setIsAdmin(
-      typeof userBasicInfo === "object"
-        ? Boolean(userBasicInfo.is_admin)
-        : false
-    );
-  }, [userBasicInfo]);
+  const karma =
+    typeof userBasicInfo === "object" ? calculateKarma(userBasicInfo) : 0;
+  const isAdmin =
+    typeof userBasicInfo === "object"
+      ? Boolean(userBasicInfo.is_admin)
+      : false;
 
   if (isAdmin)
     return (

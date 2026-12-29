@@ -31,7 +31,7 @@ const Container = React.forwardRef<HTMLDivElement, ContainerProps>(
 
     return (
       <div
-        className={`flex min-w-0 box-border max-w-full transition-all duration-200 light-scrollbar ${className}`}
+        className={`flex min-w-0 box-border max-w-full light-scrollbar ${className}`}
         id={id}
         onClick={onClick}
         onMouseLeave={onMouseLeave}

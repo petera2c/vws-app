@@ -40,7 +40,7 @@ function Header() {
   const location = useLocation();
   const { pathname, search } = location;
 
-  const { user, userBasicInfo } = useContext(UserContext);
+  const { authLoading, user, userBasicInfo } = useContext(UserContext);
   const { colorScheme } = useContext(ThemeContext);
 
   const [activeModal, setActiveModal] = useState("");
@@ -187,8 +187,8 @@ function Header() {
               </Button>
             </Link>
           </Container>
-          <Container className="items-center justify-center flex shrink-0 flex-wrap">
-            {!user && (
+          <Container className="items-center justify-end flex shrink-0 flex-wrap min-w-[240px]">
+            {!authLoading && !user && (
               <button
                 className="!text-accent !fill-accent font-light mx-8"
                 onClick={() => setActiveModal("login")}
@@ -196,7 +196,7 @@ function Header() {
                 Login
               </button>
             )}
-            {!user && (
+            {!authLoading && !user && (
               <Button
                 onClick={() => setActiveModal("signUp")}
                 size="large"
@@ -205,7 +205,7 @@ function Header() {
                 Sign Up
               </Button>
             )}
-            {user && (
+            {!authLoading && user && (
               <Container className="items-center gap-4">
                 <Dropdown
                   popupRender={() => (
@@ -249,7 +249,11 @@ function Header() {
                 >
                   <Container className="items-center cursor-pointer gap-2">
                     <DisplayName
-                      displayName={userBasicInfo.displayName}
+                      displayName={
+                        userBasicInfo.displayName ||
+                        user.displayName ||
+                        undefined
+                      }
                       isLink={false}
                       noBadgeOnClick
                       noShrink

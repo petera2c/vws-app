@@ -45,7 +45,9 @@ function AccountSection() {
   );
   const [email, setEmail] = useState(user?.email || "");
   const [gender, setGender] = useState("");
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [newPassword, setNewPassword] = useState("");
   const [pronouns, setPronouns] = useState("");
   const [userInfo, setUserInfo] = useState<UserBasicInfo>({});

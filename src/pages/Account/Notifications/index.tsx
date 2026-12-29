@@ -18,7 +18,9 @@ function NotificationsPage() {
   const { user } = useContext(UserContext);
 
   const [canShowLoadMore, setCanShowLoadMore] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {

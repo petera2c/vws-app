@@ -27,7 +27,9 @@ function SignUpModal({ setActiveModal }: SignUpModalProps) {
   const { setUserBasicInfo } = useContext(UserContext);
 
   const [canSeePassword, setCanSeePassword] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());

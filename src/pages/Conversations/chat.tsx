@@ -7,6 +7,7 @@ import { Button } from "antd";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
+import MakeAvatar from "../../components/views/MakeAvatar";
 import Message from "./message";
 
 import type { Dispatch, SetStateAction } from "react";
@@ -27,7 +28,6 @@ import {
 } from "./util";
 
 const Emoji = loadable(() => import("../../components/Emoji"));
-const MakeAvatar = loadable(() => import("../../components/views/MakeAvatar"));
 
 let typingTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -81,7 +81,9 @@ function Chat({
   );
   const [arrayOfUsersTyping, setArrayOfUsersTyping] = useState<string[]>([]);
   const [canLoadMore, setCanLoadMore] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageString, setMessageString] = useState("");
   const [showPartnerIsTyping, setShowPartnerIsTyping] = useState(false);

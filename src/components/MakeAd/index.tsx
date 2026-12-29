@@ -54,9 +54,27 @@ function GoogleAd({
 }
 
 function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
-  const { userSubscription } = useContext(UserContext);
+  const { user, userSubscription } = useContext(UserContext);
+  const subscriptionPending = Boolean(user) && userSubscription === undefined;
 
   if (banner) {
+    if (
+      subscriptionPending &&
+      process.env.NODE_ENV === "production"
+    )
+      return (
+        <Container
+          className={"w-full " + className}
+          style={{
+            minWidth: "240px",
+            width: "100%",
+            maxWidth: "1000px",
+            minHeight: "100px",
+            height: "180px",
+            maxHeight: "300px",
+          }}
+        />
+      );
     if (!userSubscription && process.env.NODE_ENV === "production")
       return (
         <Container className={"w-full flex-col " + className}>
@@ -96,6 +114,23 @@ function MakeAd({ banner, className, layoutKey, slot }: MakeAdProps) {
         </Container>
       );
   } else {
+    if (
+      subscriptionPending &&
+      process.env.NODE_ENV === "production"
+    )
+      return (
+        <Container
+          className={"w-full " + className}
+          style={{
+            minWidth: "100px",
+            width: "100%",
+            maxWidth: "1000px",
+            minHeight: "100px",
+            height: "240px",
+            maxHeight: "800px",
+          }}
+        />
+      );
     if (!userSubscription && process.env.NODE_ENV === "production")
       return (
         <Container className={"w-full " + className}>

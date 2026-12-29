@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../../db/database";
-import loadable from "@loadable/component";
 import { Divider, message } from "antd";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -9,6 +8,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
 import KarmaBadge from "../../views/KarmaBadge";
+import MakeAvatar from "../../views/MakeAvatar";
 
 import { UserContext } from "../../../context";
 import type { Dispatch, SetStateAction } from "react";
@@ -17,7 +17,6 @@ import type { UserBasicInfo } from "../../../types";
 import { getIsUserOnline, getUserBasicInfo, useIsMounted } from "../../../util";
 import { searchUsers } from "../../../pages/Search/util";
 import { saveGroup } from "./util";
-const MakeAvatar = loadable(() => import("../../views/MakeAvatar"));
 
 const GROUP_MAX = 5;
 

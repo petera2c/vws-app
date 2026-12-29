@@ -8,17 +8,15 @@ import { OnlineUsersContext, UserContext } from "../context";
 import type { UserBasicInfo } from "../types";
 
 import Container from "../components/containers/Container";
+import Header from "../components/Header";
 import LoadingHeart from "../components/views/loaders/Heart";
+import MobileHeader from "../components/Header/MobileHeader";
+import Sidebar from "../components/Sidebar";
 import ThemeProvider from "../components/ThemeProvider";
 import { getIsMobileOrTablet } from "../util";
 
 const BirthdayModal = loadable(() => import("../components/modals/Birthday"));
-const Header = loadable(() => import("../components/Header"));
-const MobileHeader = loadable(() =>
-  import("../components/Header/MobileHeader")
-);
 const NewRewardModal = loadable(() => import("../components/modals/NewReward"));
-const Sidebar = loadable(() => import("../components/Sidebar"));
 
 const CoFounderPage = React.lazy(() => import("./co-founder"));
 const NotFoundPage = React.lazy(() => import("./Basic/NotFound"));
@@ -178,6 +176,7 @@ function RoutesComp() {
     <ThemeProvider>
     <UserContext.Provider
       value={{
+        authLoading: loading,
         user,
         userBasicInfo,
         userSubscription,
@@ -201,6 +200,11 @@ function RoutesComp() {
             <Container className="flex-1 overflow-hidden">
               {!isMobileOrTablet && <Sidebar />}
 
+              {loading && (
+                <Container className="flex-1 justify-center bg-page">
+                  <LoadingHeart />
+                </Container>
+              )}
               {!loading && (
                 <Suspense
                   fallback={

@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import loadable from "@loadable/component";
 import { Space } from "antd";
 
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -13,6 +12,7 @@ import { faUserGroup } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
+import MakeAvatar from "../views/MakeAvatar";
 
 import { OnlineUsersContext } from "../../context";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
@@ -24,8 +24,6 @@ import {
   isPageActive,
   useIsMounted,
 } from "../../util";
-
-const MakeAvatar = loadable(() => import("../views/MakeAvatar"));
 
 const sidebarLinkClassName =
   "flex w-full min-w-0 box-border items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
@@ -140,28 +138,33 @@ function SideBarLink({
   if (link)
     return (
       <Link
-        className={sidebarLinkClassName + isPageActive(link, pathname)}
+        className={
+          sidebarLinkClassName +
+          isPageActive(link, pathname) +
+          (firstOnlineUsers ? " min-h-[64px]" : "")
+        }
         to={link}
       >
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
         <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0">{text}</p>
-        {hasOnlineAvatars && firstOnlineUsers && (
-          <Container className="items-center">
-            {firstOnlineUsers.map((userBasicInfo, index) => (
-              <Container
-                className="flex shrink-0 items-center justify-center rounded-full"
-                key={userBasicInfo.id}
-                style={{
-                  transform: `translateX(-${index * 28}px)`,
-                }}
-              >
-                <MakeAvatar
-                  displayName={userBasicInfo.displayName}
-                  userBasicInfo={userBasicInfo}
-                  size="small"
-                />
-              </Container>
-            ))}
+        {firstOnlineUsers && (
+          <Container className="items-center min-w-[104px] justify-end">
+            {hasOnlineAvatars &&
+              firstOnlineUsers.map((userBasicInfo, index) => (
+                <Container
+                  className="flex shrink-0 items-center justify-center rounded-full"
+                  key={userBasicInfo.id}
+                  style={{
+                    transform: `translateX(-${index * 28}px)`,
+                  }}
+                >
+                  <MakeAvatar
+                    displayName={userBasicInfo.displayName}
+                    userBasicInfo={userBasicInfo}
+                    size="small"
+                  />
+                </Container>
+              ))}
           </Container>
         )}
       </Link>

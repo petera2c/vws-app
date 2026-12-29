@@ -4,7 +4,6 @@ import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
-import loadable from "@loadable/component";
 import { Button, Dropdown, Modal, Space } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
@@ -22,6 +21,7 @@ import Comment from "../../components/Comment";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
+import MakeAvatar from "../../components/views/MakeAvatar";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
@@ -60,8 +60,6 @@ import {
   getUsersVents,
 } from "./util";
 
-const MakeAvatar = loadable(() => import("../../components/views/MakeAvatar"));
-
 dayjs.extend(relativeTime);
 
 function ProfileSection() {
@@ -75,7 +73,9 @@ function ProfileSection() {
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
   const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
   const [isFollowing, setIsFollowing] = useState<boolean>();
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    getIsMobileOrTablet()
+  );
   const [isUserOnline, setIsUserOnline] = useState<
     false | { index?: number; last_online?: number; state?: string }
   >(false);

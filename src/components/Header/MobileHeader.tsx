@@ -58,7 +58,7 @@ function Header() {
     setTotalOnlineUsers,
     totalOnlineUsers,
   } = useContext(OnlineUsersContext);
-  const { user, userBasicInfo } = useContext(UserContext);
+  const { authLoading, user, userBasicInfo } = useContext(UserContext);
   const { colorScheme } = useContext(ThemeContext);
 
   const [accountSectionActive, setAccountSectionActive] = useState(false);
@@ -163,8 +163,8 @@ function Header() {
             style={{ height: "50px", width: "50px" }}
           />
         </Link>
-        <Container>
-          {user && (
+        <Container className="items-center min-w-[88px] justify-end">
+          {!authLoading && user && (
             <Link className="relative mr-4" to="/notifications">
               <FontAwesomeIcon
                 className="cursor-pointer !text-accent !fill-accent"
@@ -235,7 +235,7 @@ function Header() {
           size="large"
           style={{ maxHeight: "70vh" }}
         >
-          {user && (
+          {!authLoading && user && (
             <Container className="items-center flex-col">
               <Space
                 align="center"
@@ -432,7 +432,7 @@ function Header() {
               <p className="!text-inherit">About</p>
             </Link>
           </Space>
-          {!user && (
+          {!authLoading && !user && (
             <Space>
               <Button onClick={() => setStarterModal("login")}>Login</Button>
 
