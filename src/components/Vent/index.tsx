@@ -179,9 +179,7 @@ function Vent({
     if (!searchPreviewMode && displayCommentField)
       newCommentListenerUnsubscribe = newVentCommentListener(
         isMounted,
-        setCanLoadMoreComments,
         setComments,
-        user ? user.uid : "",
         ventID
       );
 
@@ -373,6 +371,16 @@ function Vent({
                         return signUpProgressFunction();
 
                       likeOrUnlikeVent(hasLiked, setHasLiked, user, vent);
+                      setVent((current) => {
+                        if (!current) return current;
+                        const likeCount = current.like_counter || 0;
+                        if (hasLiked)
+                          return {
+                            ...current,
+                            like_counter: Math.max(likeCount - 1, 0),
+                          };
+                        return { ...current, like_counter: likeCount + 1 };
+                      });
                     }}
                     title="Give Support :)"
                   />

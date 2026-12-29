@@ -144,9 +144,7 @@ export const getVentPartialLink = (vent: Vent) => {
 
 export const newVentCommentListener = (
   isMounted: IsMounted,
-  setCanLoadMoreComments: Dispatch<SetStateAction<boolean>>,
   setComments: Dispatch<SetStateAction<Comment[]>>,
-  userID: string | undefined,
   ventID: string,
   first = true
 ) => {
@@ -162,22 +160,19 @@ export const newVentCommentListener = (
       if (first) {
         first = false;
       } else if (querySnapshot.docs && querySnapshot.docs[0]) {
-        if (
-          querySnapshot.docChanges()[0]?.type === "added" ||
-          querySnapshot.docChanges()[0]?.type === "removed"
-        ) {
+        if (querySnapshot.docChanges()[0]?.type === "added") {
           if (isMounted()) {
-            if (querySnapshot.docs[0].data().userID === userID)
-              setComments((oldComments) => [
-                ...oldComments,
-                {
-                  ...querySnapshot.docs[0].data(),
-                  id: querySnapshot.docs[0].id,
-                  doc: querySnapshot.docs[0],
-                  useToPaginate: false,
-                },
-              ]);
-            else setCanLoadMoreComments(true);
+            const nextComment = {
+              ...querySnapshot.docs[0].data(),
+              id: querySnapshot.docs[0].id,
+              doc: querySnapshot.docs[0],
+              useToPaginate: false,
+            };
+            setComments((oldComments) => {
+              if (oldComments.some((comment) => comment.id === nextComment.id))
+                return oldComments;
+              return [...oldComments, nextComment];
+            });
           }
         }
       }

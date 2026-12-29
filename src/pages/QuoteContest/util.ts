@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   orderBy,
   query,
   setDoc,
@@ -90,6 +91,20 @@ export const getHasUserLikedQuote = async (
   const value = quoteHasLikedDoc.data()?.liked;
 
   setHasLiked(Boolean(value));
+};
+
+export const listenToQuote = (
+  quoteID: string,
+  onQuote: (quote: Quote) => void
+) => {
+  return onSnapshot(doc(db, "quotes", quoteID), (quoteDoc) => {
+    if (!quoteDoc.exists()) return;
+    onQuote({
+      id: quoteDoc.id,
+      doc: quoteDoc,
+      ...quoteDoc.data(),
+    });
+  });
 };
 
 export const getQuotes = async (

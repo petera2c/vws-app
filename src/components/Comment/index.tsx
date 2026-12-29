@@ -222,13 +222,18 @@ function Comment({
               return;
             }
 
+            setHasLiked(!hasLiked);
+            setComment((current) => {
+              if (!current) return current;
+              const likeCount = current.like_counter || 0;
+              if (hasLiked)
+                return {
+                  ...current,
+                  like_counter: Math.max(likeCount - 1, 0),
+                };
+              return { ...current, like_counter: likeCount + 1 };
+            });
             await likeOrUnlikeComment(comment, hasLiked, user);
-            await getCommentHasLiked(
-              commentID,
-              isMounted,
-              setHasLiked,
-              user.uid
-            );
           }}
         >
           <FontAwesomeIcon

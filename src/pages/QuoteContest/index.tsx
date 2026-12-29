@@ -36,6 +36,7 @@ import {
   getHasUserLikedQuote,
   getQuotes,
   likeOrUnlikeQuote,
+  listenToQuote,
   reportQuote,
   saveQuote,
 } from "./util";
@@ -248,6 +249,16 @@ function Quote({
       );
     }
   }, [isMounted, quote.id, quote.userID, user]);
+
+  useEffect(() => {
+    return listenToQuote(quote1.id, (nextQuote) => {
+      if (isMounted())
+        setQuote((current) => ({
+          ...current,
+          ...nextQuote,
+        }));
+    });
+  }, [isMounted, quote1.id]);
 
   if (isContentBlocked) return <div />;
 

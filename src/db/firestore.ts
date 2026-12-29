@@ -1,4 +1,11 @@
-import { apiPost, getSocket } from "../config/api";
+import {
+  apiPost,
+  getSocket,
+  subscribeColRoom,
+  subscribeDocRoom,
+  unsubscribeColRoom,
+  unsubscribeDocRoom,
+} from "../config/api";
 
 export const db = {};
 
@@ -267,9 +274,11 @@ export const onSnapshot = (
   const socket = getSocket();
   let previousDocs: DocumentSnapshot[] | undefined;
   let loadChain: Promise<void> = Promise.resolve();
+  let loadID = 0;
 
-  const loadQuery = async () => {
+  const loadQuery = async (thisLoad: number) => {
     const result = await getDocs(ref);
+    if (thisLoad !== loadID) return;
     const changes: { type: "added" | "removed" | "modified" }[] = [];
 
     if (!previousDocs) {
@@ -299,42 +308,60 @@ export const onSnapshot = (
   };
 
   const load = () => {
+    const thisLoad = ++loadID;
     loadChain = loadChain
       .then(async (): Promise<void> => {
+        if (thisLoad !== loadID) return;
         if (isDocRef(ref)) {
           const snapshot = await getDoc(ref);
+          if (thisLoad !== loadID) return;
           callback(snapshot);
           return;
         }
-        await loadQuery();
+        await loadQuery(thisLoad);
       })
       .catch((): void => undefined);
   };
 
-  const onDoc = (payload: { collection: string; id: string }) => {
-    if (isDocRef(ref) && payload.collection === ref.collection && payload.id === ref.id)
-      load();
+  const onDoc = (payload: {
+    collection: string;
+    id: string;
+    doc?: ({ id: string } & DocData) | null;
+  }) => {
+    if (!isDocRef(ref) || payload.collection !== ref.collection || payload.id !== ref.id)
+      return;
+    if ("doc" in payload) {
+      loadID += 1;
+      callback(makeSnapshot(payload.doc || null, ref.id));
+      return;
+    }
+    load();
   };
   const onCol = (payload: { collection: string }) => {
     if (!isDocRef(ref) && payload.collection === ref.collection) load();
   };
+  const onConnect = () => {
+    load();
+  };
 
   if (isDocRef(ref)) {
-    socket.emit("subscribeDoc", { collection: ref.collection, id: ref.id });
+    subscribeDocRoom(ref.collection, ref.id);
     socket.on("doc", onDoc);
   } else {
-    socket.emit("subscribeCol", { collection: ref.collection });
+    subscribeColRoom(ref.collection);
     socket.on("col", onCol);
   }
+  socket.on("connect", onConnect);
 
   load();
 
   return () => {
+    socket.off("connect", onConnect);
     if (isDocRef(ref)) {
-      socket.emit("unsubscribeDoc", { collection: ref.collection, id: ref.id });
+      unsubscribeDocRoom(ref.collection, ref.id);
       socket.off("doc", onDoc);
     } else {
-      socket.emit("unsubscribeCol", { collection: ref.collection });
+      unsubscribeColRoom(ref.collection);
       socket.off("col", onCol);
     }
   };

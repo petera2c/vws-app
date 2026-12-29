@@ -1,4 +1,9 @@
-import { apiPost, getSocket } from "../config/api";
+import {
+  apiPost,
+  getSocket,
+  subscribePathRoom,
+  unsubscribePathRoom,
+} from "../config/api";
 
 export const db2 = {};
 
@@ -143,13 +148,20 @@ export const onValue = (
     const snapshot = await get(reference);
     callback(snapshot);
   };
-  const onPath = (payload: { path: string }) => {
+  const onPath = (payload: { path: string; value?: unknown }) => {
+    if (payload.path === reference.path && "value" in payload) {
+      callback(makeSnapshot(reference.path, payload.value));
+      return;
+    }
     if (
       payload.path === reference.path ||
       reference.path.startsWith(payload.path) ||
       payload.path.startsWith(reference.path)
     )
       load();
+  };
+  const onConnect = () => {
+    load();
   };
 
   if (reference.path === ".info/connected") {
@@ -162,12 +174,14 @@ export const onValue = (
     };
   }
 
-  socket.emit("subscribePath", { path: reference.path });
+  subscribePathRoom(reference.path);
   socket.on("path", onPath);
+  socket.on("connect", onConnect);
   load();
   return () => {
-    socket.emit("unsubscribePath", { path: reference.path });
+    unsubscribePathRoom(reference.path);
     socket.off("path", onPath);
+    socket.off("connect", onConnect);
   };
 };
 
