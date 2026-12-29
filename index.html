@@ -66,6 +66,21 @@
       crossorigin="anonymous"
     ></script>
     <script>
+      if (window.location.hostname !== "localhost") {
+        var gtagScript = document.createElement("script");
+        gtagScript.async = true;
+        gtagScript.src =
+          "https://www.googletagmanager.com/gtag/js?id=G-N5NTVEZHSN";
+        document.head.appendChild(gtagScript);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag("js", new Date());
+        window.gtag("config", "G-N5NTVEZHSN");
+      }
+    </script>
+    <script>
       (function (h, o, t, j, a, r) {
         h.hj =
           h.hj ||

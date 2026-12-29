@@ -1,7 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 
-import "./config/firebase_init";
 import Routes from "./pages/";
 
 import "antd/dist/antd.min.css";

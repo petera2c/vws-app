@@ -16,7 +16,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
-      - run: npm ci --prefix functions
-      - run: npx tsc --noEmit -p functions
       - run: npm ci --prefix server
       - run: npx tsc --noEmit -p server
