@@ -11,7 +11,6 @@ import Container from "../../components/containers/Container";
 import Page from "../../components/containers/Page";
 import ReportModal from "../../components/modals/Report";
 import StarterModal from "../../components/modals/Starter";
-import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
 import { getSocket } from "../../config/api";
@@ -403,7 +402,6 @@ function ChatWithStrangersPage() {
             )}
           </Container>
         </Container>
-        <SubscribeColumn slot="1591936277" />
       </Container>
       {starterModal && (
         <StarterModal
