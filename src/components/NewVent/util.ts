@@ -18,6 +18,7 @@ import { db } from "../../config/db_init";
 
 import { message } from "antd";
 
+import { trackEvent } from "../../analytics";
 import { calculateKarma, userSignUpProgress } from "../../util";
 import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
@@ -195,9 +196,11 @@ export const saveVent = async (
   let newVentID = ventID;
   if (ventID) {
     await updateDoc(doc(db, "vents", ventID), ventObject);
+    trackEvent("edit_vent");
   } else {
     const newVent = await addDoc(collection(db, "vents"), ventObject);
     newVentID = newVent.id;
+    trackEvent("post_vent");
   }
 
   return { id: newVentID, title: ventObject.title };

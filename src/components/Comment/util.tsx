@@ -10,6 +10,7 @@ import {
 } from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { message } from "antd";
+import { trackEvent } from "../../analytics";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { Comment, IsMounted } from "../../types";
@@ -98,6 +99,8 @@ export const likeOrUnlikeComment = async (
     commentID: comment.id,
     userID: user.uid,
   });
+  if (hasLiked) trackEvent("unlike_comment");
+  else trackEvent("like_comment");
 };
 
 export const reportComment = async (

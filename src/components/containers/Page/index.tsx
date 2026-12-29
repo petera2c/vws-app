@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet";
 
 import Container from "../Container";
+import { trackPageView } from "../../../analytics";
 
 type PageProps = {
   children?: React.ReactNode;
@@ -30,9 +31,7 @@ function Page({
   const [title2, settitle2] = useState("");
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development" && window.gtag) {
-      window.gtag("event", "page_view", { page_path: pathname });
-    }
+    trackPageView(pathname);
 
     import("./util").then((functions) => {
       const { description, keywords, title } = functions.getMetaData(

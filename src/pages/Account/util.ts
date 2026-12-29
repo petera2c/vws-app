@@ -32,6 +32,7 @@ import {
 import { db, db2 } from "../../config/db_init";
 
 import { message } from "antd";
+import { trackEvent } from "../../analytics";
 
 import { displayNameErrors, getEndAtValueTimestamp } from "../../util";
 import type { User } from "../../auth";
@@ -66,6 +67,8 @@ export const followOrUnfollowUser = async (
   );
 
   if (isMounted()) setIsFollowing(option);
+  if (option) trackEvent("follow_user");
+  else trackEvent("unfollow_user");
   message.success(
     option ? "Followed Successfully :)" : "Unfollowed Successfully :)"
   );

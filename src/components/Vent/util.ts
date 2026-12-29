@@ -17,6 +17,7 @@ import {
 import { db } from "../../config/db_init";
 import { message } from "antd";
 
+import { trackEvent } from "../../analytics";
 import {
   getEndAtValueTimestamp,
   getEndAtValueTimestampAsc,
@@ -39,6 +40,7 @@ export const commentVent = async (
     userID: user.uid,
     ventID,
   });
+  trackEvent("comment_vent");
 };
 
 export const deleteVent = async (
@@ -313,6 +315,8 @@ export const likeOrUnlikeVent = async (
     userID: user.uid,
     ventID: vent.id,
   });
+  if (hasLiked) trackEvent("unlike_vent");
+  else trackEvent("like_vent");
 };
 
 export const reportVent = async (
@@ -365,6 +369,8 @@ export const startConversation = async (
 ) => {
   const userInteractionIssues = userSignUpProgress(user);
   if (userInteractionIssues) return false;
+
+  trackEvent("start_conversation");
 
   const sortedMemberIDs = [user.uid, ventUserID].sort();
   const conversationQuerySnapshot = await getDocs(

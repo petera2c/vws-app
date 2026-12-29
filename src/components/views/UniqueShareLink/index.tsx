@@ -4,6 +4,7 @@ import { Button, message } from "antd";
 import Container from "../../containers/Container";
 
 import { useIsMounted } from "../../../util";
+import { trackEvent } from "../../../analytics";
 import { createShareLink, getSecondUID } from "./util";
 
 import type { User } from "../../../auth";
@@ -30,6 +31,7 @@ function UniqueShareLink({ user }: { user?: User }) {
         <Button
           onClick={() => {
             navigator.clipboard.writeText(createShareLink(secondUID));
+            trackEvent("share_site");
             message.success("Copied Successfully :)");
           }}
           size="large"

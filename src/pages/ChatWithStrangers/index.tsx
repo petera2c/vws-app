@@ -15,6 +15,7 @@ import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
 import { getSocket } from "../../config/api";
+import { trackEvent } from "../../analytics";
 import {
   getIsMobileOrTablet,
   useIsMounted,
@@ -151,6 +152,7 @@ function ChatWithStrangersPage() {
   };
 
   const stopCall = () => {
+    trackEvent("video_chat_leave");
     leaveVideoChat();
     closePeer();
     pendingSignalsRef.current = [];

@@ -10,6 +10,7 @@ import {
   set,
 } from "./db/database";
 import { getAuth, sendEmailVerification, signOut } from "./auth";
+import { trackEvent } from "./analytics";
 import { db, db2 } from "./config/db_init";
 import reactStringReplace from "react-string-replace";
 import dayjs from "dayjs";
@@ -308,6 +309,7 @@ export const signOut2 = (userID?: string) => {
       await functions.setUserOnlineStatus("offline", userID);
 
       signOut(getAuth()).then(() => {
+        trackEvent("sign_out");
         message.success("Sign out successful :)");
       });
     });

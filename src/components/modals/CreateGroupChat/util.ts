@@ -6,6 +6,7 @@ import {
   updateDoc,
 } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
+import { trackEvent } from "../../../analytics";
 import type { NavigateFunction } from "react-router-dom";
 import type { Conversation, UserBasicInfo } from "../../../types";
 
@@ -45,6 +46,7 @@ export const saveGroup = async (
       server_timestamp: Timestamp.now().toMillis(),
       ...tempHasSeenObject,
     });
+    trackEvent("create_group_chat");
   }
 
   if (!groupChatEditting && conversationDoc) navigate("/chat?" + conversationDoc.id);

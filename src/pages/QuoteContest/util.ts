@@ -19,6 +19,7 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { message } from "antd";
 
+import { trackEvent } from "../../analytics";
 import { getEndAtValueTimestamp } from "../../util";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
@@ -154,6 +155,8 @@ export const likeOrUnlikeQuote = async (
     quoteID: quote.id,
     userID: user.uid,
   });
+  if (hasLiked) trackEvent("unlike_quote");
+  else trackEvent("like_quote");
 };
 
 export const reportQuote = (
@@ -196,12 +199,14 @@ export const saveQuote = async (
       });
       setMyQuote("");
     }
+    trackEvent("edit_quote");
     message.success("Updated successfully! :)");
   } else if (canUserCreateQuote) {
     const newQuote = await addDoc(collection(db, "quotes"), {
       userID,
       value: quote,
     });
+    trackEvent("save_quote");
 
     const newQuoteDoc = await getDoc(doc(db, "quotes", newQuote.id));
 

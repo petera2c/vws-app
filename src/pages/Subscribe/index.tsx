@@ -13,6 +13,7 @@ import axios from "axios";
 
 import { ThemeContext, UserContext } from "../../context";
 import { apiBase } from "../../config/apiBase";
+import { trackEvent } from "../../analytics";
 import { readThemeToken } from "../../theme";
 
 import Container from "../../components/containers/Container";
@@ -57,7 +58,10 @@ const CheckoutForm = () => {
       })
       .then((res) => {
         const { success } = res.data;
-        if (success) navigate("/subscription-successful");
+        if (success) {
+          trackEvent("subscribe");
+          navigate("/subscription-successful");
+        }
         else message.error(res.data.message);
       })
       .catch(() => {

@@ -1,6 +1,7 @@
 import { doc, updateDoc } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 import { message } from "antd";
+import { trackEvent } from "../../../analytics";
 import type { Dispatch, SetStateAction } from "react";
 import type { Avatar, UserBasicInfo } from "../../../types";
 
@@ -24,6 +25,7 @@ export const saveAvatar = async (
   userID: string
 ) => {
   await updateDoc(doc(db, "users_display_name", userID), { avatar });
+  trackEvent("save_avatar");
 
   setUserBasicInfo((oldInfo) => {
     let temp = { ...oldInfo };

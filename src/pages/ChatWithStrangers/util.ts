@@ -1,5 +1,6 @@
 import { apiPost, getSocket } from "../../config/api";
 import { getAuth } from "../../auth";
+import { trackEvent } from "../../analytics";
 
 export type VideoChatMessage = {
   fromSelf: boolean;
@@ -43,6 +44,7 @@ export const joinVideoChat = async () => {
   const user = getAuth().currentUser;
   if (!user) return;
   getSocket().emit("video:join", { token: await user.getIdToken() });
+  trackEvent("video_chat_join");
 };
 
 export const leaveVideoChat = () => {
@@ -51,6 +53,7 @@ export const leaveVideoChat = () => {
 
 export const nextVideoChat = () => {
   getSocket().emit("video:next");
+  trackEvent("video_chat_next");
 };
 
 export const sendVideoSignal = (payload: unknown) => {
@@ -59,6 +62,7 @@ export const sendVideoSignal = (payload: unknown) => {
 
 export const sendVideoChat = (text: string) => {
   getSocket().emit("video:chat", { text });
+  trackEvent("video_chat_message");
 };
 
 export const reportVideoPartner = () => {

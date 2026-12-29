@@ -28,6 +28,7 @@ import { db, db2 } from "../../config/db_init";
 
 import { message } from "antd";
 
+import { trackEvent } from "../../analytics";
 import {
   getEndAtValueTimestamp,
   getEndAtValueTimestampFirst,
@@ -410,6 +411,7 @@ export const sendMessage = async (
       userID,
     }
   );
+  trackEvent("send_message");
 };
 
 export const setConversationIsTyping = (

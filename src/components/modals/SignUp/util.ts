@@ -10,6 +10,7 @@ import dayjs from "dayjs";
 import { message } from "antd";
 import Cookies from "universal-cookie";
 
+import { trackEvent } from "../../../analytics";
 import { displayNameErrors } from "../../../util";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
@@ -80,6 +81,7 @@ export const signUp = (
           displayName,
         });
 
+        trackEvent("sign_up");
         setActiveModal(false);
         navigate("/rules");
       }
