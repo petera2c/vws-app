@@ -342,6 +342,7 @@ function AvatarSection() {
               mouthType={toMouthType(avatar.mouthType)}
               skinColor={avatar.skinColor}
               className="size-20"
+              viewBox="12 40 240 240"
             />
             )}
             {buddyAvatar && (

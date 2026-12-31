@@ -88,6 +88,7 @@ function MakeAvatar({
           mouthType={toMouthType(userBasicInfo.avatar.mouthType)}
           skinColor={userBasicInfo.avatar.skinColor}
           style={{ height: "100%", width: "100%" }}
+          viewBox="12 40 240 240"
         />
       </div>
     );
