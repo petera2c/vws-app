@@ -15,6 +15,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Comment from "../../components/Comment";
 import Tabs from "../../components/Tabs";
 import Container from "../../components/containers/Container";
+import SaveStatus, { useSaveStatus } from "../../components/SaveStatus";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import LoadMoreButton from "../../components/LoadMoreButton";
@@ -25,7 +26,6 @@ import OnlineDot from "../../components/views/OnlineDot";
 import RelativeTime from "../../components/views/RelativeTime";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
-import SavedNotice from "../../components/SavedNotice";
 import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
 import Vent from "../../components/Vent";
@@ -92,6 +92,7 @@ const profileSectionHref = (search: string, section: string) => {
 
 function ProfileSection() {
   const isMounted = useIsMounted();
+  const { finishSave, startSave, status } = useSaveStatus();
   const { anonymous, user, userBasicInfo: currentUserBasicInfo } =
     useContext(UserContext);
 
@@ -117,7 +118,6 @@ function ProfileSection() {
   >(false);
   const [questionString, setQuestionString] = useState("");
   const [questionPlaceholder] = useState(() => selectQuestionPlaceholder());
-  const [savedCount, setSavedCount] = useState(0);
   const [starterModal, setStarterModal] = useState(false);
   const signUpProgressFunction = userSignUpProgressFunction(
     setStarterModal,
@@ -253,7 +253,6 @@ function ProfileSection() {
           : null
       }
     >
-      <SavedNotice savedCount={savedCount} />
       {!userBasicInfo && <LoadingHeart />}
       {userBasicInfo && (
       <Container className="flex-1 w-full">
@@ -494,7 +493,10 @@ function ProfileSection() {
           <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
           {user && search === user.uid && (
             <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
-              <p>Default when people visit</p>
+              <Container className="items-center">
+                <p>Default when people visit</p>
+                <SaveStatus status={status} />
+              </Container>
               <Radio.Group
                 onChange={async (event) => {
                   if (isMounted())
@@ -502,8 +504,9 @@ function ProfileSection() {
                       ...oldInfo,
                       default_profile_section: event.target.value,
                     }));
+                  startSave();
                   await updateDefaultProfileSection(event.target.value, user.uid);
-                  if (isMounted()) setSavedCount((count) => count + 1);
+                  if (isMounted()) finishSave();
                 }}
                 value={readProfileSection(userInfo.default_profile_section)}
               >

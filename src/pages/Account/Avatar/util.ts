@@ -2,7 +2,21 @@ import { doc, updateDoc } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 import { trackEvent } from "../../../analytics";
 import type { Dispatch, SetStateAction } from "react";
+import type { AvatarConfig } from "../../../avatar/types";
 import type { Avatar, UserBasicInfo } from "../../../types";
+
+export const getBuddySection = (
+  activeSection: number
+): keyof AvatarConfig | undefined => {
+  if (activeSection === 0) return "shape";
+  else if (activeSection === 1) return "bodyColor";
+  else if (activeSection === 2) return "eyes";
+  else if (activeSection === 3) return "mouth";
+  else if (activeSection === 4) return "top";
+  else if (activeSection === 5) return "topColor";
+  else if (activeSection === 6) return "accessory";
+  else if (activeSection === 7) return "blush";
+};
 
 export const getActiveSection = (
   activeSection: number

@@ -10,6 +10,7 @@ import { message, modal } from "./antdMessage";
 import type { User } from "./auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
+import { readSavedAvatar } from "./avatar/readAvatarConfig";
 import type {
   Avatar,
   IsMounted,
@@ -28,29 +29,7 @@ const readObjectField = (value: object, key: string) => {
   }
 };
 
-const readAvatar = (value: unknown): Avatar | undefined => {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return;
-  const avatar: Avatar = {};
-  const accessoriesType = readObjectField(value, "accessoriesType");
-  const clotheType = readObjectField(value, "clotheType");
-  const eyeType = readObjectField(value, "eyeType");
-  const eyebrowType = readObjectField(value, "eyebrowType");
-  const facialHairType = readObjectField(value, "facialHairType");
-  const hairColor = readObjectField(value, "hairColor");
-  const mouthType = readObjectField(value, "mouthType");
-  const skinColor = readObjectField(value, "skinColor");
-  const topType = readObjectField(value, "topType");
-  if (typeof accessoriesType === "string") avatar.accessoriesType = accessoriesType;
-  if (typeof clotheType === "string") avatar.clotheType = clotheType;
-  if (typeof eyeType === "string") avatar.eyeType = eyeType;
-  if (typeof eyebrowType === "string") avatar.eyebrowType = eyebrowType;
-  if (typeof facialHairType === "string") avatar.facialHairType = facialHairType;
-  if (typeof hairColor === "string") avatar.hairColor = hairColor;
-  if (typeof mouthType === "string") avatar.mouthType = mouthType;
-  if (typeof skinColor === "string") avatar.skinColor = skinColor;
-  if (typeof topType === "string") avatar.topType = topType;
-  return avatar;
-};
+const readAvatar = (value: unknown): Avatar | undefined => readSavedAvatar(value);
 
 export const readCachedUserBasicInfo = (uid?: string): UserBasicInfo => {
   if (!uid) return {};

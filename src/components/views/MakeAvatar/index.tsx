@@ -1,6 +1,7 @@
 import React from "react";
 import loadable from "@loadable/component";
 
+import BuddyAvatar from "../../../avatar/Avatar";
 import { capitolizeFirstChar } from "../../../util";
 import type { UserBasicInfo } from "../../../types";
 import {
@@ -12,6 +13,7 @@ import {
   toMouthType,
   toTopType,
 } from "./avatarOption";
+import { isBuddyAvatar } from "./avatarStyle";
 
 const Avatar = loadable(() => import("@gamepark/avataaars"), {
   fallback: <div className="size-full" />,
@@ -56,6 +58,18 @@ function MakeAvatar({
   const boxClassName = avatarBoxClassName(size) + (className || "");
 
   if (userBasicInfo && userBasicInfo.avatar) {
+    if (isBuddyAvatar(userBasicInfo.avatar)) {
+      return (
+        <div className={boxClassName}>
+          <BuddyAvatar
+            circle
+            config={userBasicInfo.avatar}
+            style={{ height: "100%", width: "100%" }}
+          />
+        </div>
+      );
+    }
+
     return (
       <div className={boxClassName}>
         <Avatar

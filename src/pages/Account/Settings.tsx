@@ -8,10 +8,10 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
+import SaveStatus, { useSaveStatus } from "../../components/SaveStatus";
 import LoadMoreButton from "../../components/LoadMoreButton";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
-import SavedNotice from "../../components/SavedNotice";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { ThemeContext, UserContext } from "../../context";
@@ -28,24 +28,20 @@ function SettingsSection() {
   const { user } = useContext(UserContext);
   const { preference, setPreference } = useContext(ThemeContext);
   const isMounted = useIsMounted();
+  const { finishSave, startSave, status } = useSaveStatus();
 
   const [blockedUsers, setBlockedUsers] = useState<string[]>([]);
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
-  const [savedCount, setSavedCount] = useState(0);
-
   const settingsRef = user?.uid ? doc(db, "users_settings", user.uid) : null;
   const [settingsSnapshot] = useDocument(settingsRef);
 
-  const handleChange = async (
-    name: string,
-    checked: boolean,
-    notify = true
-  ) => {
+  const handleChange = async (name: string, checked: boolean) => {
+    startSave();
     await updateDoc(settingsRef, { [name]: checked });
-    if (notify) setSavedCount((count) => count + 1);
+    if (isMounted()) finishSave();
   };
 
   useEffect(() => {
@@ -66,11 +62,13 @@ function SettingsSection() {
 
   return (
     <Page className="p-4">
-      <SavedNotice savedCount={savedCount} />
       <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 w-full bg-surface rounded-lg gap-4 p-4">
           <Container className="flex-col">
-            <h2 className="font-bold">Appearance</h2>
+            <Container className="items-center">
+              <h2 className="font-bold">Appearance</h2>
+              <SaveStatus status={status} />
+            </Container>
             <Radio.Group
               className="mt-2"
               onChange={(event) => {
@@ -81,7 +79,8 @@ function SettingsSection() {
                   nextPreference === "dark"
                 ) {
                   setPreference(nextPreference);
-                  setSavedCount((count) => count + 1);
+                  startSave();
+                  finishSave();
                 }
               }}
               value={preference}
@@ -301,7 +300,7 @@ function Setting({
   setting,
 }: {
   description: string;
-  handleChange: (name: string, checked: boolean, notify?: boolean) => Promise<void>;
+  handleChange: (name: string, checked: boolean) => Promise<void>;
   setAll?: boolean;
   settingsSnapshot: { data: () => Record<string, boolean> | undefined };
   setting: string;
@@ -320,7 +319,7 @@ function Setting({
         onChange={() => {
           if (setAll) {
             handleChange(master, !settingsSnapshot.data()?.[master]);
-            handleChange(email, !settingsSnapshot.data()?.[master], false);
+            handleChange(email, !settingsSnapshot.data()?.[master]);
           } else handleChange(main, !settingsSnapshot.data()?.[main]);
         }}
       >

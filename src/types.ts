@@ -1,17 +1,8 @@
 import type { User } from "./auth";
+import type { SavedAvatar } from "./avatar/types";
 import type { QueryDocumentSnapshot } from "./db/firestore";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
-export type Avatar = {
-  accessoriesType?: string;
-  clotheType?: string;
-  eyeType?: string;
-  eyebrowType?: string;
-  facialHairType?: string;
-  hairColor?: string;
-  mouthType?: string;
-  skinColor?: string;
-  topType?: string;
-};
+export type Avatar = SavedAvatar;
 
 export type UserBasicInfo = {
   avatar?: Avatar;
