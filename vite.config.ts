@@ -4,7 +4,12 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 import { renderIndexHtml, notFoundSeo } from "./src/seo/html.ts";
-import { getPageSeo, normalizePath } from "./src/seo/pages.ts";
+import {
+  askPreviewImage,
+  getPageSeo,
+  normalizePath,
+  siteOrigin,
+} from "./src/seo/pages.ts";
 
 const proxyToApi = {
   target: "http://127.0.0.1:4000",
@@ -46,7 +51,29 @@ const seoHtml: Plugin = {
 
       try {
         const pathname = normalizePath(url.split("?")[0] || "/");
+        const search = url.includes("?") ? url.slice(url.indexOf("?")) : "";
+        const askParams = new URLSearchParams(
+          search.charAt(0) === "?" ? search.slice(1) : search
+        );
+        const askSeo =
+          pathname === "/profile" && askParams.get("ask") === "1"
+            ? {
+                title: "Ask me anything",
+                description:
+                  "What do you want to know? Ask anonymously. They won't see your name.",
+                heading: "Ask me anything",
+                body: [],
+                image: askPreviewImage,
+                noindex: true,
+                ogUrl:
+                  siteOrigin +
+                  "/profile?id=" +
+                  encodeURIComponent(askParams.get("id") || "") +
+                  "&ask=1",
+              }
+            : null;
         const seo =
+          askSeo ||
           getPageSeo(pathname) ||
           (pathname.startsWith("/vent/")
             ? {

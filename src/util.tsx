@@ -527,6 +527,9 @@ export const searchHref = (query: string) =>
 export const profileHref = (userID: string) =>
   "/profile?id=" + encodeURIComponent(userID);
 
+export const profileAskHref = (userID: string) =>
+  profileHref(userID) + "&ask=1";
+
 export const questionHref = (userID: string, questionID: string) =>
   profileHref(userID) +
   "&section=questions&question=" +

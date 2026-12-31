@@ -1,44 +1,32 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Button } from "antd";
-import { message } from "../../../antdMessage";
 
 import Container from "../../containers/Container";
 
-import { useIsMounted } from "../../../util";
-import { trackEvent } from "../../../analytics";
-import { createShareLink, getSecondUID } from "./util";
+import { copyShareLink } from "../ShareButton/util";
+import { profileAskHref } from "../../../util";
 
 import type { User } from "../../../auth";
 
 function UniqueShareLink({ user }: { user?: User }) {
-  const isMounted = useIsMounted();
-  const [secondUID, setSecondUID] = useState("");
-
-  useEffect(() => {
-    if (user) {
-      getSecondUID(isMounted, setSecondUID, user.uid);
-    }
-  }, [isMounted, user]);
+  if (!user) return null;
 
   return (
     <Container className="w-full items-start gap-2">
       <Container className="flex-col items-center bg-surface rounded-lg gap-2 p-4">
-        <h4 className="text-center">Gain 50 karma points!</h4>
+        <h4 className="text-center">What do your friends not know about you?</h4>
         <p className="text-center">
-          Share our site! No one will know your profile or username from your
-          unique link. Upon a user signing up from your link you will receive
-          50 karma points
+          Share this so your friends can ask you questions anonymously.
         </p>
         <Button
           onClick={() => {
-            navigator.clipboard.writeText(createShareLink(secondUID));
-            trackEvent("share_site");
-            message.success("Copied Successfully");
+            if (!user) return;
+            copyShareLink(profileAskHref(user.uid));
           }}
           size="large"
           type="primary"
         >
-          Get Share Link!
+          Share with friends
         </Button>
       </Container>
     </Container>

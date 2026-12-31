@@ -27,7 +27,9 @@ export const prepareAnonymousWrite = async (
   delete next.is_mine;
   if (!before) {
     next.userID = user.uid;
-    next.is_anonymous = await readAnonymousSetting(user.uid);
+    if (collection === "questions" && data.is_anonymous)
+      next.is_anonymous = true;
+    else next.is_anonymous = await readAnonymousSetting(user.uid);
     return next;
   }
   delete next.is_anonymous;

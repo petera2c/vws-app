@@ -28,6 +28,7 @@ import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
+import UniqueShareLink from "../../components/views/UniqueShareLink";
 import Vent from "../../components/Vent";
 
 import { UserContext } from "../../context";
@@ -135,6 +136,7 @@ function ProfileSection() {
   const [questions, setQuestions] = useState<QuestionType[]>();
   const scrolledQuestionID = useRef("");
   const sharedQuestionID = readSearchParam(location.search, "question");
+  const wantsAsk = readSearchParam(location.search, "ask") === "1";
 
   search = readSearchParam(search, "id");
   if (!search && user) search = user.uid;
@@ -242,6 +244,75 @@ function ProfileSection() {
     [location.search, navigate]
   );
 
+  const canAsk = Boolean(
+    userBasicInfo &&
+      userBasicInfo.displayName &&
+      search &&
+      (user ? search !== user.uid : true) &&
+      !isBlocked
+  );
+  const askForm = canAsk && userBasicInfo && (
+    <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
+      {wantsAsk ? (
+        <Container className="flex-col gap-2">
+          <h2 className="!text-primary font-bold text-[26px]">
+            What do you want to ask{" "}
+            {capitolizeFirstChar(userBasicInfo.displayName)}?
+          </h2>
+          <p>Ask anonymously. They won't see your name.</p>
+        </Container>
+      ) : (
+        <label htmlFor="profile-question">Ask a question</label>
+      )}
+      <AutoTextArea
+        className="w-full"
+        id="profile-question"
+        minRows={wantsAsk ? 4 : 2}
+        onChange={(event) => {
+          if (signUpProgressFunction) {
+            signUpProgressFunction();
+            return;
+          }
+          if (event.target.value.length > 500)
+            return message.error(
+              "Question has a maximum of 500 characters"
+            );
+          setQuestionString(event.target.value);
+        }}
+        placeholder={questionPlaceholder}
+        value={questionString}
+      />
+      <Button
+        onClick={async () => {
+          if (signUpProgressFunction) {
+            signUpProgressFunction();
+            return;
+          }
+          if (!user) return;
+          if (!isUserKarmaSufficient(currentUserBasicInfo))
+            return message.error(
+              "Your karma is too low to interact with this"
+            );
+          if (!questionString.trim()) return;
+          const nextQuestion = questionString.trim();
+          if (isMounted()) setQuestionString("");
+          await askQuestion(
+            search,
+            nextQuestion,
+            user,
+            setQuestions,
+            wantsAsk || anonymous
+          );
+          if (isMounted()) showActivitySection("questions");
+        }}
+        size="large"
+        type="primary"
+      >
+        {wantsAsk ? "Ask anonymously" : "Ask"}
+      </Button>
+    </Container>
+  );
+
   return (
     <Page
       className="p-4"
@@ -262,6 +333,7 @@ function ProfileSection() {
             maxWidth: isMobileOrTablet ? "" : "calc(100% - 316px)",
           }}
         >
+          {wantsAsk && askForm}
           {search && (
             <Container className="flex-col w-full overflow-hidden bg-surface p-4 gap-2 rounded-lg">
               <Container className="w-full items-start gap-4">
@@ -435,60 +507,8 @@ function ProfileSection() {
               </Container>
             </Container>
           )}
-          {userBasicInfo.displayName &&
-            search &&
-            (user ? search !== user.uid : true) &&
-            !isBlocked && (
-              <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
-                <label htmlFor="profile-question">Ask a question</label>
-                <AutoTextArea
-                  className="w-full"
-                  id="profile-question"
-                  minRows={2}
-                  onChange={(event) => {
-                    if (signUpProgressFunction) {
-                      signUpProgressFunction();
-                      return;
-                    }
-                    if (event.target.value.length > 500)
-                      return message.error(
-                        "Question has a maximum of 500 characters"
-                      );
-                    setQuestionString(event.target.value);
-                  }}
-                  placeholder={questionPlaceholder}
-                  value={questionString}
-                />
-                <Button
-                  onClick={async () => {
-                    if (signUpProgressFunction) {
-                      signUpProgressFunction();
-                      return;
-                    }
-                    if (!user) return;
-                    if (!isUserKarmaSufficient(currentUserBasicInfo))
-                      return message.error(
-                        "Your karma is too low to interact with this"
-                      );
-                    if (!questionString.trim()) return;
-                    const nextQuestion = questionString.trim();
-                    if (isMounted()) setQuestionString("");
-                    await askQuestion(
-                      search,
-                      nextQuestion,
-                      user,
-                      setQuestions,
-                      anonymous
-                    );
-                    if (isMounted()) showActivitySection("questions");
-                  }}
-                  size="large"
-                  type="primary"
-                >
-                  Ask
-                </Button>
-              </Container>
-            )}
+          {user && search === user.uid && <UniqueShareLink user={user} />}
+          {!wantsAsk && askForm}
 
           <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
           {user && search === user.uid && (
@@ -659,7 +679,7 @@ function ProfileSection() {
           )}
         </Container>
 
-        <SubscribeColumn />
+        <SubscribeColumn uniqueShareLink={false} />
       </Container>
       )}
       {starterModal && (

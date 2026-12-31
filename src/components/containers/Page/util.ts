@@ -30,6 +30,16 @@ export const getMetaData = (page: string, search: string) => {
     };
   }
 
+  if (page === "/profile" && search.includes("ask=1")) {
+    return {
+      description:
+        "What do you want to know? Ask anonymously. They won't see your name.",
+      keywords: "",
+      noindex: true,
+      title: "Ask me anything",
+    };
+  }
+
   return {
     description: "Page not found.",
     keywords: "",

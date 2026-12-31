@@ -9,6 +9,7 @@ export const siteOrigin = "https://www.ventwithstrangers.com";
 export const siteName = "Vent With Strangers";
 export const defaultImage =
   "https://res.cloudinary.com/dnc1t9z9o/image/upload/v1580431332/VENT.jpg";
+export const askPreviewImage = siteOrigin + "/ask-preview.jpg";
 
 export type PageSeo = {
   body: string[];
@@ -16,9 +17,11 @@ export type PageSeo = {
   description: string;
   faqs?: FaqItem[];
   heading: string;
+  image?: string;
   jsonLd?: unknown[];
   noindex?: boolean;
   ogType?: string;
+  ogUrl?: string;
   title: string;
 };
 

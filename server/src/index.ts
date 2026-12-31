@@ -477,7 +477,10 @@ const start = async () => {
       try {
         const html = await readFile(path.join(distPath, "index.html"), "utf8");
         const pathname = normalizePath(req.path);
-        const result = await readRequestSeo(pathname);
+        const search = req.url.includes("?")
+          ? req.url.slice(req.url.indexOf("?"))
+          : "";
+        const result = await readRequestSeo(pathname, search);
         if (result.kind === "redirect") {
           const query = req.url.includes("?")
             ? req.url.slice(req.url.indexOf("?"))

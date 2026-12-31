@@ -1,6 +1,7 @@
 import { getRawDoc, queryDocs } from "./docs";
 import { getDb } from "./mongo";
 import {
+  askPreviewImage,
   canonicalUrl,
   getPageSeo,
   publicSitemapPaths,
@@ -282,10 +283,56 @@ const ventPageSeo = async (pathname: string): Promise<SeoResponse> => {
   return { kind: "html", seo, status: 200, pathname: canonicalPath };
 };
 
-export const readRequestSeo = async (pathname: string): Promise<SeoResponse> => {
+const profileAskSeo = async (
+  pathname: string,
+  search: string
+): Promise<SeoResponse | null> => {
+  const params = new URLSearchParams(
+    search.charAt(0) === "?" ? search.slice(1) : search
+  );
+  if (params.get("ask") !== "1") return null;
+  const userID = params.get("id") || "";
+  let name = "";
+  if (userID) {
+    const profile = await getRawDoc("users_display_name", userID);
+    if (profile && typeof profile.displayName === "string" && profile.displayName)
+      name =
+        profile.displayName.charAt(0).toUpperCase() +
+        profile.displayName.slice(1);
+  }
+  const title = name
+    ? "Ask " + name + " anything"
+    : "Ask me anything";
+  const seo: PageSeo = {
+    title,
+    description:
+      "What do you want to know? Ask anonymously. They won't see your name.",
+    heading: title,
+    body: [],
+    canonicalPath: "/profile",
+    image: askPreviewImage,
+    noindex: true,
+    ogUrl: userID
+      ? siteOrigin +
+        "/profile?id=" +
+        encodeURIComponent(userID) +
+        "&ask=1"
+      : siteOrigin + "/profile?ask=1",
+  };
+  return { kind: "html", seo, status: 200, pathname };
+};
+
+export const readRequestSeo = async (
+  pathname: string,
+  search = ""
+): Promise<SeoResponse> => {
   if (pathname.startsWith("/vent/")) return ventPageSeo(pathname);
   if (pathname.startsWith("/tags/") && pathname.length > 6)
     return tagPageSeo(pathname);
+  if (pathname === "/profile") {
+    const askSeo = await profileAskSeo(pathname, search);
+    if (askSeo) return askSeo;
+  }
 
   const seo = getPageSeo(pathname);
   if (!seo) return { kind: "html", seo: notFoundSeo, status: 404, pathname };

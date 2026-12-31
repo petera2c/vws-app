@@ -94,6 +94,7 @@ export const askQuestion = async (
     setQuestions((questions) => [nextQuestion, ...(questions || [])]);
   await setDoc(doc(db, "questions", questionID), {
     answered: false,
+    is_anonymous: Boolean(anonymous),
     profileUserID,
     question,
     server_timestamp,

@@ -71,6 +71,8 @@ export const renderIndexHtml = (
   const canonical = canonicalUrl(seo.canonicalPath || pathname);
   const robots = seo.noindex ? "noindex,follow" : "index,follow";
   const ogType = seo.ogType || "website";
+  const image = seo.image || defaultImage;
+  const ogUrl = seo.ogUrl || canonical;
   let next = stripSeoTags(html);
 
   const extraHead =
@@ -93,7 +95,7 @@ export const renderIndexHtml = (
     escapeHtml(seo.description) +
     '" />' +
     '<meta property="og:url" content="' +
-    escapeHtml(canonical) +
+    escapeHtml(ogUrl) +
     '" />' +
     '<meta property="og:type" content="' +
     escapeHtml(ogType) +
@@ -102,7 +104,7 @@ export const renderIndexHtml = (
     escapeHtml(siteName) +
     '" />' +
     '<meta property="og:image" content="' +
-    escapeHtml(defaultImage) +
+    escapeHtml(image) +
     '" />' +
     '<meta name="twitter:card" content="summary_large_image" />' +
     '<meta name="twitter:title" content="' +
@@ -110,6 +112,9 @@ export const renderIndexHtml = (
     '" />' +
     '<meta name="twitter:description" content="' +
     escapeHtml(seo.description) +
+    '" />' +
+    '<meta name="twitter:image" content="' +
+    escapeHtml(image) +
     '" />' +
     jsonLdScripts(seo, pathname);
 
