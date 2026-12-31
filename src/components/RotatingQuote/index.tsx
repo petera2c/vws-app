@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { faHeart } from "@fortawesome/free-regular-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import Container from "../containers/Container";
 import KarmaBadge from "../views/KarmaBadge";
 import MakeAvatar from "../views/MakeAvatar";
@@ -76,8 +73,9 @@ function RotatingQuote() {
         <p className="italic !text-primary text-center">"{quote.value}"</p>
       </Link>
       <Container className="items-center py-4 px-4 gap-2">
-        <FontAwesomeIcon className="text-muted" icon={faHeart} />
-        <p className="text-muted">{Math.max(quote.like_counter || 0, 0)}</p>
+        <p className="text-muted">
+          {Math.max(quote.like_counter || 0, 0)} people loved this quote
+        </p>
       </Container>
     </Container>
   );
