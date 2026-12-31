@@ -2,6 +2,7 @@ import { doc, updateDoc } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 import { trackEvent } from "../../../analytics";
 import type { Dispatch, SetStateAction } from "react";
+import { readSavedAvatar } from "../../../avatar/readAvatarConfig";
 import type { AvatarConfig } from "../../../avatar/types";
 import type { Avatar, UserBasicInfo } from "../../../types";
 
@@ -37,12 +38,13 @@ export const saveAvatar = async (
   setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>,
   userID: string
 ) => {
+  const nextAvatar = readSavedAvatar(avatar) ?? {};
   setUserBasicInfo((oldInfo) => {
     let temp = { ...oldInfo };
-    temp.avatar = avatar;
+    temp.avatar = nextAvatar;
     return temp;
   });
-  await updateDoc(doc(db, "users_display_name", userID), { avatar });
+  await updateDoc(doc(db, "users_display_name", userID), { avatar: nextAvatar });
   trackEvent("save_avatar");
 };
 

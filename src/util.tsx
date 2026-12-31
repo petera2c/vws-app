@@ -278,8 +278,17 @@ export const getUserBasicInfo = async (
   if (!userID) return {};
 
   const authorDoc = await getDoc(doc(db, "users_display_name", userID));
+  const data = authorDoc.data();
+  if (!authorDoc.exists() || !data) {
+    callback({});
+    return {};
+  }
 
-  callback(authorDoc.exists() ? { ...authorDoc.data(), id: authorDoc.id } : {});
+  callback({
+    ...data,
+    id: authorDoc.id,
+    avatar: readSavedAvatar(data.avatar),
+  });
 };
 
 export const getUsersBasicInfo = async (userIDs: string[]) => {
@@ -290,10 +299,14 @@ export const getUsersBasicInfo = async (userIDs: string[]) => {
     query(collection(db, "users_display_name"), where("id", "in", ids))
   );
 
-  return snapshot.docs.map((userDoc) => ({
-    id: userDoc.id,
-    ...userDoc.data(),
-  }));
+  return snapshot.docs.map((userDoc) => {
+    const data = userDoc.data();
+    return {
+      id: userDoc.id,
+      ...data,
+      avatar: readSavedAvatar(data?.avatar),
+    };
+  });
 };
 
 export const getUserAvatars = (
