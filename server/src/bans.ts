@@ -1,10 +1,17 @@
 import { cleanIp, isPrivateIp } from "./accountOrigin";
 import { findAccountById, updateAccount } from "./authUsers";
 import { getRawDoc, queryDocs, setDocFields } from "./docs";
-
-const highKarma = 50;
-const highKarmaReportsToBan = 2;
-const reportsToBan = 3;
+import {
+  hasAbusiveContent,
+  hasAbusiveName,
+  independentTrustedReporterCount,
+  isTrustedReporter,
+  readKarma,
+  shouldBanReportedUser,
+  shouldBanReporter,
+  type Actor,
+} from "./moderation";
+import { getDb } from "./mongo";
 
 let onUserBanned: ((uid: string) => void) | undefined;
 
@@ -42,6 +49,81 @@ export const banUser = async (uid: string, currentIp?: string) => {
   onUserBanned?.(uid);
 };
 
+const countPosts = async (uid: string) => {
+  const db = getDb();
+  const [vents, comments, quotes] = await Promise.all([
+    db.collection("vents").countDocuments({ userID: uid }),
+    db.collection("comments").countDocuments({ userID: uid }),
+    db.collection("quotes").countDocuments({ userID: uid }),
+  ]);
+  return vents + comments + quotes;
+};
+
+export const loadActor = async (uid: string): Promise<Actor> => {
+  const [account, info, posts, reportsFiled] = await Promise.all([
+    findAccountById(uid),
+    getRawDoc("users_display_name", uid),
+    countPosts(uid),
+    getDb().collection("user_reports").countDocuments({ reporterUserID: uid }),
+  ]);
+  return {
+    uid,
+    email: account?.email || "",
+    displayName: String(info?.displayName || account?.displayName || ""),
+    createdAt: account?.createdAt || 0,
+    emailVerified: Boolean(account?.emailVerified),
+    karma: readKarma(info?.karma),
+    posts,
+    reportsFiled,
+    ip: account?.ip || "",
+    banned: Boolean(account?.banned),
+  };
+};
+
+const userHasAbusiveContent = async (uid: string) => {
+  const info = await getRawDoc("users_display_name", uid);
+  if (hasAbusiveName(String(info?.displayName || ""))) return true;
+  const db = getDb();
+  const [vents, comments, quotes] = await Promise.all([
+    db
+      .collection("vents")
+      .find({ userID: uid })
+      .project({ title: 1, description: 1 })
+      .toArray(),
+    db.collection("comments").find({ userID: uid }).project({ text: 1, comment: 1 }).toArray(),
+    db.collection("quotes").find({ userID: uid }).project({ value: 1, quote: 1 }).toArray(),
+  ]);
+  for (const vent of vents) {
+    if (hasAbusiveContent(String(vent.title || "") + " " + String(vent.description || "")))
+      return true;
+  }
+  for (const comment of comments) {
+    if (hasAbusiveContent(String(comment.text || comment.comment || ""))) return true;
+  }
+  for (const quote of quotes) {
+    if (hasAbusiveContent(String(quote.value || quote.quote || ""))) return true;
+  }
+  return false;
+};
+
+const targetsByReporter = async (reporterIDs: string[]) => {
+  const targets = new Map<string, Set<string>>();
+  if (reporterIDs.length === 0) return targets;
+  const reports = await getDb()
+    .collection("user_reports")
+    .find({ reporterUserID: { $in: reporterIDs } })
+    .project({ reporterUserID: 1, reportedUserID: 1 })
+    .toArray();
+  for (const report of reports) {
+    const reporterUserID = String(report.reporterUserID || "");
+    const reportedUserID = String(report.reportedUserID || "");
+    if (!reporterUserID || !reportedUserID) continue;
+    if (!targets.has(reporterUserID)) targets.set(reporterUserID, new Set());
+    targets.get(reporterUserID)?.add(reportedUserID);
+  }
+  return targets;
+};
+
 export const recordUserReport = async (
   reporterUserID: string,
   reportedUserID: string,
@@ -55,30 +137,44 @@ export const recordUserReport = async (
   const reportID = reportedUserID + "|||" + reporterUserID;
   if (await getRawDoc("user_reports", reportID)) return;
 
-  const reporterInfo = await getRawDoc("users_display_name", reporterUserID);
-  let reporterKarma = 0;
-  if (reporterInfo && typeof reporterInfo.karma === "number")
-    reporterKarma = reporterInfo.karma;
+  const reporter = await loadActor(reporterUserID);
+  const reporterKarma = reporter.karma;
+  const trusted = isTrustedReporter(reporter, Date.now());
 
   await setDocFields("user_reports", reportID, {
     reportedUserID,
     reporterKarma,
     reporterUserID,
+    reporterTrusted: trusted,
     server_timestamp: Date.now(),
     source,
   });
+
+  if (shouldBanReporter({ ...reporter, reportsFiled: reporter.reportsFiled + 1 }))
+    await banUser(reporterUserID);
+
+  if (await userHasAbusiveContent(reportedUserID)) {
+    await banUser(reportedUserID, reportedIp);
+    return;
+  }
 
   const reports = await queryDocs({
     collection: "user_reports",
     filters: [{ field: "reportedUserID", op: "==", value: reportedUserID }],
   });
-
-  let highKarmaReports = 0;
-  for (const report of reports) {
-    if (typeof report.reporterKarma === "number" && report.reporterKarma >= highKarma)
-      highKarmaReports += 1;
-  }
-
-  if (highKarmaReports >= highKarmaReportsToBan || reports.length >= reportsToBan)
+  const reporterIDs = [
+    ...new Set(
+      reports
+        .map((report) => String(report.reporterUserID || ""))
+        .filter(Boolean)
+    ),
+  ];
+  const reporters = await Promise.all(reporterIDs.map((uid) => loadActor(uid)));
+  const independent = independentTrustedReporterCount(
+    reporters,
+    await targetsByReporter(reporterIDs),
+    Date.now()
+  );
+  if (shouldBanReportedUser(independent, false))
     await banUser(reportedUserID, reportedIp);
 };

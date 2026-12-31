@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import type { Express, Request, Response } from "express";
 import { readAccountOrigin } from "./accountOrigin";
 import { isIpBanned } from "./bans";
+import { isDisposableEmail } from "./moderation";
 import { publicUser, readAccount, signUserToken } from "./auth";
 import {
   findAccountByEmail,
@@ -66,6 +67,8 @@ export const addAuthRoutes = (app: Express) => {
     const displayName = readString(req.body.displayName);
     if (!email || !password)
       return res.status(400).json({ error: "Email and password are required" });
+    if (isDisposableEmail(email))
+      return res.status(400).json({ error: "Email is not allowed" });
     if (await findAccountByEmail(email))
       return res.status(400).json({ error: "Email already in use" });
 
