@@ -131,9 +131,10 @@ function Vent({
     let ventListenerUnsubscribe: (() => void) | undefined;
 
     const ventSetUp = (newVent: VentType) => {
-      isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
-        if (isMounted()) setIsUserOnline(isUserOnline.state);
-      }, newVent.userID);
+      if (newVent.userID)
+        isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
+          if (isMounted()) setIsUserOnline(isUserOnline.state);
+        }, newVent.userID);
 
       setPartialLink(getVentPartialLink(newVent));
       setVentPreview(getVentDescription(previewMode, newVent));
@@ -141,17 +142,20 @@ function Vent({
       if (setTitle && newVent && newVent.title && isMounted())
         setTitle(newVent.title);
 
-      getUserBasicInfo((author) => {
-        if (isMounted()) setAuthor(author);
-      }, newVent.userID);
+      if (newVent.userID)
+        getUserBasicInfo((author) => {
+          if (isMounted()) setAuthor(author);
+        }, newVent.userID);
+      else if (isMounted()) setAuthor({ displayName: "Anonymous" });
 
-      if (user)
+      if (user && newVent.userID)
         hasUserBlockedUser(
           isMounted,
           user.uid,
           newVent.userID,
           setIsContentBlocked
         );
+      else if (isMounted()) setIsContentBlocked(false);
 
       setIsUserAccountNewLocal(isUserAccountNew(userBasicInfo));
 
@@ -265,15 +269,21 @@ function Vent({
                 userBasicInfo={author}
               />
               <Container className="flex-1 items-center overflow-hidden gap-1">
-                <Link
-                  className="overflow-hidden"
-                  onClick={(e) => e.stopPropagation()}
-                  to={"/profile?" + author.id}
-                >
-                  <h3 className="cursor-pointer hover:underline text-xl text-secondary truncate">
-                    {capitolizeFirstChar(author.displayName)}
+                {author.id ? (
+                  <Link
+                    className="overflow-hidden"
+                    onClick={(e) => e.stopPropagation()}
+                    to={"/profile?" + author.id}
+                  >
+                    <h3 className="cursor-pointer hover:underline text-xl text-secondary truncate">
+                      {capitolizeFirstChar(author.displayName)}
+                    </h3>
+                  </Link>
+                ) : (
+                  <h3 className="text-xl text-secondary truncate">
+                    {capitolizeFirstChar(author.displayName) || "Anonymous"}
                   </h3>
-                </Link>
+                )}
                 {isUserOnline === "online" && <div className="shrink-0 size-4 rounded-full bg-online" />}
                 <KarmaBadge userBasicInfo={author} />
               </Container>
@@ -302,6 +312,7 @@ function Vent({
                   editFunction={() => {
                     navigate("/vent-to-strangers?" + vent.id);
                   }}
+                  isMine={vent.is_mine}
                   objectID={vent.id}
                   objectUserID={vent.userID}
                   reportFunction={(option) => {

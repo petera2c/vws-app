@@ -229,17 +229,22 @@ function Quote({
   const [quote, setQuote] = useState(quote1);
 
   useEffect(() => {
-    getUserBasicInfo((author) => {
-      if (isMounted()) setAuthor(author);
-    }, quote.userID);
+    if (quote.userID)
+      getUserBasicInfo((author) => {
+        if (isMounted()) setAuthor(author);
+      }, quote.userID);
+    else if (isMounted()) setAuthor({ displayName: "Anonymous" });
 
-    if (user) {
+    if (user && quote.userID)
       hasUserBlockedUser(
         isMounted,
         user.uid,
         quote.userID,
         setIsContentBlocked
       );
+    else if (isMounted()) setIsContentBlocked(false);
+
+    if (user)
       getHasUserLikedQuote(
         quote.id,
         (hasLiked) => {
@@ -247,7 +252,6 @@ function Quote({
         },
         user.uid
       );
-    }
   }, [isMounted, quote.id, quote.userID, user]);
 
   useEffect(() => {
@@ -271,11 +275,17 @@ function Quote({
     >
       <Container className="flex-col w-full items-center gap-1 px-16">
         <p className="italic !text-primary text-[22px] text-center">"{quote.value}"</p>
-        <Link to={"/profile?" + quote.userID}>
-          <p className="cursor-pointer text-secondary hover:text-accent text-xl text-center">
-            - {capitolizeFirstChar(author.displayName)}
+        {quote.userID ? (
+          <Link to={"/profile?" + quote.userID}>
+            <p className="cursor-pointer text-secondary hover:text-accent text-xl text-center">
+              - {capitolizeFirstChar(author.displayName)}
+            </p>
+          </Link>
+        ) : (
+          <p className="text-secondary text-xl text-center">
+            - {capitolizeFirstChar(author.displayName) || "Anonymous"}
           </p>
-        </Link>
+        )}
       </Container>
       <Container className="absolute right-0 items-center gap-2">
         {user && (
@@ -304,6 +314,7 @@ function Quote({
               setQuoteID(quote.id);
               setMyQuote(quote.value);
             }}
+            isMine={quote.is_mine}
             objectID={quote.id}
             objectUserID={quote.userID}
             reportFunction={(option) => {

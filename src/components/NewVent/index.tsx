@@ -162,11 +162,17 @@ function NewVentComponent({
             {quote && (
               <>
                 <h1 className="text-[22px] italic text-center">"{quote.value}"</h1>
-                <Link to={"/profile?" + quote.userID}>
-                  <p className="cursor-pointer text-secondary hover:text-accent text-center leading-none">
-                    - {capitolizeFirstChar(quote.displayName)}
+                {quote.userID ? (
+                  <Link to={"/profile?" + quote.userID}>
+                    <p className="cursor-pointer text-secondary hover:text-accent text-center leading-none">
+                      - {capitolizeFirstChar(quote.displayName)}
+                    </p>
+                  </Link>
+                ) : (
+                  <p className="text-secondary text-center leading-none">
+                    - {capitolizeFirstChar(quote.displayName) || "Anonymous"}
                   </p>
-                </Link>
+                )}
               </>
             )}
           </Container>
@@ -363,11 +369,17 @@ function NewVentComponent({
                   >
                     {quote.value}
                   </h1>
-                  <Link to={"/profile?" + quote.userID}>
-                    <p className="!text-accent !fill-accent text-center leading-none">
-                      - {capitolizeFirstChar(quote.displayName)}
+                  {quote.userID ? (
+                    <Link to={"/profile?" + quote.userID}>
+                      <p className="!text-accent !fill-accent text-center leading-none">
+                        - {capitolizeFirstChar(quote.displayName)}
+                      </p>
+                    </Link>
+                  ) : (
+                    <p className="text-secondary text-center leading-none">
+                      - {capitolizeFirstChar(quote.displayName) || "Anonymous"}
                     </p>
-                  </Link>
+                  )}
                 </Container>
                 <Tooltip
                   placement="bottom"

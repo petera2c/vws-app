@@ -80,21 +80,26 @@ function Comment({
         },
         user.uid
       );
-      hasUserBlockedUser(
-        isMounted,
-        user.uid,
-        comment.userID,
-        setIsContentBlocked
-      );
+      if (comment.userID)
+        hasUserBlockedUser(
+          isMounted,
+          user.uid,
+          comment.userID,
+          setIsContentBlocked
+        );
+      else if (isMounted()) setIsContentBlocked(false);
     }
 
-    getUserBasicInfo((newBasicUserInfo) => {
-      if (isMounted()) setUserBasicInfo(newBasicUserInfo);
-    }, comment.userID);
+    if (comment.userID)
+      getUserBasicInfo((newBasicUserInfo) => {
+        if (isMounted()) setUserBasicInfo(newBasicUserInfo);
+      }, comment.userID);
+    else if (isMounted()) setUserBasicInfo({ displayName: "Anonymous" });
 
-    isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
-      if (isMounted()) setIsUserOnline(isUserOnline.state);
-    }, comment.userID);
+    if (comment.userID)
+      isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
+        if (isMounted()) setIsUserOnline(isUserOnline.state);
+      }, comment.userID);
 
     return () => {
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
@@ -147,6 +152,7 @@ function Comment({
                 setCommentString(comment.text);
                 setEditingComment(true);
               }}
+              isMine={comment.is_mine}
               objectID={comment.id}
               objectUserID={comment.userID}
               reportFunction={(option) => {

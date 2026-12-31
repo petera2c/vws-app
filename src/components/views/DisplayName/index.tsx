@@ -43,7 +43,7 @@ function DisplayName({
     setCapitolizedDisplayName(capitolizeFirstChar(displayName) || "Anonymous");
   }, [displayName]);
 
-  if (isLink)
+  if (isLink && userID)
     return (
       <Container className="items-center flex-1 overflow-hidden gap-1">
         <Link

@@ -51,9 +51,11 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   );
 
   useEffect(() => {
-    getUserBasicInfo((userBasicInfo) => {
-      if (isMounted()) setUserBasicInfo(userBasicInfo);
-    }, quote.userID);
+    if (quote.userID)
+      getUserBasicInfo((userBasicInfo) => {
+        if (isMounted()) setUserBasicInfo(userBasicInfo);
+      }, quote.userID);
+    else if (isMounted()) setUserBasicInfo({ displayName: "Anonymous" });
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
@@ -62,9 +64,15 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
         "{capitolizeFirstChar(quote.value)}"
       </p>
       <Container className="w-full min-w-0 items-center justify-between gap-4">
-        <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0" to={"/profile?" + quote.userID}>
-          - {capitolizeFirstChar(userBasicInfo.displayName)}
-        </Link>
+        {quote.userID ? (
+          <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0" to={"/profile?" + quote.userID}>
+            - {capitolizeFirstChar(userBasicInfo.displayName)}
+          </Link>
+        ) : (
+          <p className="text-secondary text-xl min-w-0">
+            - {capitolizeFirstChar(userBasicInfo.displayName) || "Anonymous"}
+          </p>
+        )}
         <p className="shrink-0 whitespace-nowrap">
           {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
         </p>

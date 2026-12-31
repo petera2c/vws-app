@@ -102,12 +102,12 @@ export const getQuote = async () => {
   if (!quoteDoc) return;
 
   const quoteData = quoteDoc.data();
-  const author = await getDoc(
-    doc(db, "users_display_name", quoteData.userID)
-  );
+  const author = quoteData.userID
+    ? await getDoc(doc(db, "users_display_name", quoteData.userID))
+    : undefined;
 
   const quote: Quote = {
-    displayName: author.data()?.displayName || "Anonymous",
+    displayName: author?.data()?.displayName || "Anonymous",
     formatted_date: quoteData.formatted_date,
     id: quoteDoc.id,
     is_featured: quoteData.is_featured,
