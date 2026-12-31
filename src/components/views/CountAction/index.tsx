@@ -28,7 +28,9 @@ function CountAction({
     />
   );
   const countNode =
-    count === undefined ? null : Math.max(count || 0, 0);
+    count === undefined ? null : (
+      <span className="text-primary">{Math.max(count || 0, 0)}</span>
+    );
 
   if (to)
     return (
