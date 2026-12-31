@@ -13,7 +13,6 @@ export const defaultImage =
 export type PageSeo = {
   body: string[];
   canonicalPath?: string;
-  contentHtml?: string;
   description: string;
   faqs?: FaqItem[];
   heading: string;
@@ -271,26 +270,3 @@ export const escapeHtml = (value: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-
-export const crawlNavHtml = () =>
-  '<nav aria-label="Site"><ul>' +
-  [
-    ["/", "Home"],
-    ["/recent", "Recent vents"],
-    ["/tags", "Vent tags"],
-    ["/vent-to-strangers", "Post a vent"],
-    ["/vent-chat", "Vent chat online"],
-    ["/vent-anonymously", "Vent anonymously"],
-    ["/venting-websites", "Venting websites"],
-    ["/chat-with-strangers", "Talk with strangers on video"],
-    ["/omegle-alternative", "Omegle alternative for conversation"],
-    ["/rules", "Rules"],
-    ["/site-info", "About"],
-    ["/privacy-policy", "Privacy policy"],
-  ]
-    .map(
-      ([href, label]) =>
-        '<li><a href="' + href + '">' + escapeHtml(label) + "</a></li>"
-    )
-    .join("") +
-  "</ul></nav>";

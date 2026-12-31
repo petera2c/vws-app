@@ -2,7 +2,6 @@ import { getRawDoc, queryDocs } from "./docs";
 import { getDb } from "./mongo";
 import {
   canonicalUrl,
-  escapeHtml,
   getPageSeo,
   publicSitemapPaths,
   siteName,
@@ -10,7 +9,7 @@ import {
   type PageSeo,
 } from "../../src/seo/pages";
 import { notFoundSeo, renderIndexHtml } from "../../src/seo/html";
-import { isIndexableVent, isTestVent } from "../../src/seo/quality";
+import { isIndexableVent } from "../../src/seo/quality";
 import { parseVentPath, ventPath } from "../../src/seo/slug";
 
 export { renderIndexHtml };
@@ -76,49 +75,6 @@ const authorName = async (userID: unknown, anonymous: unknown) => {
 };
 
 const ventHref = (vent: VentDoc) => ventPath(String(vent.id || ""), asString(vent.title));
-
-const ventItemsHtml = (vents: VentDoc[]) => {
-  const items = vents
-    .filter((vent) => vent.id && !isTestVent(asString(vent.title), asString(vent.description)))
-    .map((vent) => {
-      const title = asString(vent.title) || "Vent";
-      const description = asString(vent.description);
-      const tags = asTags(vent.new_tags);
-      const tagLinks = tags
-        .map(
-          (tag) =>
-            '<a href="/tags/' +
-            encodeURIComponent(tag) +
-            '">' +
-            escapeHtml(displayTag(tag)) +
-            "</a>"
-        )
-        .join(", ");
-      return (
-        "<li><article><h2><a href=\"" +
-        escapeHtml(ventHref(vent)) +
-        '">' +
-        escapeHtml(title) +
-        "</a></h2>" +
-        (description ? "<p>" + escapeHtml(excerpt(description)) + "</p>" : "") +
-        (tagLinks ? "<p>Tags: " + tagLinks + "</p>" : "") +
-        "</article></li>"
-      );
-    })
-    .join("");
-  return items ? "<ol>" + items + "</ol>" : "<p>No vents found.</p>";
-};
-
-const ventListHtml = (vents: VentDoc[], heading: string, intro: string) => {
-  return (
-    "<h1>" +
-    escapeHtml(heading) +
-    "</h1><p>" +
-    escapeHtml(intro) +
-    "</p>" +
-    ventItemsHtml(vents)
-  );
-};
 
 const collectionJsonLd = (
   seo: PageSeo,
@@ -205,59 +161,24 @@ const feedSeo = async (pathname: string, base: PageSeo): Promise<PageSeo> => {
       },
     });
   }
-  const listHtml = ventItemsHtml(vents);
-  const contentHtml =
-    pathname === "/"
-      ? listHtml
-      : ventListHtml(vents, base.heading, base.body[0] || base.description);
   return {
     ...base,
-    contentHtml,
     jsonLd,
   };
 };
 
-const tagsIndexSeo = async (base: PageSeo): Promise<PageSeo> => {
-  const tags = await queryDocs({
-    collection: "vent_tags",
-    orderBy: [{ field: "display", direction: "asc" }],
-    limit: 500,
-  });
-  const items = tags
-    .filter((tag) => tag.id)
-    .map((tag) => {
-      const id = String(tag.id);
-      const label =
-        typeof tag.display === "string" && tag.display ? tag.display : displayTag(id);
-      return (
-        '<li><a href="/tags/' +
-        encodeURIComponent(id) +
-        '">' +
-        escapeHtml(label) +
-        "</a></li>"
-      );
-    })
-    .join("");
-  return {
-    ...base,
-    contentHtml:
-      "<h1>" +
-      escapeHtml(base.heading) +
-      "</h1><p>" +
-      escapeHtml(base.body[0] || base.description) +
-      "</p>" +
-      (items ? "<ul>" + items + "</ul>" : "<p>No tags found.</p>"),
-    jsonLd: [
-      {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        name: base.title,
-        description: base.description,
-        url: canonicalUrl("/tags"),
-      },
-    ],
-  };
-};
+const tagsIndexSeo = (base: PageSeo): PageSeo => ({
+  ...base,
+  jsonLd: [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: base.title,
+      description: base.description,
+      url: canonicalUrl("/tags"),
+    },
+  ],
+});
 
 const tagPageSeo = async (pathname: string): Promise<SeoResponse> => {
   const tagID = decodeURIComponent(pathname.slice(6));
@@ -283,11 +204,6 @@ const tagPageSeo = async (pathname: string): Promise<SeoResponse> => {
         ". People here come to listen and offer support.",
     ],
     canonicalPath: "/tags/" + tagID,
-    contentHtml: ventListHtml(
-      vents,
-      "Recent Vents About " + label,
-      "Anonymous vents tagged " + label + ". People here come to listen and offer support."
-    ),
   };
   seo.jsonLd = collectionJsonLd(seo, "/tags/" + tagID, vents);
   return { kind: "html", seo, status: 200, pathname: "/tags/" + tagID };
@@ -313,19 +229,11 @@ const ventPageSeo = async (pathname: string): Promise<SeoResponse> => {
   const author = await authorName(vent.userID, vent.is_anonymous);
   const published = isoDate(vent.server_timestamp);
   const indexable = isIndexableVent(title, description, tags);
-  const commentHtml = [];
   const commentLd = [];
   for (const comment of comments) {
     const text = asString(comment.text);
     if (!text) continue;
     const commentAuthor = await authorName(comment.userID, comment.is_anonymous);
-    commentHtml.push(
-      "<li><article><p>" +
-        escapeHtml(text) +
-        "</p><p>Comment by " +
-        escapeHtml(commentAuthor) +
-        "</p></article></li>"
-    );
     commentLd.push({
       "@type": "Comment",
       text,
@@ -333,17 +241,6 @@ const ventPageSeo = async (pathname: string): Promise<SeoResponse> => {
       author: { "@type": "Person", name: commentAuthor },
     });
   }
-
-  const tagLinks = tags
-    .map(
-      (tag) =>
-        '<a href="/tags/' +
-        encodeURIComponent(tag) +
-        '">' +
-        escapeHtml(displayTag(tag)) +
-        "</a>"
-    )
-    .join(", ");
 
   const seo: PageSeo = {
     title: title + " | Vent With Strangers",
@@ -355,25 +252,6 @@ const ventPageSeo = async (pathname: string): Promise<SeoResponse> => {
     canonicalPath,
     noindex: !indexable,
     ogType: "article",
-    contentHtml:
-      "<article><h1>" +
-      escapeHtml(title) +
-      "</h1><p>Posted by " +
-      escapeHtml(author) +
-      (published ? " on " + escapeHtml(published) : "") +
-      "</p>" +
-      (description
-        ? description
-            .split(/\n+/)
-            .map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>")
-            .join("")
-        : "") +
-      (tagLinks ? "<p>Tags: " + tagLinks + "</p>" : "") +
-      "<h2>Comments</h2>" +
-      (commentHtml.length > 0
-        ? "<ol>" + commentHtml.join("") + "</ol>"
-        : "<p>No comments yet.</p>") +
-      '<p><a href="/recent">More recent vents</a> · <a href="/tags">Browse tags</a></p></article>',
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -416,7 +294,7 @@ export const readRequestSeo = async (pathname: string): Promise<SeoResponse> => 
     return { kind: "html", seo: await feedSeo(pathname, seo), status: 200, pathname };
   }
   if (pathname === "/tags") {
-    return { kind: "html", seo: await tagsIndexSeo(seo), status: 200, pathname };
+    return { kind: "html", seo: tagsIndexSeo(seo), status: 200, pathname };
   }
 
   const landingLd =

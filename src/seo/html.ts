@@ -1,49 +1,12 @@
-import { getLanding, postVentFaqs } from "./landings";
 import {
   canonicalUrl,
-  crawlNavHtml,
   defaultImage,
   escapeHtml,
-  normalizePath,
   siteName,
   siteOrigin,
   type PageSeo,
 } from "./pages";
-import {
-  faqHtml,
-  faqJsonLd,
-  postVentIntroHtml,
-  renderLandingHtml,
-} from "./renderLanding";
-
-const defaultMainHtml = (seo: PageSeo, pathname: string) => {
-  const page = normalizePath(seo.canonicalPath || pathname);
-  const landing = getLanding(page);
-  if (landing) return renderLandingHtml(landing);
-  if (page === "/") return "";
-  if (page === "/vent-to-strangers")
-    return postVentIntroHtml(seo.heading, seo.body, seo.faqs || postVentFaqs);
-  const paragraphs = seo.body
-    .map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>")
-    .join("");
-  const faqs = seo.faqs && seo.faqs.length > 0 ? faqHtml(seo.faqs) : "";
-  return "<h1>" + escapeHtml(seo.heading) + "</h1>" + paragraphs + faqs;
-};
-
-const seoArticle = (seo: PageSeo, pathname: string) => {
-  const main = seo.contentHtml || defaultMainHtml(seo, pathname);
-  return (
-    '<div id="seo-content"><article>' +
-    main +
-    "</article>" +
-    crawlNavHtml() +
-    '<p><a href="' +
-    escapeHtml(canonicalUrl(seo.canonicalPath || pathname)) +
-    '">' +
-    escapeHtml(siteName) +
-    "</a></p></div>"
-  );
-};
+import { faqJsonLd } from "./renderLanding";
 
 const defaultJsonLd = (seo: PageSeo, pathname: string) => {
   const url = canonicalUrl(seo.canonicalPath || pathname);
@@ -95,10 +58,6 @@ const stripSeoTags = (html: string) => {
   next = next.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, "");
   next = next.replace(
     /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
-    ""
-  );
-  next = next.replace(
-    /<style>\s*#seo-fallback[\s\S]*?<\/style>/gi,
     ""
   );
   return next;
@@ -154,18 +113,7 @@ export const renderIndexHtml = (
     '" />' +
     jsonLdScripts(seo, pathname);
 
-  next = next.replace("</head>", extraHead + "</head>");
-  next = next.replace(
-    /<div id="root"><\/div>/,
-    '<div id="root">' + seoArticle(seo, pathname) + "</div>"
-  );
-  if (!next.includes('id="seo-content"')) {
-    next = next.replace(
-      /<div id="root">[\s\S]*?<\/div>/,
-      '<div id="root">' + seoArticle(seo, pathname) + "</div>"
-    );
-  }
-  return next;
+  return next.replace("</head>", extraHead + "</head>");
 };
 
 export const notFoundSeo: PageSeo = {
