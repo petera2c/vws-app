@@ -32,15 +32,13 @@ const KarmaBadge: React.FC<Props> = ({
 
   if (isAdmin)
     return (
-      <Tooltip
-        placement="bottom"
-        title={noTooltip ? "" : karma + " Karma Points"}
-      >
+      <Tooltip placement="bottom" title={noTooltip ? "" : "Moderator"}>
         <span>
           {noOnClick ? (
-            <h5 className="bg-accent text-on-accent fill-on-accent font-normal px-2 py-1 rounded-lg">Moderator</h5>
+            <FontAwesomeIcon className="text-muted" icon={faShield} />
           ) : (
             <Link
+              aria-label="Moderator"
               to="/site-info"
               onClick={(event) => {
                 event.stopPropagation();
@@ -50,7 +48,7 @@ const KarmaBadge: React.FC<Props> = ({
                 }
               }}
             >
-              <h5 className="bg-accent text-on-accent fill-on-accent font-normal px-2 py-1 rounded-lg">Moderator</h5>
+              <FontAwesomeIcon className="text-muted" icon={faShield} />
             </Link>
           )}
         </span>
