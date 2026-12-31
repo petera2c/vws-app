@@ -4,6 +4,7 @@ import { Space } from "antd";
 
 import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
+import { faHouse } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
 import { faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
@@ -16,7 +17,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Container from "../containers/Container";
 import MakeAvatar from "../views/MakeAvatar";
 
-import { OnlineUsersContext } from "../../context";
+import { OnlineUsersContext, UserContext } from "../../context";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import type { UserBasicInfo } from "../../types";
 import { videoWaitingListener } from "../../pages/ChatWithStrangers/util";
@@ -26,6 +27,10 @@ import {
   isPageActive,
   useIsMounted,
 } from "../../util";
+import {
+  getUnreadConversations,
+  resetUnreadConversationCount,
+} from "../Header/util";
 
 const sidebarLinkClassName =
   "flex w-full min-w-0 box-border items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
@@ -41,7 +46,9 @@ function Sidebar() {
     setTotalOnlineUsers,
   } = useContext(OnlineUsersContext);
 
+  const { user } = useContext(UserContext);
   const [waitingCount, setWaitingCount] = useState(0);
+  const [unreadConversationsCount, setUnreadConversationsCount] = useState<number>();
 
   useEffect(() => {
     const unsubscribeWaiting = videoWaitingListener((count) => {
@@ -59,6 +66,29 @@ function Sidebar() {
     };
   }, [isMounted, setFirstOnlineUsers, setTotalOnlineUsers]);
 
+  useEffect(() => {
+    if (!user) return;
+
+    if (pathname === "/chat")
+      resetUnreadConversationCount(
+        isMounted,
+        setUnreadConversationsCount,
+        user.uid
+      );
+
+    const unsubscribe = getUnreadConversations(
+      isMounted,
+      pathname.substring(0, 7) === "/search",
+      pathname,
+      setUnreadConversationsCount,
+      user.uid
+    );
+
+    return () => {
+      unsubscribe();
+    };
+  }, [isMounted, pathname, user]);
+
   return (
     <nav className="flex h-full min-h-0">
     <Space
@@ -66,6 +96,19 @@ function Sidebar() {
       direction="vertical"
       size={2}
     >
+      <SideBarLink
+        icon={faHouse}
+        link="/"
+        pathname={pathname.substring(0, 8) === "/my-feed" ? "/" : pathname}
+        text="Home"
+      />
+      <SideBarLink
+        icon={faComments}
+        link="/chat"
+        pathname={pathname}
+        text="Inbox"
+        unreadConversationsCount={unreadConversationsCount}
+      />
       <SideBarLink
         icon={faClock}
         link="/recent"
@@ -145,6 +188,7 @@ type SideBarLinkProps = {
   onClick?: () => void;
   pathname: string;
   text: string;
+  unreadConversationsCount?: number;
 };
 
 function SideBarLink({
@@ -154,6 +198,7 @@ function SideBarLink({
   pathname,
   firstOnlineUsers,
   text,
+  unreadConversationsCount,
 }: SideBarLinkProps) {
   const hasOnlineAvatars = Boolean(firstOnlineUsers?.length);
 
@@ -165,6 +210,11 @@ function SideBarLink({
       >
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
         <span className="!text-inherit !text-[15px] font-normal flex-1 min-w-0 truncate">{text}</span>
+        {Boolean(unreadConversationsCount) && (
+          <p className="text-xs bg-danger text-on-accent fill-on-accent min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
+            {unreadConversationsCount}
+          </p>
+        )}
         {hasOnlineAvatars && (
           <Container className="items-center justify-end">
             {firstOnlineUsers.map((userBasicInfo, index) => (

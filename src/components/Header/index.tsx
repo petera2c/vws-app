@@ -6,15 +6,12 @@ import { Alert, Button, Dropdown, message } from "antd";
 
 import { faBell } from "@fortawesome/free-solid-svg-icons";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { faComments } from "@fortawesome/free-solid-svg-icons";
-import { faHouse } from "@fortawesome/free-solid-svg-icons";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { ThemeContext, UserContext } from "../../context";
 import {
-  isPageActive,
   readErrorMessage,
   readSearchParam,
   searchHref,
@@ -25,9 +22,7 @@ import {
   conversationsListener,
   newNotificationsListener,
   getNotifications,
-  getUnreadConversations,
   readNotifications,
-  resetUnreadConversationCount,
 } from "./util";
 
 import AnonymousSwitch from "./AnonymousSwitch";
@@ -47,7 +42,6 @@ function Header() {
   const [notificationCounter, setNotificationCounter] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [showFeedbackContainer, setShowFeedbackContainer] = useState(false);
-  const [unreadConversationsCount, setUnreadConversationsCount] = useState<number>();
 
   const [ventSearchString, setVentSearchString] = useState(
     pathname.substring(0, 7) === "/search" ? readSearchParam(search, "q") : ""
@@ -55,17 +49,9 @@ function Header() {
 
   useEffect(() => {
     let conversationsUnsubscribe: (() => void) | undefined;
-    let newConversationsListenerUnsubscribe: (() => void) | undefined;
     let newNotificationsListenerUnsubscribe: (() => void) | undefined;
 
     if (user) {
-      if (pathname === "/chat")
-        resetUnreadConversationCount(
-          isMounted,
-          setUnreadConversationsCount,
-          user.uid
-        );
-
       getNotifications(
         isMounted,
         [],
@@ -76,13 +62,6 @@ function Header() {
       );
 
       conversationsUnsubscribe = conversationsListener(navigate, user.uid);
-      newConversationsListenerUnsubscribe = getUnreadConversations(
-        isMounted,
-        pathname.substring(0, 7) === "/search",
-        pathname,
-        setUnreadConversationsCount,
-        user.uid
-      );
       newNotificationsListenerUnsubscribe = newNotificationsListener(
         isMounted,
         setNotificationCounter,
@@ -103,12 +82,10 @@ function Header() {
 
     return () => {
       cleanup();
-      if (newConversationsListenerUnsubscribe)
-        newConversationsListenerUnsubscribe();
       if (newNotificationsListenerUnsubscribe)
         newNotificationsListenerUnsubscribe();
     };
-  }, [isMounted, navigate, pathname, user]);
+  }, [isMounted, navigate, user]);
 
   return (
     <header className="flex flex-col w-full">
@@ -124,38 +101,8 @@ function Header() {
             </Link>
           </Container>
 
-          <nav className="flex shrink-0 gap-4">
-            <Link
-              className={
-                "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
-                isPageActive("/", pathname) +
-                isPageActive("/my-feed", pathname.substring(0, 8))
-              }
-              to="/"
-            >
-              <FontAwesomeIcon icon={faHouse} />
-              <span>Home</span>
-            </Link>
-
-            <Link
-              className={
-                "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
-                isPageActive("/chat", pathname.substring(0, 14))
-              }
-              to="/chat"
-            >
-              <FontAwesomeIcon icon={faComments} />
-              <span>Inbox</span>
-
-              {Boolean(unreadConversationsCount) && (
-                <p className="text-xs bg-danger text-on-accent fill-on-accent ml-1 min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
-                  {unreadConversationsCount}
-                </p>
-              )}
-            </Link>
-          </nav>
           <form
-            className="flex flex-1 items-center min-w-0 max-w-sm bg-surface-muted py-1 px-2 rounded gap-2"
+            className="flex flex-1 items-center min-w-0 bg-surface-muted py-1 px-2 rounded gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               if (ventSearchString) navigate(searchHref(ventSearchString));
@@ -186,7 +133,7 @@ function Header() {
               Post a Vent
             </Button>
           </Link>
-          <Container className="ml-auto items-center justify-end flex shrink-0">
+          <Container className="items-center justify-end flex shrink-0">
             {!authLoading && !user && (
               <Link className="mx-4" to="/login">
                 <Button>Login</Button>
