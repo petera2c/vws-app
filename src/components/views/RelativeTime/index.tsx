@@ -11,21 +11,28 @@ dayjs.extend(relativeTime);
 
 type RelativeTimeProps = {
   clock?: boolean;
+  inline?: boolean;
   timestamp?: number;
 };
 
-function RelativeTime({ clock, timestamp }: RelativeTimeProps) {
+function RelativeTime({ clock, inline, timestamp }: RelativeTimeProps) {
   if (!timestamp) return null;
+
+  const label = dayjs(timestamp).fromNow();
+
+  if (inline) {
+    return <time dateTime={dayjs(timestamp).toISOString()}>{label}</time>;
+  }
 
   if (!clock)
     return (
-      <p className="text-muted text-base">{dayjs(timestamp).fromNow()}</p>
+      <p className="text-muted text-base">{label}</p>
     );
 
   return (
     <Container className="items-center">
       <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
-      <p className="text-muted text-base">{dayjs(timestamp).fromNow()}</p>
+      <p className="text-muted text-base">{label}</p>
     </Container>
   );
 }

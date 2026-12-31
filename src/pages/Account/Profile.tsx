@@ -360,16 +360,17 @@ function ProfileSection() {
                 <Container>
                   {isUserOnline &&
                     (isUserOnline.index || isUserOnline.last_online) && (
-                      <Container className="items-center gap-1">
-                        <p>Last Seen:</p>
+                      <p>
+                        Last Seen:{" "}
                         <RelativeTime
+                          inline
                           timestamp={
                             isUserOnline.last_online
                               ? isUserOnline.last_online
                               : isUserOnline.index
                           }
                         />
-                      </Container>
+                      </p>
                     )}
                 </Container>
                 {userBasicInfo.displayName &&

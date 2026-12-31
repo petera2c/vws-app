@@ -126,10 +126,9 @@ function UserComponent({
               />
             )}
             {lastOnline && (
-              <Container className="w-full justify-center gap-1">
-                <p className="leading-none">Last Seen:</p>
-                <RelativeTime timestamp={lastOnline} />
-              </Container>
+              <p className="w-full leading-none truncate text-center">
+                Last Seen: <RelativeTime inline timestamp={lastOnline} />
+              </p>
             )}
           </Container>
         )}
