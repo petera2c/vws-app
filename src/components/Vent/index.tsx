@@ -388,7 +388,7 @@ function Vent({
                     className={hasLiked ? "text-danger" : "text-muted"}
                     icon={hasLiked ? faHeartSolid : faHeart}
                   />
-                  Support {Math.max(vent.like_counter || 0, 0)}
+                  {Math.max(vent.like_counter || 0, 0)}
                 </Button>
 
                 {disablePostOnClick ? (
@@ -403,7 +403,7 @@ function Vent({
                 ) : (
                   <Link to={partialLink}>
                     <FontAwesomeIcon className="text-muted mr-1" icon={faComment} />
-                    {vent.comment_counter ? vent.comment_counter : 0} Comments
+                    {vent.comment_counter ? vent.comment_counter : 0}
                   </Link>
                 )}
               </Container>
