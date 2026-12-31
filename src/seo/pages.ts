@@ -96,10 +96,7 @@ const pageSeoByPath: Record<string, PageSeo> = {
       "Write a vent and share it with people who are here to listen. Post anonymously if you want, then come back for supportive comments.",
     heading: "Post a Vent",
     faqs: postVentFaqs,
-    body: [
-      "This is the page for writing. If you want to vent to strangers, put it in your own words, add a title if you like, and choose up to three tags. People on the home feed can read it and leave supportive comments.",
-      "You need an account with a verified email to post. Turn on Anonymous in the header if you do not want your username on the vent. You can edit or delete the post later from the vent menu.",
-    ],
+    body: [],
   },
   "/privacy-policy": {
     title: "Privacy Policy | Vent With Strangers",

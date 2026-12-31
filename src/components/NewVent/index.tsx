@@ -397,17 +397,6 @@ function NewVentComponent({
           </Container>
         )}
       </Container>
-      {!miniVersion && (
-        <Container
-          className="flex-col p-4 min-[940px]:p-8"
-          style={{ borderTop: "2px solid var(--bg-surface-muted)" }}
-        >
-          <p>
-            If you or someone you know is in danger, call your local emergency
-            services. In the US and Canada, call or text 988.
-          </p>
-        </Container>
-      )}
       {starterModal && (
         <StarterModal
           activeModal={starterModal}

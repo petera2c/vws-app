@@ -9,7 +9,6 @@ import SeoFaq from "../../components/SeoFaq";
 
 import { UserContext } from "../../context";
 import { postVentFaqs } from "../../seo/landings";
-import { getPageSeo } from "../../seo/pages";
 import { readSearchParam } from "../../util";
 
 function NewVentPage() {
@@ -20,28 +19,10 @@ function NewVentPage() {
 
   const { search } = location;
   const ventID = id || readSearchParam(search, "id") || null;
-  const seo = getPageSeo("/vent-to-strangers");
 
   return (
     <PageWithSidebar containerClassName="">
         <Container className="flex-1 flex-col gap-4">
-          {!ventID && seo && (
-            <Container className="flex-col bg-surface rounded-lg gap-3 p-4">
-              <h1>{seo.heading}</h1>
-              {seo.body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-              <p>
-                <Link className="!text-accent !fill-accent" to="/">
-                  Read vents from strangers
-                </Link>
-                {" · "}
-                <Link className="!text-accent !fill-accent" to="/vent-anonymously">
-                  How anonymous posting works
-                </Link>
-              </p>
-            </Container>
-          )}
           {!user && (
             <Container className="items-center justify-center bg-surface p-4 rounded-lg gap-2">
               <p>Sign in to post a vent.</p>
