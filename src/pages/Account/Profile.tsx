@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
 import TextArea from "react-textarea-autosize";
-import { Button, Dropdown, Modal, Space, message } from "antd";
+import { Button, Dropdown, Modal, Space, Tabs, message } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -111,11 +111,6 @@ function ProfileSection() {
 
   if (search) search = search.substring(1);
   if (!search && user) search = user.uid;
-
-  const isActive = (page: boolean) => {
-    if (page) return " active";
-    else return "";
-  };
 
   useEffect(() => {
     let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
@@ -546,39 +541,15 @@ function ProfileSection() {
             </Container>
           )}
           <Container className="overflow-hidden flex-col bg-surface rounded-lg">
-            <Container>
-              <Container
-                className={
-                  "w-1/3 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
-                  isActive(activitySection === "posts")
-                }
-                onClick={() => setActivitySection("posts")}
-              >
-                <h5 className="text-center !text-inherit">Posts</h5>
-              </Container>
-              <Container
-                className={
-                  "w-1/3 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
-                  isActive(activitySection === "comments")
-                }
-                onClick={() => {
-                  setActivitySection("comments");
-                }}
-              >
-                <h5 className="text-center !text-inherit">Comments</h5>
-              </Container>
-              <Container
-                className={
-                  "w-1/3 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
-                  isActive(activitySection === "questions")
-                }
-                onClick={() => {
-                  setActivitySection("questions");
-                }}
-              >
-                <h5 className="text-center !text-inherit">Questions</h5>
-              </Container>
-            </Container>
+            <Tabs
+              activeKey={activitySection}
+              items={[
+                { key: "posts", label: "Posts" },
+                { key: "comments", label: "Comments" },
+                { key: "questions", label: "Questions" },
+              ]}
+              onChange={setActivitySection}
+            />
           </Container>
           {activitySection === "posts" && (
             <InfiniteScroll

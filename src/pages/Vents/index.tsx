@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Cookies from "universal-cookie";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { Button, Space } from "antd";
+import { Button, Space, Tabs } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
@@ -19,9 +19,20 @@ import { getVents, getWhatPage, newVentListener } from "./util";
 
 const cookies = new Cookies();
 
+const getFeedTabKey = (whatPage: string | undefined) => {
+  if (
+    whatPage === "trending" ||
+    whatPage === "trending-week" ||
+    whatPage === "trending-month"
+  )
+    return "trending";
+  return whatPage;
+};
+
 function VentsPage() {
   const isMounted = useIsMounted();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const { user } = useContext(UserContext);
 
@@ -92,79 +103,49 @@ function VentsPage() {
           <NewVentComponent miniVersion />
 
           <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">
-            <Link className="flex-1" to="/recent">
-              <h2
-                className={
-                  "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
-                  (whatPage === "recent" ? "active" : "")
+            <Tabs
+              activeKey={getFeedTabKey(whatPage)}
+              items={[
+                { key: "recent", label: "Recent" },
+                ...(user ? [{ key: "my-feed", label: "My Feed" }] : []),
+                { key: "trending", label: "Trending" },
+              ]}
+              onChange={(key) => {
+                if (key === "my-feed") {
+                  navigate("/my-feed");
+                  return;
                 }
-              >
-                Recent
-              </h2>
-            </Link>
-
-            {user && (
-              <Link className="flex-1" to="/my-feed">
-                <h2
-                  className={
-                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
-                    (whatPage === "my-feed" ? "active" : "")
-                  }
-                >
-                  My Feed
-                </h2>
-              </Link>
-            )}
-
-            <Link className="flex-1" to="/trending">
-              <h2
-                className={
-                  "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
-                  (whatPage === "trending" ||
-                  whatPage === "trending-week" ||
-                  whatPage === "trending-month"
-                    ? "active"
-                    : "")
+                if (key === "trending") {
+                  navigate("/trending");
+                  return;
                 }
-              >
-                Trending
-              </h2>
-            </Link>
+                navigate("/recent");
+              }}
+            />
           </Container>
           {(whatPage === "trending" ||
             whatPage === "trending-week" ||
             whatPage === "trending-month") && (
             <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">
-              <Link to="/trending">
-                <h2
-                  className={
-                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
-                    (whatPage === "trending" ? "active" : "")
+              <Tabs
+                activeKey={whatPage}
+                items={[
+                  { key: "trending", label: "Trending Today" },
+                  { key: "trending-week", label: "Trending This Week" },
+                  { key: "trending-month", label: "Trending This Month" },
+                ]}
+                onChange={(key) => {
+                  if (key === "trending-week") {
+                    navigate("/trending/this-week");
+                    return;
                   }
-                >
-                  Trending Today
-                </h2>
-              </Link>
-              <Link to="/trending/this-week">
-                <h2
-                  className={
-                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
-                    (whatPage === "trending-week" ? "active" : "")
+                  if (key === "trending-month") {
+                    navigate("/trending/this-month");
+                    return;
                   }
-                >
-                  Trending This Week
-                </h2>
-              </Link>
-              <Link to="/trending/this-month">
-                <h2
-                  className={
-                    "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-[22px] text-center " +
-                    (whatPage === "trending-month" ? "active" : "")
-                  }
-                >
-                  Trending This Month
-                </h2>
-              </Link>
+                  navigate("/trending");
+                }}
+              />
             </Container>
           )}
 
