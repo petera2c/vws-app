@@ -317,11 +317,9 @@ export const unblockUser = async (
 export const updateUser = async (
   bio: string | undefined,
   birthDate: Dayjs | null | undefined,
-  confirmPassword: string | undefined,
   displayName: string | undefined,
   email: string | undefined,
   gender: string | undefined,
-  newPassword: string | undefined,
   pronouns: string | undefined,
   setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>,
   user: User,
@@ -414,10 +412,17 @@ export const updateUser = async (
         message.error(error.message);
       });
   }
-  if (newPassword && confirmPassword)
-    if (newPassword === confirmPassword) {
-      changesFound = true;
 
+  if (!changesFound) message.info("No changes!");
+};
+
+export const updateUserPassword = async (
+  confirmPassword: string | undefined,
+  newPassword: string | undefined,
+  user: User
+) => {
+  if (newPassword && confirmPassword) {
+    if (newPassword === confirmPassword) {
       updatePassword(user, newPassword)
         .then(() => {
           message.success("Changed password successfully!");
@@ -426,6 +431,8 @@ export const updateUser = async (
           message.error(error.message);
         });
     } else message.error("Passwords are not the same!");
+    return;
+  }
 
-  if (!changesFound) message.info("No changes!");
+  message.info("No changes!");
 };

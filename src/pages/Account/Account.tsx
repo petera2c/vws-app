@@ -18,7 +18,12 @@ import { UserContext } from "../../context";
 import type { UserBasicInfo } from "../../types";
 
 import { calculateKarma, getIsMobileOrTablet, useIsMounted } from "../../util";
-import { deleteAccountAndAllData, getUser, updateUser } from "./util";
+import {
+  deleteAccountAndAllData,
+  getUser,
+  updateUser,
+  updateUserPassword,
+} from "./util";
 
 function AccountSection() {
   const isMounted = useIsMounted();
@@ -64,18 +69,17 @@ function AccountSection() {
       {userInfo && (
       <Container>
         <Container className="flex-1 flex-col gap-4">
+          <Container className="flex-1 flex-col bg-surface p-4 rounded-lg">
           <form
-            className="flex-1 flex-col bg-surface p-4 rounded-lg"
+            className="flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               updateUser(
                 bio,
                 birthDate,
-                confirmPassword,
                 displayName,
                 email,
                 gender,
-                newPassword,
                 pronouns,
                 setUserBasicInfo,
                 user,
@@ -229,6 +233,31 @@ function AccountSection() {
               </Container>
             </Container>
 
+            <Container className="items-center justify-center p-4">
+              <Button
+                className="mx-1"
+                htmlType="button"
+                onClick={() => {
+                  setDisplayName(user.displayName);
+                  setEmail(user.email);
+                  setAccountInfo(userInfo);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button className="mx-1" htmlType="submit" type="primary">
+                Save
+              </Button>
+            </Container>
+          </form>
+
+          <form
+            className="flex-col"
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateUserPassword(confirmPassword, newPassword, user);
+            }}
+          >
             <h2 className="font-bold mb-4">Change your Password</h2>
 
             <Container className="flex shrink-0 flex-wrap">
@@ -283,20 +312,18 @@ function AccountSection() {
                 className="mx-1"
                 htmlType="button"
                 onClick={() => {
-                  setDisplayName(user.displayName);
-                  setEmail(user.email);
                   setNewPassword("");
                   setConfirmPassword("");
-                  setAccountInfo(userInfo);
                 }}
               >
                 Cancel
               </Button>
               <Button className="mx-1" htmlType="submit" type="primary">
-                Apply
+                Save
               </Button>
             </Container>
           </form>
+          </Container>
 
           <Container className="mt-4">
             <Button danger onClick={() => setDeleteAccountModal(true)}>
