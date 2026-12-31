@@ -23,7 +23,7 @@ function ResetPassword() {
       <Space align="center" className="py-8" direction="vertical">
         <Space
           align="center"
-          className="relative min-w-[280px] w-full max-w-[1000px] bg-surface p-8 rounded-lg"
+          className="relative w-full min-w-0 max-w-[1000px] bg-surface p-4 min-[940px]:p-8 min-[940px]:min-w-[280px] rounded-lg"
           direction="vertical"
           size="small"
         >

@@ -51,8 +51,8 @@ function SearchPage() {
           className={
             "flex shrink-0 flex-wrap items-center justify-center gap-4 " +
             (isMobileOrTablet
-              ? "relative min-w-[280px] w-full max-w-[800px]"
-              : "relative min-w-[280px] w-full max-w-[1000px]")
+              ? "relative min-w-0 w-full max-w-[800px]"
+              : "relative min-w-0 w-full max-w-[1000px]")
           }
         >
           {users &&
@@ -82,8 +82,8 @@ function SearchPage() {
           className={
             "flex-col items-center " +
             (isMobileOrTablet
-              ? "relative min-w-[280px] w-full max-w-[800px]"
-              : "relative min-w-[280px] w-full max-w-[1000px]")
+              ? "relative min-w-0 w-full max-w-[800px]"
+              : "relative min-w-0 w-full max-w-[1000px]")
           }
         >
           {vents && (
