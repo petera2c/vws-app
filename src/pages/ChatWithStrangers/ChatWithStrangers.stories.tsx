@@ -7,6 +7,11 @@ import type { CallStatus } from "./ChatWithStrangersLayout";
 import type { VideoChatMessage } from "./util";
 
 const fakeChatMessages: VideoChatMessage[] = [
+  {
+    fromSelf: false,
+    system: true,
+    text: "You are connected with TestUser2",
+  },
   { fromSelf: false, text: "Hey, how is your night going?" },
   { fromSelf: true, text: "Pretty quiet. Just wanted to talk." },
   { fromSelf: false, text: "Same here. What do you usually do to unwind?" },

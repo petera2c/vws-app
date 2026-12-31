@@ -204,9 +204,15 @@ function ChatWithStrangersPage() {
       setChatMessages([]);
       setCallStatus("waiting");
     };
-    const onMatched = async (payload: { isOfferer?: boolean }) => {
+    const onMatched = async (payload: {
+      isOfferer?: boolean;
+      partnerDisplayName?: string;
+    }) => {
       if (!isMounted()) return;
-      setChatMessages([]);
+      let connectedText = "You are connected with a stranger";
+      if (payload?.partnerDisplayName)
+        connectedText = "You are connected with " + payload.partnerDisplayName;
+      setChatMessages([{ fromSelf: false, system: true, text: connectedText }]);
       setCallStatus("inCall");
       await createPeer(Boolean(payload?.isOfferer));
     };

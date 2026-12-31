@@ -159,6 +159,12 @@ function ChatWithStrangersLayout({
                 <Container className="w-full flex-1 min-w-0 flex-col gap-2">
                   <Container className="w-full flex-1 flex-col gap-2 bg-page rounded-lg p-3 min-h-[240px] overflow-auto">
                     {chatMessages.map((chatMessage, index) => {
+                      if (chatMessage.system)
+                        return (
+                          <p className="w-full text-center" key={index}>
+                            {chatMessage.text}
+                          </p>
+                        );
                       let rowClassName = "w-full justify-start";
                       let bubbleClassName =
                         "rounded px-4 py-2 bg-accent-soft text-primary";

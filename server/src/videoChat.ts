@@ -105,10 +105,17 @@ const matchWaiting = async (io: Server, uid: string) => {
       partner.waiting = false;
       peer.partnerUid = partnerUid;
       partner.partnerUid = uid;
-      emitToUid(io, uid, "video:matched", { isOfferer: true, partnerUid });
+      const partnerDisplayName = await readDisplayName(partnerUid);
+      const displayName = await readDisplayName(uid);
+      emitToUid(io, uid, "video:matched", {
+        isOfferer: true,
+        partnerUid,
+        partnerDisplayName,
+      });
       emitToUid(io, partnerUid, "video:matched", {
         isOfferer: false,
         partnerUid: uid,
+        partnerDisplayName: displayName,
       });
       emitWaitingCount(io);
       return true;
@@ -123,6 +130,13 @@ const matchWaiting = async (io: Server, uid: string) => {
   peer.waiting = true;
   emitToUid(io, uid, "video:waitingForPartner");
   emitWaitingCount(io);
+};
+
+const readDisplayName = async (uid: string) => {
+  const info = await getRawDoc("users_display_name", uid);
+  if (info && typeof info.displayName === "string" && info.displayName)
+    return info.displayName;
+  return "";
 };
 
 const readVideoChatAgeError = async (uid: string) => {

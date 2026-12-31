@@ -7,6 +7,7 @@ import { getAgeFromBirthDate } from "../../util";
 
 export type VideoChatMessage = {
   fromSelf: boolean;
+  system?: boolean;
   text: string;
 };
 
