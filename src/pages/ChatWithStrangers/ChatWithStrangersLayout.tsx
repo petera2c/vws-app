@@ -63,11 +63,23 @@ function ChatWithStrangersLayout({
     callStatus === "inCall" ||
     callStatus === "partnerLeft";
 
-  let sessionLayoutClassName = "w-full gap-4 flex-row items-stretch";
-  let videoColumnClassName = "flex-col w-[400px] max-w-full gap-3";
+  let sessionLayoutClassName = "w-full gap-4 flex-col items-center";
+  let videoColumnClassName = "flex-col w-full max-w-[860px] gap-3 items-center";
+  let videoGroupClassName = "w-full gap-3 flex-row justify-center";
+  let videoClassName =
+    "flex-1 min-w-0 max-w-[420px] aspect-video max-h-[240px] object-cover bg-page rounded-lg";
   if (isMobileOrTablet) {
-    sessionLayoutClassName = "w-full gap-4 flex-col";
     videoColumnClassName = "flex-col w-full gap-3";
+    videoGroupClassName = "w-full gap-3 flex-col";
+    videoClassName =
+      "w-full aspect-video max-h-[220px] object-cover bg-page rounded-lg";
+  }
+  if (!isMobileOrTablet && callStatus === "inCall") {
+    sessionLayoutClassName = "w-full gap-4 flex-row items-stretch";
+    videoColumnClassName = "flex-col w-[400px] max-w-full gap-3";
+    videoGroupClassName = "w-full gap-3 flex-col";
+    videoClassName =
+      "w-full aspect-video max-h-[220px] object-cover bg-page rounded-lg";
   }
 
   return (
@@ -95,19 +107,21 @@ function ChatWithStrangersLayout({
             )}
             <Container className={sessionLayoutClassName}>
               <Container className={videoColumnClassName}>
-                <video
-                  autoPlay
-                  className="w-full aspect-video max-h-[220px] object-cover bg-page rounded-lg"
-                  muted
-                  playsInline
-                  ref={localVideoRef}
-                />
-                <video
-                  autoPlay
-                  className="w-full aspect-video max-h-[220px] object-cover bg-page rounded-lg"
-                  playsInline
-                  ref={remoteVideoRef}
-                />
+                <Container className={videoGroupClassName}>
+                  <video
+                    autoPlay
+                    className={videoClassName}
+                    muted
+                    playsInline
+                    ref={localVideoRef}
+                  />
+                  <video
+                    autoPlay
+                    className={videoClassName}
+                    playsInline
+                    ref={remoteVideoRef}
+                  />
+                </Container>
                 <Container className="w-full items-center justify-center gap-2 flex-wrap">
                   {!inSession && callStatus !== "banned" && (
                     <Button onClick={onStart} type="primary">
