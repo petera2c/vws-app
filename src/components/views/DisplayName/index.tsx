@@ -104,11 +104,7 @@ function DisplayName({
           )}
           {userBasicInfo && (
             <Container
-              className={
-                noShrink
-                  ? "items-center justify-center overflow-hidden gap-1"
-                  : "items-center justify-center flex-1 overflow-hidden gap-1"
-              }
+              className={displayNameRowClassName(noShrink, noAvatar)}
             >
               <h5
                 className={
@@ -133,5 +129,11 @@ function DisplayName({
       </Container>
     );
 }
+
+const displayNameRowClassName = (noShrink?: boolean, noAvatar?: boolean) => {
+  if (noShrink) return "items-center justify-center overflow-hidden gap-1";
+  if (noAvatar) return "items-center justify-center flex-1 overflow-hidden gap-1";
+  return "items-center flex-1 overflow-hidden gap-1";
+};
 
 export default DisplayName;
