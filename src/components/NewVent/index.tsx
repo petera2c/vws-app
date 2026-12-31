@@ -44,7 +44,6 @@ import {
 
 const Emoji = loadable(() => import("../Emoji"));
 
-const TITLE_LENGTH_MINIMUM = 0;
 const TITLE_LENGTH_MAXIMUM = 100;
 
 type NewVentComponentProps = {
@@ -196,7 +195,9 @@ function NewVentComponent({
             <h1 className="text-center">{userVentTimeOutFormatted}</h1>
           </Space>
         )}
-        <Container className="items-center gap-2">
+        <Container
+          className={"gap-2 " + (isMinified ? "items-center" : "items-start")}
+        >
           {(!isMobileOrTablet || (isMobileOrTablet && isMinified)) && (
             <Link to="/avatar">
               <MakeAvatar
@@ -209,7 +210,7 @@ function NewVentComponent({
             Vent
           </label>
           <AutoTextArea
-            className="w-full"
+            className={"w-full " + (isMinified ? "" : "resize-none")}
             id="vent-description"
             onChange={(event) => {
               if (postingDisableFunction) return postingDisableFunction();
@@ -225,7 +226,7 @@ function NewVentComponent({
               userVentTimeOutFormatted,
               placeholderText
             )}
-            minRows={isMinified ? 1 : 3}
+            minRows={isMinified ? 1 : 5}
             value={description}
           />
           {!isMobileOrTablet && hasStartedToWriteVent && (
@@ -239,10 +240,20 @@ function NewVentComponent({
           )}
         </Container>
         {!isMinified && (
-          <Space className="w-full" orientation="vertical">
-            <label className="font-normal" htmlFor="vent-title">
+          <Container className="w-full items-center gap-2">
+            <label className="sr-only" htmlFor="vent-title">
               Title
             </label>
+            <p
+              className={
+                "shrink-0 text-sm " +
+                (title.length > TITLE_LENGTH_MAXIMUM
+                  ? "text-danger"
+                  : "text-muted")
+              }
+            >
+              {title.length}/{TITLE_LENGTH_MAXIMUM}
+            </p>
             <input
               className="w-full py-2 px-4 rounded"
               id="vent-title"
@@ -264,16 +275,25 @@ function NewVentComponent({
               type="text"
               value={title}
             />
-            {title.length >= TITLE_LENGTH_MINIMUM && (
-              <p className={title.length > TITLE_LENGTH_MAXIMUM ? "text-danger" : ""}>
-                {title.length}/{TITLE_LENGTH_MAXIMUM}
-              </p>
-            )}
-          </Space>
+          </Container>
+        )}
+        {!isMinified && tags && tags.length > 0 && (
+          <Container className="w-full flex shrink-0 flex-wrap gap-2">
+            {tags.map((tag, index) => (
+              <SelectedTag
+                postingDisableFunction={postingDisableFunction}
+                index={index}
+                key={tag.id || tag.objectID}
+                setTags={setTags}
+                tag={tag}
+                tags={tags}
+              />
+            ))}
+          </Container>
         )}
         {!isMinified && (
-          <Space className="w-full" orientation="vertical">
-            <label className="font-normal" htmlFor="vent-tags">
+          <Container className="w-full flex-col gap-2">
+            <label className="sr-only" htmlFor="vent-tags">
               Tag this vent
             </label>
 
@@ -295,34 +315,26 @@ function NewVentComponent({
             />
             {searchedVentTags && searchedVentTags.length > 0 && (
               <Container className="flex shrink-0 flex-wrap gap-2">
-                {searchedVentTags.map((tagHit) => (
-                  <Tag
-                    key={tagHit.id}
-                    postingDisableFunction={postingDisableFunction}
-                    setTags={setTags}
-                    tagHit={tagHit}
-                    tags={tags}
-                  />
-                ))}
+                {searchedVentTags
+                  .filter(
+                    (tagHit) =>
+                      tags.findIndex(
+                        (tag) =>
+                          (tag.objectID || tag.id) ===
+                          (tagHit.objectID || tagHit.id)
+                      ) < 0
+                  )
+                  .map((tagHit) => (
+                    <Tag
+                      key={tagHit.id}
+                      postingDisableFunction={postingDisableFunction}
+                      setTags={setTags}
+                      tagHit={tagHit}
+                      tags={tags}
+                    />
+                  ))}
               </Container>
             )}
-          </Space>
-        )}
-        {!isMinified && tags && tags.length > 0 && (
-          <Container className="flex-col gap-2">
-            <h5>Selected Tags</h5>
-            <Container className="w-full flex shrink-0 flex-wrap gap-2">
-              {tags.map((tag, index) => (
-                <SelectedTag
-                  postingDisableFunction={postingDisableFunction}
-                  index={index}
-                  key={tag.id}
-                  setTags={setTags}
-                  tag={tag}
-                  tags={tags}
-                />
-              ))}
-            </Container>
           </Container>
         )}
 
@@ -441,7 +453,8 @@ function SelectedTag({
   tags: VentTag[];
 }) {
   return (
-    <Button
+    <button
+      className="cursor-pointer !text-accent border border-accent rounded px-2 py-1 text-sm bg-transparent inline-flex items-center gap-1"
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 
@@ -449,10 +462,11 @@ function SelectedTag({
         temp.splice(index, 1);
         setTags(temp);
       }}
+      type="button"
     >
       {viewTagFunction(tag.id || tag.objectID)}
       <FontAwesomeIcon icon={faXmark} />
-    </Button>
+    </button>
   );
 }
 
@@ -468,7 +482,8 @@ function Tag({
   tags: VentTag[];
 }) {
   return (
-    <Button
+    <button
+      className="cursor-pointer !text-secondary border border-line hover:!text-accent hover:border-accent rounded px-2 py-1 text-sm bg-transparent"
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 
@@ -477,9 +492,10 @@ function Tag({
         }
         updateTags(setTags, tagHit);
       }}
+      type="button"
     >
       {viewTagFunction(tagHit.id)}
-    </Button>
+    </button>
   );
 }
 
