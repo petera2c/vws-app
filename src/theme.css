@@ -202,9 +202,8 @@
   textarea:focus,
   input:focus {
     border-color: var(--accent);
+    outline: none;
   }
-  textarea:focus-visible,
-  input:focus-visible,
   button:focus-visible,
   a:focus-visible,
   select:focus-visible {
