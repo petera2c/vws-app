@@ -6,19 +6,18 @@ import KarmaBadge from "../views/KarmaBadge";
 import MakeAvatar from "../views/MakeAvatar";
 
 import type { Quote, UserBasicInfo } from "../../types";
-import {
-  capitolizeFirstChar,
-  getUserBasicInfo,
-  profileHref,
-  useIsMounted,
-} from "../../util";
+import { capitolizeFirstChar, profileHref, useIsMounted } from "../../util";
 import { getPopularQuotes } from "./util";
 
 let loadedQuote: Quote | undefined;
 
+const quoteAuthor = (quote: Quote): UserBasicInfo => {
+  if (quote.author) return quote.author;
+  return { displayName: "Anonymous" };
+};
+
 function RotatingQuote() {
   const isMounted = useIsMounted();
-  const [author, setAuthor] = useState<UserBasicInfo>({});
   const [quote, setQuote] = useState<Quote | undefined>(loadedQuote);
 
   useEffect(() => {
@@ -32,19 +31,9 @@ function RotatingQuote() {
     });
   }, [isMounted]);
 
-  useEffect(() => {
-    setAuthor({});
-    if (!quote) return;
-    if (quote.author) {
-      if (isMounted()) setAuthor(quote.author);
-    } else if (quote.userID)
-      getUserBasicInfo((nextAuthor) => {
-        if (isMounted()) setAuthor(nextAuthor);
-      }, quote.userID);
-    else if (isMounted()) setAuthor({ displayName: "Anonymous" });
-  }, [isMounted, quote]);
-
   if (!quote) return null;
+
+  const author = quoteAuthor(quote);
 
   return (
     <Container className="w-full flex-col bg-surface rounded-lg">

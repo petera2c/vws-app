@@ -27,6 +27,7 @@ export const getPopularQuotes = async () => {
     if (!quoteData?.value) continue;
     quotes.push({
       id: quoteDoc.id,
+      author: quoteData.author,
       like_counter: quoteData.like_counter,
       userID: quoteData.userID,
       value: quoteData.value,
