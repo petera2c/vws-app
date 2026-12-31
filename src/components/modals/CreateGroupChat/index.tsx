@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../../db/database";
-import { Divider, message } from "antd";
+import { Button, Divider, message, Modal } from "antd";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -69,16 +69,39 @@ function GroupChatCreateModal({
     (groupChatEditting && groupChatEditting.group_owner === userBasicInfo.id);
 
   return (
-    <Container className="fixed top-0 right-0 w-full h-full justify-center items-center z-10 animate-[fadein_0.5s] cursor-default">
-      <Container className="fixed z-[1] max-h-[80vh] overflow-hidden relative min-w-[280px] w-[50vw] max-w-[1000px] flex-col bg-surface rounded">
-        <Container className="w-full justify-center bg-surface-muted py-4">
-          <h4 className="text-secondary text-center">
-            {groupChatEditting
-              ? groupChatEditting.chat_name
-              : "Create New Group Chat"}
-          </h4>
-        </Container>
-        <Container className="flex-col flex-1 overflow-auto py-4 px-8">
+    <Modal
+      footer={
+        isNewGroupChatOrOwner ? (
+          <>
+            <Button onClick={() => close()}>Cancel</Button>
+            <Button
+              type="primary"
+              onClick={() => {
+                saveGroup(
+                  chatNameString,
+                  existingUsers,
+                  groupChatEditting,
+                  navigate,
+                  userBasicInfo.id,
+                  users
+                );
+                close();
+              }}
+            >
+              Save
+            </Button>
+          </>
+        ) : null
+      }
+      onCancel={close}
+      open
+      title={
+        groupChatEditting
+          ? groupChatEditting.chat_name
+          : "Create New Group Chat"
+      }
+    >
+        <Container className="flex-col overflow-auto">
           {existingUsers && existingUsers.length > 0 && (
             <Container className="flex-col gap-4">
               <h4>Users In Chat</h4>
@@ -103,7 +126,7 @@ function GroupChatCreateModal({
             <Container className="flex-col gap-4">
               <h4>Change Chat Name or Add Users</h4>
               <input
-                className="text-[22px] rounded p-2"
+                className="rounded p-2"
                 onChange={(e) => {
                   setChatNameString(e.target.value);
                 }}
@@ -111,7 +134,7 @@ function GroupChatCreateModal({
                 value={chatNameString}
               />
               <input
-                className="text-[22px] rounded p-2"
+                className="rounded p-2"
                 onChange={(e) => {
                   setUserSearchString(e.target.value);
                   searchUsers(e.target.value, setHits);
@@ -204,35 +227,7 @@ function GroupChatCreateModal({
             </Container>
           )}
         </Container>
-        {isNewGroupChatOrOwner && (
-          <Container className="items-center justify-center border-t border-line [&.active]:border-accent p-4">
-            <button
-              className="text-secondary fill-secondary border border-line [&.active]:border-accent py-2 px-8 mx-1 rounded"
-              onClick={() => close()}
-            >
-              Cancel
-            </button>
-            <button
-              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent py-2 px-8 mx-1 rounded"
-              onClick={() => {
-                saveGroup(
-                  chatNameString,
-                  existingUsers,
-                  groupChatEditting,
-                  navigate,
-                  userBasicInfo.id,
-                  users
-                );
-                close();
-              }}
-            >
-              Save
-            </button>
-          </Container>
-        )}
-      </Container>
-      <Container className="w-full h-full bg-overlay opacity-[var(--overlay-opacity)] fixed" onClick={close} />
-    </Container>
+    </Modal>
   );
 }
 
@@ -342,7 +337,7 @@ function DisplayExistingUser({
         >
           <h5 className="cursor-pointer hover:underline truncate text-secondary">{user.displayName}</h5>
         </Link>
-        {isUserOnline && <div className="shrink-0 size-4 rounded-full bg-online" />}
+        {isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
       </Container>
       <KarmaBadge noOnClick={true} noTooltip={true} userBasicInfo={user} />
       {groupChatEditting && groupChatEditting.group_owner === userBasicInfo.id && (

@@ -284,7 +284,7 @@ function Vent({
                     {capitolizeFirstChar(author.displayName) || "Anonymous"}
                   </h3>
                 )}
-                {isUserOnline === "online" && <div className="shrink-0 size-4 rounded-full bg-online" />}
+                {isUserOnline === "online" && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
                 <KarmaBadge userBasicInfo={author} />
               </Container>
               {vent.is_birthday_post && (
@@ -292,12 +292,10 @@ function Vent({
                   <FontAwesomeIcon
                     className="!text-orange !fill-orange"
                     icon={faCakeCandles}
-                    size="3x"
                   />
                   <FontAwesomeIcon
                     className="text-purple"
                     icon={faCakeCandles}
-                    size="3x"
                   />
                 </Container>
               )}
@@ -498,7 +496,7 @@ function Vent({
                     )}
                     trigger={["click"]}
                   >
-                    <button className="!text-accent !fill-accent">Sort By: {activeSort}</button>
+                    <Button type="link">Sort By: {activeSort}</Button>
                   </Dropdown>
                 </Container>
               )}
@@ -652,7 +650,7 @@ function Vent({
 function Tag({ tag }: { tag: string }) {
   return (
     <Link
-      className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent text-base"
+      className="cursor-pointer text-secondary border border-secondary hover:text-accent hover:border-accent rounded px-2 py-1 text-sm"
       key={tag}
       onClick={(e) => e.stopPropagation()}
       to={"/tags/" + tag}

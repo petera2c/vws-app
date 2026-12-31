@@ -273,8 +273,8 @@ function Quote({
         (isLast ? "" : "border-b border-line [&.active]:border-accent")
       }
     >
-      <Container className="flex-col w-full items-center gap-1 px-16">
-        <p className="italic !text-primary text-[22px] text-center">"{quote.value}"</p>
+      <Container className="flex-col w-full items-center gap-1 px-8">
+        <p className="italic !text-primary text-center">"{quote.value}"</p>
         {quote.userID ? (
           <Link to={"/profile?" + quote.userID}>
             <p className="cursor-pointer text-secondary hover:text-accent text-xl text-center">
@@ -344,7 +344,6 @@ function Quote({
 
             setQuote({ ...quote });
           }}
-          size="large"
           type={hasLiked ? "primary" : "default"}
         >
           {Math.max(quote.like_counter || 0, 0)}

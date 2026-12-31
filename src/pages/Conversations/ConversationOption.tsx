@@ -127,16 +127,13 @@ function ConversationOption({
     >
       <Container className="flex-1 flex-col overflow-hidden">
         <Container className="items-center flex-1 gap-1 mr-4">
-          <Container
-            className="items-end"
-            style={{ width: userBasicInfoArray.length * 20 + 32 + "px" }}
-          >
-            {userBasicInfoArray.map((userBasicInfo) => (
+          <Container className="items-center">
+            {userBasicInfoArray.map((userBasicInfo, index) => (
               <Container
-                className="relative"
+                className="relative flex shrink-0"
                 key={userBasicInfo.id}
                 style={{
-                  width: "20px",
+                  marginLeft: index === 0 ? 0 : -8,
                 }}
               >
                 <MakeAvatar
@@ -306,7 +303,7 @@ function DisplayOnlineAndName({
           ? capitolizeFirstChar(userBasicInfo.displayName)
           : "Anonymous"}
       </h6>
-      {!chatName && isUserOnline && <div className="shrink-0 size-4 rounded-full bg-online" />}
+      {!chatName && isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
     </Container>
   );
 }

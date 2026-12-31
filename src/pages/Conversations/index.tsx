@@ -80,7 +80,7 @@ function Conversations() {
   return (
     <Page className="bg-page overflow-hidden">
       <Container className="flex-1 w-full gap-4 overflow-hidden p-4">
-        <Container className="relative min-w-[320px] w-[20vw] max-w-[500px] flex-col overflow-auto bg-surface rounded p-4">
+        <Container className="relative min-w-[320px] w-[20vw] max-w-[500px] flex-col overflow-auto bg-surface rounded-lg p-4">
           {user && user.emailVerified && (
             <Button
               className="mb-2"
@@ -152,7 +152,7 @@ function Conversations() {
           )}
         </Container>
 
-        <Container className="flex-col flex-1 overflow-hidden bg-surface rounded">
+        <Container className="flex-col flex-1 overflow-hidden bg-surface rounded-lg">
           {!activeConversation && user && user.emailVerified && (
             <EmptyState
               action={

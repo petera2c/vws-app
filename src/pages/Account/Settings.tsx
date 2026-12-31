@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { doc, updateDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { useDocument } from "../../db/useDocument";
-import { Button, message } from "antd";
+import { Button, Checkbox, message } from "antd";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -69,15 +69,13 @@ function SettingsSection() {
             <h6 className="!text-accent !fill-accent font-bold">Appearance</h6>
             <Container className="gap-2 flex shrink-0 flex-wrap mt-2">
               {themePreferences.map((themePreference) => {
-                let className = "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded";
-                if (preference === themePreference.id)
-                  className = "!text-accent !fill-accent active border border-line [&.active]:border-accent px-2 py-1 rounded";
-
                 return (
                   <Button
-                    className={className}
                     key={themePreference.id}
                     onClick={() => setPreference(themePreference.id)}
+                    type={
+                      preference === themePreference.id ? "primary" : "default"
+                    }
                   >
                     {themePreference.label}
                   </Button>
@@ -316,11 +314,9 @@ function Setting({
         } else handleChange(main, !settingsSnapshot.data()?.[main]);
       }}
     >
-      <input
-        className="mr-2"
+      <Checkbox
         checked={!!settingsSnapshot.data()?.[main]}
-        style={{ minWidth: "13px" }}
-        type="checkbox"
+        className="mr-2 pointer-events-none"
       />
 
       <p className="">{description}</p>

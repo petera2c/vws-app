@@ -9,7 +9,6 @@ import { faEye } from "@fortawesome/free-solid-svg-icons";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import { faMonument } from "@fortawesome/free-solid-svg-icons";
 import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
-import { faTransgender } from "@fortawesome/free-solid-svg-icons";
 import { faVenusMars } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -92,10 +91,10 @@ function AccountSection() {
                 }
               >
                 <p className="mb-2">Display Name</p>
-                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faMonument} />
                   <input
-                    className="w-full !border-none outline-none bg-surface-muted rounded"
+                    className="w-full rounded"
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Art Vandalay"
                     type="text"
@@ -109,10 +108,10 @@ function AccountSection() {
                 }
               >
                 <p className="mb-2">Email</p>
-                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faPaperPlane} />
                   <input
-                    className="w-full !border-none outline-none bg-surface-muted rounded"
+                    className="w-full rounded"
                     onChange={(e) => setEmail(e.target.value)}
                     name="email"
                     placeholder="artvandalay@gmail.com"
@@ -130,14 +129,10 @@ function AccountSection() {
                 }
               >
                 <p className="mb-2">Gender</p>
-                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
-                  <FontAwesomeIcon
-                    className="text-muted mr-2"
-                    icon={faTransgender}
-                  />
                   <input
-                    className="w-full !border-none outline-none bg-surface-muted rounded"
+                    className="w-full rounded"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.error(
@@ -158,15 +153,11 @@ function AccountSection() {
                 }
               >
                 <p className="mb-2">Pronouns</p>
-                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
-                  <FontAwesomeIcon
-                    className="text-muted mr-2"
-                    icon={faTransgender}
-                  />
                   <input
                     autoComplete="off"
-                    className="w-full !border-none outline-none bg-surface-muted rounded"
+                    className="w-full rounded"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.error(
@@ -240,17 +231,13 @@ function AccountSection() {
                     {partyingList.map((str, index) => {
                       return (
                         <Button
-                          className={
-                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                            (partying === index ? "!text-accent !fill-accent active" : "")
-                          }
                           key={index}
                           onClick={(e) => {
                             e.preventDefault();
                             if (partying !== index) setPartying(index);
                             else setPartying(undefined);
                           }}
-                          size="large"
+                          type={partying === index ? "primary" : "default"}
                         >
                           {str}
                         </Button>
@@ -265,10 +252,6 @@ function AccountSection() {
                     {politicalBeliefsList.map((str, index) => {
                       return (
                         <Button
-                          className={
-                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                            (politics === index ? "!text-accent !fill-accent active" : "")
-                          }
                           key={index}
                           onClick={(e) => {
                             e.preventDefault();
@@ -276,7 +259,7 @@ function AccountSection() {
                             if (politics !== index) setPolitics(index);
                             else setPolitics(undefined);
                           }}
-                          size="large"
+                          type={politics === index ? "primary" : "default"}
                         >
                           {str}
                         </Button>
@@ -290,10 +273,6 @@ function AccountSection() {
                     {religiousBeliefsList.map((str, index) => {
                       return (
                         <Button
-                          className={
-                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                            (religion === str ? "!text-accent !fill-accent active" : "")
-                          }
                           key={index}
                           onClick={(e) => {
                             e.preventDefault();
@@ -301,7 +280,7 @@ function AccountSection() {
                             if (religion !== str) setReligion(str);
                             else setReligion(undefined);
                           }}
-                          size="large"
+                          type={religion === str ? "primary" : "default"}
                         >
                           {str}
                         </Button>
@@ -315,10 +294,6 @@ function AccountSection() {
                     {educationList.map((str, index) => {
                       return (
                         <Button
-                          className={
-                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                            (education === index ? "!text-accent !fill-accent active" : "")
-                          }
                           key={index}
                           onClick={(e) => {
                             e.preventDefault();
@@ -326,7 +301,7 @@ function AccountSection() {
                             if (education !== index) setEducation(index);
                             else setEducation(undefined);
                           }}
-                          size="large"
+                          type={education === index ? "primary" : "default"}
                         >
                           {str}
                         </Button>
@@ -340,10 +315,6 @@ function AccountSection() {
                     {kidsList.map((str, index) => {
                       return (
                         <Button
-                          className={
-                            "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                            (kids === index ? "!text-accent !fill-accent active" : "")
-                          }
                           key={index}
                           onClick={(e) => {
                             e.preventDefault();
@@ -351,7 +322,7 @@ function AccountSection() {
                             if (kids !== index) setKids(index);
                             else setKids(undefined);
                           }}
-                          size="large"
+                          type={kids === index ? "primary" : "default"}
                         >
                           {str}
                         </Button>
@@ -371,12 +342,12 @@ function AccountSection() {
                 }
               >
                 <p className="mb-2">New Password</p>
-                <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
 
                   <input
                     autoComplete="off"
-                    className="w-full !border-none outline-none bg-surface-muted rounded"
+                    className="w-full rounded"
                     name="password-change"
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="*******"
@@ -392,11 +363,11 @@ function AccountSection() {
               >
                 <p className="mb-2">Confirm Password</p>
                 <Container className="items-center">
-                  <Container className="flex-1 items-center justify-center bg-surface-muted py-1 px-2 rounded">
+                  <Container className="flex-1 items-center">
                     <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
                     <input
                       autoComplete="off"
-                      className="w-full !border-none outline-none bg-surface-muted rounded"
+                      className="w-full rounded"
                       name="confirm-password-change"
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="*******"
@@ -417,7 +388,7 @@ function AccountSection() {
           </form>
           <Container className="items-center justify-center bg-surface p-4 rounded-lg">
             <Button
-              className="flex items-center justify-center text-secondary border border-secondary py-2 px-8 mx-1 rounded"
+              className="mx-1"
               onClick={() => {
                 setDisplayName(user.displayName);
                 setEmail(user.email);
@@ -425,12 +396,12 @@ function AccountSection() {
                 setConfirmPassword("");
                 setAccountInfo(userInfo);
               }}
-              size="large"
             >
               Cancel
             </Button>
             <Button
-              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent py-2 px-8 mx-1 rounded"
+              className="mx-1"
+              type="primary"
               onClick={() =>
                 updateUser(
                   bio,
@@ -451,7 +422,6 @@ function AccountSection() {
                   userInfo
                 )
               }
-              size="large"
             >
               Apply
             </Button>

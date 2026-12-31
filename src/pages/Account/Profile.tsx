@@ -193,19 +193,17 @@ function ProfileSection() {
         >
           {search && (
             <Container className="flex-col w-full overflow-hidden bg-surface p-4 gap-2 rounded-lg">
-              <Container className="w-full items-center justify-center">
+              <Container className="w-full items-start gap-4">
                 <MakeAvatar
                   displayName={userBasicInfo.displayName}
                   size="large"
                   userBasicInfo={userBasicInfo}
                 />
-              </Container>
-
-              <Container className="flex shrink-0 flex-wrap gap-4">
+              <Container className="flex flex-1 shrink-0 flex-wrap gap-4">
                 <Container className="flex-col">
                   <Container className="items-center gap-2">
                     {isUserOnline && isUserOnline.state === "online" && (
-                      <div className="shrink-0 size-4 rounded-full bg-online" />
+                      <div className="shrink-0 size-2.5 rounded-full bg-online" />
                     )}
                     <h1 className="truncate">
                       {capitolizeFirstChar(userBasicInfo.displayName)}
@@ -259,6 +257,7 @@ function ProfileSection() {
                     </p>
                   </Container>
                 )}
+              </Container>
               </Container>
 
               {userInfo.bio && (
@@ -326,8 +325,7 @@ function ProfileSection() {
                 search &&
                 (user ? search !== user.uid : true) && (
                   <Container className="items-center justify-between">
-                    <Container
-                      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent shrink-0 flex-wrap px-4 py-2 rounded-lg"
+                    <Button
                       onClick={() => {
                         const userInteractionIssues = userSignUpProgress(user);
 
@@ -341,12 +339,9 @@ function ProfileSection() {
                       }}
                     >
                       <FontAwesomeIcon className="mr-2" icon={faComments} />
-                      <p className="!text-inherit truncate">
-                        Message {capitolizeFirstChar(userBasicInfo.displayName)}
-                      </p>
-                    </Container>
-                    <Container
-                      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent shrink-0 flex-wrap px-4 py-2 rounded-lg"
+                      Message {capitolizeFirstChar(userBasicInfo.displayName)}
+                    </Button>
+                    <Button
                       onClick={() => {
                         const userInteractionIssues = userSignUpProgress(user);
 
@@ -368,13 +363,10 @@ function ProfileSection() {
                       <FontAwesomeIcon
                         className="mr-2"
                         icon={faMeteor}
-                        size="2x"
                       />
-                      <p className="!text-inherit truncate">
-                        {isFollowing ? "Unfollow" : "Follow"}{" "}
-                        {capitolizeFirstChar(userBasicInfo.displayName)}
-                      </p>
-                    </Container>
+                      {isFollowing ? "Unfollow" : "Follow"}{" "}
+                      {capitolizeFirstChar(userBasicInfo.displayName)}
+                    </Button>
                   </Container>
                 )}
 
@@ -428,8 +420,6 @@ function ProfileSection() {
                       <FontAwesomeIcon
                         className="cursor-pointer text-muted"
                         icon={faEllipsisVertical}
-                        size="2x"
-                        style={{ width: "50px" }}
                       />
                     </Dropdown>
                   )}

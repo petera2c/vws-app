@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Space } from "antd";
+import { Button, Space } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
@@ -43,22 +43,20 @@ function SearchPage() {
   return (
     <Page className="items-center bg-page p-4" title={search ? search : "Search"}>
       <Container className="gap-4">
-        <button
-          className={
-            "flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 mb-4 rounded-lg " + (isUsers ? "active" : "")
-          }
+        <Button
+          className="mb-4"
           onClick={() => setIsUsers(true)}
+          type={isUsers ? "primary" : "default"}
         >
           Users
-        </button>
-        <button
-          className={
-            "flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent !font-normal py-2 px-4 mb-4 rounded-lg " + (isUsers ? "" : "active")
-          }
+        </Button>
+        <Button
+          className="mb-4"
           onClick={() => setIsUsers(false)}
+          type={isUsers ? "default" : "primary"}
         >
           Vents
-        </button>
+        </Button>
       </Container>
       {isUsers && (
         <Container

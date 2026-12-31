@@ -11,6 +11,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
+import KarmaBadge from "../views/KarmaBadge";
+import MakeAvatar from "../views/MakeAvatar";
 import Options from "../Options";
 import StarterModal from "../modals/Starter";
 
@@ -23,6 +25,7 @@ import type {
 import type { Dispatch, SetStateAction } from "react";
 
 import {
+  capitolizeFirstChar,
   getIsUserOnline,
   getUserBasicInfo,
   hasUserBlockedUser,
@@ -185,9 +188,25 @@ function Comment({
                 }}
                 markup="@{{[[[__id__]]]||[[[__display__]]]}}"
                 renderSuggestion={(entry) => {
+                  const mentionedUser = {
+                    displayName: entry.display,
+                    id: String(entry.id),
+                  };
                   return (
-                    <Container className="cursor-pointer text-accent hover:[&_*]:text-accent flex-col p-4" key={entry.id}>
-                      <h6>{entry.display}</h6>
+                    <Container className="flex-1 items-center p-2 gap-2">
+                      <MakeAvatar
+                        displayName={mentionedUser.displayName}
+                        userBasicInfo={mentionedUser}
+                      />
+                      <Container className="cursor-pointer text-accent hover:[&_*]:text-accent">
+                        <h5 className="truncate font-normal mr-2">
+                          {capitolizeFirstChar(mentionedUser.displayName)}
+                        </h5>
+                      </Container>
+                      <KarmaBadge
+                        userBasicInfo={mentionedUser}
+                        noOnClick
+                      />
                     </Container>
                   );
                 }}

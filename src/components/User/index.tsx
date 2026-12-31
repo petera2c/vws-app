@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { Space } from "antd";
+import { Button, Space } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -29,7 +29,6 @@ import {
 } from "../../PersonalOptions";
 import {
   calculateKarma,
-  capitolizeFirstChar,
   getUserBasicInfo,
   useIsMounted,
   userSignUpProgress,
@@ -81,7 +80,7 @@ function UserComponent({
 
   return (
     <Link
-      className="cursor-pointer border-4 border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent flex flex-col relative box-border min-w-[min(280px,100%)] w-[20vw] max-w-full overflow-hidden bg-surface rounded-lg p-4"
+      className="cursor-pointer border border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent flex flex-col relative box-border min-w-[min(280px,100%)] w-[20vw] max-w-full overflow-hidden bg-surface rounded-lg p-4"
       to={"/profile?" + userID}
     >
       <Container className="flex-col w-full flex-1 gap-2">
@@ -182,8 +181,8 @@ function UserComponent({
         {showMessageUser && (
           <Container className="flex-col flex-1 justify-end gap-2">
             {(!user || (user && user.uid !== userID)) && (
-              <button
-                className="w-full flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent px-4 py-2 rounded-lg"
+              <Button
+                className="w-full"
                 onClick={(e) => {
                   e.preventDefault();
 
@@ -198,13 +197,11 @@ function UserComponent({
                 }}
               >
                 <FontAwesomeIcon className="mr-2" icon={faComments} />
-                <p className="!text-inherit truncate">
-                  Message {capitolizeFirstChar(userInfo.displayName)}
-                </p>
-              </button>
+                Message
+              </Button>
             )}
             {lastOnline && (
-              <p className="w-full leading-none">
+              <p className="w-full leading-none truncate">
                 Last Seen: {dayjs(lastOnline).fromNow()}
               </p>
             )}

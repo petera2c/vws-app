@@ -51,6 +51,9 @@ import {
   resetUnreadConversationCount,
 } from "./util";
 
+const mobileLinkClassName =
+  "flex w-full min-w-0 box-border items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
+
 function Header() {
   const isMounted = useIsMounted();
   const location = useLocation();
@@ -229,17 +232,17 @@ function Header() {
       )}
       {mobileHeaderActive && (
         <Space
-          align="center"
-          className="absolute top-full bg-surface left-0 right-0 overflow-auto shadow-[var(--shadow)] p-4"
+          align="start"
+          className="absolute top-full bg-surface left-0 right-0 overflow-auto shadow-[var(--shadow)] p-2"
           direction="vertical"
           onClick={() => setMobileHeaderActive(false)}
-          size="large"
+          size={2}
           style={{ maxHeight: "70vh" }}
         >
           {!authLoading && user && (
-            <Container className="items-center flex-col">
-              <Space
-                align="center"
+            <Container className="w-full flex-col">
+              <Container
+                className="w-full items-center gap-2 px-3 py-2"
                 onClick={(e) => {
                   e.stopPropagation();
                   setAccountSectionActive(!accountSectionActive);
@@ -253,127 +256,124 @@ function Header() {
                   userBasicInfo={userBasicInfo}
                 />
                 <FontAwesomeIcon icon={faChevronDown} />
-              </Space>
+              </Container>
               {accountSectionActive && (
-                <Space
-                  align="center"
-                  className="pt-4"
-                  direction="vertical"
-                  size="middle"
-                >
+                <Space className="w-full pt-1" direction="vertical" size={2}>
                   <Link
                     className={
-                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                      isPageActive("/profile", pathname)
+                      mobileLinkClassName + isPageActive("/profile", pathname)
                     }
                     to="/profile"
                   >
-                    <FontAwesomeIcon className="mx-2" icon={faCircleNodes} />
-                    <p className="!text-inherit">Profile</p>
+                    <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faCircleNodes} />
+                    <p className="!text-inherit !text-[15px] font-normal">Profile</p>
                   </Link>
 
                   <Link
                     className={
-                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                      isPageActive("/account", pathname)
+                      mobileLinkClassName + isPageActive("/account", pathname)
                     }
                     to="/account"
                   >
-                    <FontAwesomeIcon className="mx-2" icon={faUser} />
-                    <p className="!text-inherit">Account</p>
+                    <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faUser} />
+                    <p className="!text-inherit !text-[15px] font-normal">Account</p>
                   </Link>
                   <Link
                     className={
-                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                      isPageActive("/avatar", pathname)
+                      mobileLinkClassName + isPageActive("/avatar", pathname)
                     }
                     to="/avatar"
                   >
-                    <FontAwesomeIcon className="mx-2" icon={faUserAstronaut} />
-                    <p className="!text-inherit">Avatar</p>
+                    <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faUserAstronaut} />
+                    <p className="!text-inherit !text-[15px] font-normal">Avatar</p>
                   </Link>
 
                   <Link
                     className={
-                      "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                      isPageActive("/settings", pathname)
+                      mobileLinkClassName + isPageActive("/settings", pathname)
                     }
                     to="/settings"
                   >
-                    <FontAwesomeIcon className="mx-2" icon={faGear} />
-                    <p className="!text-inherit">Settings</p>
+                    <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faGear} />
+                    <p className="!text-inherit !text-[15px] font-normal">Settings</p>
                   </Link>
-                  <p
-                    className="text-center text-sm"
+                  <button
+                    className={mobileLinkClassName}
                     onClick={() => {
                       signOut2(user.uid);
                     }}
-                    role="button"
+                    type="button"
                   >
-                    <FontAwesomeIcon className="mx-2" icon={faRightFromBracket} />
-                    Sign Out
-                  </p>
+                    <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faRightFromBracket} />
+                    <p className="!text-inherit !text-[15px] font-normal">Sign Out</p>
+                  </button>
                 </Space>
               )}
             </Container>
           )}
 
-          <Space align="center" direction="vertical" size="middle">
+          <Space className="w-full" direction="vertical" size={2}>
             <Link
               className={
-                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                isPageActive("/people-online", pathname)
+                mobileLinkClassName +
+                isPageActive("/", pathname) +
+                isPageActive("/my-feed", pathname.substring(0, 8))
+              }
+              to="/"
+            >
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faHouse} />
+              <p className="!text-inherit !text-[15px] font-normal">Home</p>
+            </Link>
+            <Link
+              className={
+                mobileLinkClassName + isPageActive("/people-online", pathname)
               }
               to="/people-online"
             >
-              <FontAwesomeIcon className="mr-2" icon={faUserGroup} />
-              <p className="!text-inherit">
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faUserGroup} />
+              <p className="!text-inherit !text-[15px] font-normal">
                 {totalOnlineUsers}{" "}
                 {totalOnlineUsers === 1 ? "Person" : "People"} Online
               </p>
             </Link>
             <Link
               className={
-                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                isPageActive("/vent-to-strangers", pathname)
+                mobileLinkClassName + isPageActive("/vent-to-strangers", pathname)
               }
               to="/vent-to-strangers"
             >
-              <FontAwesomeIcon className="mr-2" icon={faBellConcierge} />
-              <p className="!text-inherit">Post a Vent</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faPenToSquare} />
+              <p className="!text-inherit !text-[15px] font-normal">Post a Vent</p>
             </Link>
             <Link
               className={
-                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                isPageActive("/trending", pathname) +
-                isPageActive("/", pathname)
+                mobileLinkClassName + isPageActive("/trending", pathname)
               }
               to="/trending"
             >
-              <FontAwesomeIcon className="mr-2" icon={faChartLine} />
-              <p className="!text-inherit">Trending</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faChartLine} />
+              <p className="!text-inherit !text-[15px] font-normal">Trending</p>
             </Link>
             <Link
               className={
-                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " + isPageActive("/recent", pathname)
+                mobileLinkClassName + isPageActive("/recent", pathname)
               }
               to="/recent"
             >
-              <FontAwesomeIcon className="mr-2" icon={faBellConcierge} />
-              <p className="!text-inherit">Recent</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faClock} />
+              <p className="!text-inherit !text-[15px] font-normal">Recent</p>
             </Link>
             <Link
               className={
-                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
-                isPageActive("/chat", pathname)
+                mobileLinkClassName + isPageActive("/chat", pathname)
               }
               to="/chat"
             >
-              <FontAwesomeIcon className="mr-2" icon={faComments} />
-              <p className="!text-inherit">Inbox</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faComments} />
+              <p className="!text-inherit !text-[15px] font-normal flex-1">Inbox</p>
 
               {Boolean(unreadConversationsCount) && (
-                <p className="text-sm bg-danger text-on-accent fill-on-accent ml-1 p-1 rounded">
+                <p className="text-xs bg-danger text-on-accent fill-on-accent min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
                   {unreadConversationsCount}
                 </p>
               )}
@@ -381,60 +381,63 @@ function Header() {
 
             <Link
               className={
-                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
-                isPageActive("/chat-with-strangers", pathname)
+                mobileLinkClassName + isPageActive("/chat-with-strangers", pathname)
               }
               to="/chat-with-strangers"
             >
-              <FontAwesomeIcon className="mr-2" icon={faComments} />
-              <p className="!text-inherit">
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faComments} />
+              <p className="!text-inherit !text-[15px] font-normal">
                 {"Talk on Video" + (waitingCount > 0 ? ` (${waitingCount})` : "")}
               </p>
             </Link>
             <Link
               className={
-                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                isPageActive("/rewards", pathname)
+                mobileLinkClassName + isPageActive("/rewards", pathname)
               }
               to="/rewards"
             >
-              <FontAwesomeIcon className="mr-2" icon={faStar} />
-              <p className="!text-inherit">Rewards</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faStar} />
+              <p className="!text-inherit !text-[15px] font-normal">Rewards</p>
             </Link>
             <Link
               className={
-                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
-                isPageActive("/quote-contest", pathname)
+                mobileLinkClassName + isPageActive("/quote-contest", pathname)
               }
               to="/quote-contest"
             >
-              <FontAwesomeIcon className="mr-2" icon={faQuoteLeft} />
-              <p className="!text-inherit">Feel Good Quote Contest</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faQuoteLeft} />
+              <p className="!text-inherit !text-[15px] font-normal">Feel Good Quote Contest</p>
             </Link>
             <Link
               className={
-                "cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent flex items-center justify-center relative " +
-                isPageActive("/feel-good-quotes-month", pathname)
+                mobileLinkClassName + isPageActive("/feel-good-quotes-month", pathname)
               }
               to="/feel-good-quotes-month"
             >
-              <FontAwesomeIcon className="mr-2" icon={faFaceSmile} />
-              <p className="!text-inherit">Feel Good Quotes</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faFaceSmile} />
+              <p className="!text-inherit !text-[15px] font-normal">Feel Good Quotes</p>
             </Link>
-
             <Link
               className={
-                "flex items-center justify-center cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent " +
-                isPageActive("/site-info", pathname)
+                mobileLinkClassName + isPageActive("/rules", pathname)
+              }
+              to="/rules"
+            >
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faHandsPraying} />
+              <p className="!text-inherit !text-[15px] font-normal">Rules</p>
+            </Link>
+            <Link
+              className={
+                mobileLinkClassName + isPageActive("/site-info", pathname)
               }
               to="/site-info"
             >
-              <FontAwesomeIcon className="mr-2" icon={faInfo} />
-              <p className="!text-inherit">About</p>
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faInfo} />
+              <p className="!text-inherit !text-[15px] font-normal">About</p>
             </Link>
           </Space>
           {!authLoading && !user && (
-            <Space>
+            <Space className="px-3 py-2">
               <Button onClick={() => setStarterModal("login")}>Login</Button>
 
               <Button onClick={() => setStarterModal("signUp")} type="primary">

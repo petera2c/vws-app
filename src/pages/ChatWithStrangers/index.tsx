@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Alert, message } from "antd";
+import { Alert, Button, message } from "antd";
 
 import { faHandshakeAngle } from "@fortawesome/free-solid-svg-icons";
 import { faPersonWalkingArrowRight } from "@fortawesome/free-solid-svg-icons";
@@ -317,17 +317,13 @@ function ChatWithStrangersPage() {
             </Container>
             <Container className="w-full items-center justify-center gap-2 flex-wrap">
               {!inSession && callStatus !== "banned" && (
-                <button
-                  className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent py-2 px-8 rounded"
-                  onClick={startCall}
-                >
+                <Button onClick={startCall} type="primary">
                   <FontAwesomeIcon className="mr-2" icon={faHandshakeAngle} />
                   Start
-                </button>
+                </Button>
               )}
               {inSession && (
-                <button
-                  className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent py-2 px-8 rounded"
+                <Button
                   onClick={() => {
                     closePeer();
                     pendingSignalsRef.current = [];
@@ -338,31 +334,25 @@ function ChatWithStrangersPage() {
                 >
                   <FontAwesomeIcon className="mr-2" icon={faForward} />
                   Next
-                </button>
+                </Button>
               )}
               {inSession && (
-                <button
-                  className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent py-2 px-8 rounded"
-                  onClick={stopCall}
-                >
+                <Button onClick={stopCall}>
                   <FontAwesomeIcon
                     className="mr-2"
                     icon={faPersonWalkingArrowRight}
                   />
                   Stop
-                </button>
+                </Button>
               )}
               {callStatus === "inCall" && (
-                <button
-                  className="flex items-center justify-center cursor-pointer text-danger border border-danger bg-surface hover:text-on-accent hover:bg-danger py-2 px-8 rounded"
-                  onClick={() => setReportModal(true)}
-                >
+                <Button danger onClick={() => setReportModal(true)}>
                   <FontAwesomeIcon
                     className="mr-2"
                     icon={faTriangleExclamation}
                   />
                   Report
-                </button>
+                </Button>
               )}
             </Container>
             {callStatus === "inCall" && (

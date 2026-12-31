@@ -165,16 +165,17 @@ function CounterDisplay({
 }) {
   return (
     <Space className="w-full" direction="vertical">
-      <Space align="center">
-        <h4>
+      <Space align="center" className="w-full">
+        <h4 className="shrink-0">
           {counter}/{getNextMilestone(counter, size)}
         </h4>
         <Tooltip placement="bottom" title={tooltip}>
-          <h6 className="!text-accent !fill-accent">{title}</h6>
+          <h6 className="truncate">{title}</h6>
         </Tooltip>
       </Space>
       <Progress
         percent={Math.floor((counter / getNextMilestone(counter, size)) * 100)}
+        showInfo={false}
         strokeColor="var(--accent)"
       />
       <Tooltip

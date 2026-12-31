@@ -199,7 +199,6 @@ function Header() {
             {!authLoading && !user && (
               <Button
                 onClick={() => setActiveModal("signUp")}
-                size="large"
                 type="primary"
               >
                 Sign Up

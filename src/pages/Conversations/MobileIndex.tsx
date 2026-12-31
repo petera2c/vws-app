@@ -75,7 +75,7 @@ function MobileConversations() {
   return (
     <Page className="bg-page p-4">
       <Container
-        className="flex-1 flex-col overflow-auto bg-surface p-4 rounded"
+        className="flex-1 flex-col overflow-auto bg-surface p-4 rounded-lg"
         style={{ display: activeConversation ? "none" : "flex" }}
       >
         {conversations.length === 0 && (

@@ -162,7 +162,7 @@ function Chat({
   ]);
 
   return (
-    <Container className="flex-col flex-1 w-full items-center justify-center overflow-hidden rounded">
+    <Container className="flex-col flex-1 w-full items-center justify-center overflow-hidden rounded-lg">
       <Container className="justify-between w-full border-b border-line [&.active]:border-accent p-4">
         <Container
           className={
@@ -181,7 +181,9 @@ function Chat({
                 <Container
                   className="relative"
                   key={userBasicInfo.id}
-                  style={{ transform: "translateX(" + index * -28 + "px)" }}
+                  style={{
+                    marginLeft: index === 0 ? 0 : -8,
+                  }}
                 >
                   <MakeAvatar
                     displayName={userBasicInfo.displayName}
@@ -306,6 +308,7 @@ function Chat({
             {activeChatUserBasicInfos && activeChatUserBasicInfos[0] && (
               <MakeAvatar
                 displayName={activeChatUserBasicInfos[0].displayName}
+                size="small"
                 userBasicInfo={activeChatUserBasicInfos[0]}
               />
             )}
@@ -339,7 +342,7 @@ function Chat({
         >
           <textarea
             autoFocus
-            className="grow overflow-auto h-full outline-none resize-none border-none rounded-b-lg text-[13pt] py-2 px-4 light-scrollbar"
+            className="grow overflow-auto h-full outline-none resize-none border-none rounded-b-lg py-2 px-4 light-scrollbar"
             onChange={(event) => {
               if (event.target.value === "\n") return;
               setMessageString(event.target.value);
@@ -382,10 +385,8 @@ function Chat({
             }}
             top
           />
-          <button
-            className={
-              "flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent " + (isMobileOrTablet ? "px-2 py-1" : "px-8 py-2 rounded")
-            }
+          <Button
+            type="primary"
             onClick={() => {
               if (!messageString) return;
               setConversationIsTyping(activeConversation.id, true, userID);
@@ -395,7 +396,7 @@ function Chat({
             }}
           >
             Send
-          </button>
+          </Button>
         </Container>
       </Container>
     </Container>

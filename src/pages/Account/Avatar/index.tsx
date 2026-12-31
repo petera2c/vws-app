@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import loadable from "@loadable/component";
+import { Button } from "antd";
 
 import { faScissors } from "@fortawesome/free-solid-svg-icons";
 import { faEye } from "@fortawesome/free-solid-svg-icons";
@@ -43,7 +44,7 @@ import {
 } from "./util";
 
 const Avatar = loadable(() => import("@gamepark/avataaars"), {
-  fallback: <div style={{ width: "100px", height: "100px" }} />,
+  fallback: <div className="size-20" />,
 });
 
 function AvatarSection() {
@@ -209,14 +210,14 @@ function AvatarSection() {
               eyebrowType={toEyebrowType(avatar.eyebrowType)}
               mouthType={toMouthType(avatar.mouthType)}
               skinColor={avatar.skinColor}
-              style={{ width: "100px", height: "100px" }}
+              className="size-20"
             />
-            <button
-              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent px-4 py-2 rounded"
+            <Button
               onClick={() => saveAvatar(avatar, setUserBasicInfo, user?.uid)}
+              type="primary"
             >
               Save Avatar
-            </button>
+            </Button>
           </Container>
         </Container>
         <SubscribeColumn />

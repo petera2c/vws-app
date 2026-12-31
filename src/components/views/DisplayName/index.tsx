@@ -62,7 +62,7 @@ function DisplayName({
               <h5 className="cursor-pointer hover:underline truncate font-normal text-secondary">
                 {capitolizedDisplayName}
               </h5>
-              {isUserOnline === "online" && <div className="shrink-0 size-4 rounded-full bg-online" />}
+              {isUserOnline === "online" && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
             </Container>
           )}
         </Link>
@@ -115,7 +115,7 @@ function DisplayName({
               >
                 {capitolizedDisplayName}
               </h5>
-              {isUserOnline && <div className="shrink-0 size-4 rounded-full bg-online" />}
+              {isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
               {userBasicInfo && (
                 <KarmaBadge
                   noOnClick={noBadgeOnClick}

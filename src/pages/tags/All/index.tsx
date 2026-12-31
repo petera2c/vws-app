@@ -45,10 +45,10 @@ function AllTags() {
 function Tag({ tag }: { tag: VentTag }) {
   return (
     <Link
-      className="cursor-pointer text-secondary hover:text-accent flex-col items-center justify-center bg-surface rounded-lg gap-2 p-8"
+      className="cursor-pointer text-secondary hover:text-accent flex-col items-center justify-center bg-surface rounded-lg gap-2 p-4"
       to={`/tags/${tag.id}`}
     >
-      <h2 className="!text-inherit text-center">{tag.display}</h2>
+      <h5 className="!text-inherit text-center">{tag.display}</h5>
       <p className="!text-inherit text-center">{tag.uses ? tag.uses : 0}</p>
     </Link>
   );

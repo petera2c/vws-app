@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import loadable from "@loadable/component";
 import TextArea from "react-textarea-autosize";
-import { message, Space, Tooltip } from "antd";
+import { Button, message, Space, Tooltip } from "antd";
 
 import { faCircleQuestion } from "@fortawesome/free-solid-svg-icons";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -155,10 +155,10 @@ function NewVentComponent({
       }}
     >
       <Container
-        className={"flex-col rounded " + (isMinified ? "p-4 gap-2" : "p-8 gap-4")}
+        className={"flex-col rounded " + (isMinified ? "p-4 gap-2" : "p-4 gap-4")}
       >
         {!miniVersion && (
-          <Container className="flex-col flex-1 items-center min-h-[72px]">
+          <Container className="flex-col flex-1 items-center">
             {quote && (
               <>
                 <h1 className="text-[22px] italic text-center">"{quote.value}"</h1>
@@ -312,8 +312,8 @@ function NewVentComponent({
         {!isMinified && (
           <Container className="justify-end">
             {!saving && (
-              <button
-                className="bg-accent text-on-accent fill-on-accent px-16 py-2 rounded"
+              <Button
+                type="primary"
                 onClick={async () => {
                   if (postingDisableFunction) return postingDisableFunction();
 
@@ -352,12 +352,12 @@ function NewVentComponent({
                 }}
               >
                 Submit
-              </button>
+              </Button>
             )}
           </Container>
         )}
         {isMinified && (
-          <Container className="flex-1 items-center justify-center min-h-[72px]">
+          <Container className="flex-1 items-center justify-center">
             {quote && (
               <>
                 <Container className="flex-col flex-1 items-center">
