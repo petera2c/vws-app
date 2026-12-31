@@ -1,6 +1,5 @@
 import {
   getLanding,
-  homepageFaqs,
   landingPages,
   postVentFaqs,
   type FaqItem,
@@ -42,12 +41,8 @@ const pageSeoByPath: Record<string, PageSeo> = {
     title: "Vent to Strangers Online | Vent With Strangers",
     description:
       "Vent to strangers online, read other people's vents, and get supportive comments. Vent With Strangers is a community for people who need someone to listen.",
-    heading: "Vent to Strangers",
-    faqs: homepageFaqs,
-    body: [
-      "Sometimes the easiest person to tell is someone who does not know you. Vent to strangers here by posting what you are going through, reading other people's vents, and leaving a supportive comment when you can.",
-      "You can read without an account. To post or comment, sign in and verify your email. Turn on Anonymous if you do not want your username shown. Adults 18 and older can also talk on video if they want a live conversation. This is not an adult site.",
-    ],
+    heading: "Vent With Strangers",
+    body: [],
   },
   "/chat-with-strangers": {
     title: "Talk With Strangers on Video | 18+ Conversation Chat",

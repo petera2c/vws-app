@@ -285,29 +285,6 @@ export const landingByPath: Record<string, LandingContent> = Object.fromEntries(
 
 export const getLanding = (pathname: string) => landingByPath[pathname] || null;
 
-export const homepageFaqs: FaqItem[] = [
-  {
-    question: "What does it mean to vent to strangers?",
-    answer:
-      "It means telling people who do not know you what you are going through. On Vent With Strangers, you can post a vent, read other people's vents, and get supportive comments.",
-  },
-  {
-    question: "Can I vent to a stranger without showing my name?",
-    answer:
-      "Yes. Create an account, turn on Anonymous in the header, and then post. Other people will see the vent without your username. The post itself is still public.",
-  },
-  {
-    question: "Do I have to talk on video to vent to strangers online?",
-    answer:
-      "No. Writing a vent and reading comments is the main way people use the site. Video chat is a separate option for adults 18 and older who want a live conversation.",
-  },
-    {
-      question: "Is this a crisis service?",
-      answer:
-        "No. Vent With Strangers is a community, not an emergency service.",
-    },
-];
-
 export const postVentFaqs: FaqItem[] = [
   {
     question: "How do I post a vent?",

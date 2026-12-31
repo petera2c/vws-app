@@ -1,6 +1,5 @@
 import {
   crisisNote,
-  homepageFaqs,
   type FaqItem,
   type LandingContent,
   type LandingLink,
@@ -87,21 +86,6 @@ export const renderLandingHtml = (landing: LandingContent) => {
     relatedHtml(landing.related)
   );
 };
-
-export const homepageIntroHtml = (heading: string, intro: string[]) =>
-  "<h1>" +
-  escapeHtml(heading) +
-  "</h1>" +
-  intro.map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>").join("") +
-  ctaHtml([
-    { href: "/vent-to-strangers", label: "Post a vent" },
-    { href: "/recent", label: "Read recent vents" },
-    { href: "/vent-chat", label: "Vent chat online" },
-    { href: "/vent-anonymously", label: "Vent anonymously" },
-    { href: "/venting-websites", label: "Venting websites guide" },
-  ]) +
-  faqHtml(homepageFaqs) +
-  crisisHtml();
 
 export const postVentIntroHtml = (heading: string, intro: string[], faqs: FaqItem[]) =>
   "<h1>" +

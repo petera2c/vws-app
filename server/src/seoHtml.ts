@@ -11,7 +11,6 @@ import {
 } from "../../src/seo/pages";
 import { notFoundSeo, renderIndexHtml } from "../../src/seo/html";
 import { isIndexableVent, isTestVent } from "../../src/seo/quality";
-import { homepageIntroHtml } from "../../src/seo/renderLanding";
 import { parseVentPath, ventPath } from "../../src/seo/slug";
 
 export { renderIndexHtml };
@@ -209,9 +208,7 @@ const feedSeo = async (pathname: string, base: PageSeo): Promise<PageSeo> => {
   const listHtml = ventItemsHtml(vents);
   const contentHtml =
     pathname === "/"
-      ? homepageIntroHtml(base.heading, base.body) +
-        "<h2>Recent vents</h2>" +
-        listHtml
+      ? listHtml
       : ventListHtml(vents, base.heading, base.body[0] || base.description);
   return {
     ...base,

@@ -12,7 +12,6 @@ import {
 import {
   faqHtml,
   faqJsonLd,
-  homepageIntroHtml,
   postVentIntroHtml,
   renderLandingHtml,
 } from "./renderLanding";
@@ -21,7 +20,7 @@ const defaultMainHtml = (seo: PageSeo, pathname: string) => {
   const page = normalizePath(seo.canonicalPath || pathname);
   const landing = getLanding(page);
   if (landing) return renderLandingHtml(landing);
-  if (page === "/") return homepageIntroHtml(seo.heading, seo.body);
+  if (page === "/") return "";
   if (page === "/vent-to-strangers")
     return postVentIntroHtml(seo.heading, seo.body, seo.faqs || postVentFaqs);
   const paragraphs = seo.body
