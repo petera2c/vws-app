@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
 import TextArea from "react-textarea-autosize";
-import { Button, Dropdown, Modal, Space, Tabs, message } from "antd";
+import { Button, Dropdown, Modal, Space, message } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -19,6 +19,7 @@ import { faUserLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../../components/Comment";
+import Tabs from "../../components/Tabs";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";

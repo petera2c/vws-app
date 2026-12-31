@@ -2,9 +2,10 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Cookies from "universal-cookie";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { Button, Space, Tabs } from "antd";
+import { Button, Space } from "antd";
 
 import Container from "../../components/containers/Container";
+import Tabs from "../../components/Tabs";
 import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import NewVentComponent from "../../components/NewVent";
@@ -102,7 +103,7 @@ function VentsPage() {
           )}
           <NewVentComponent miniVersion />
 
-          <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">
+          <Container className="w-full overflow-hidden bg-surface rounded-lg">
             <Tabs
               activeKey={getFeedTabKey(whatPage)}
               items={[
@@ -126,7 +127,7 @@ function VentsPage() {
           {(whatPage === "trending" ||
             whatPage === "trending-week" ||
             whatPage === "trending-month") && (
-            <Container className="w-full items-center justify-center bg-surface rounded-lg gap-4 p-4">
+            <Container className="w-full overflow-hidden bg-surface rounded-lg">
               <Tabs
                 activeKey={whatPage}
                 items={[
