@@ -73,8 +73,11 @@ const seoHtml: Plugin = {
   },
 };
 
+const plugins = [react(), tailwindcss(), addCreateRoot];
+if (process.env.STORYBOOK !== "true") plugins.push(seoHtml);
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), addCreateRoot, seoHtml],
+  plugins,
   resolve: {
     dedupe: ["react", "react-dom"],
   },

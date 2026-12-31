@@ -27,3 +27,6 @@ database-debug.log
 firestore-debug.log
 pubsub-debug.log
 firebase-debug.log
+
+*storybook.log
+storybook-static
