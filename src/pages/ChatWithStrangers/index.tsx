@@ -1,17 +1,11 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Alert, Button } from "antd";
 import { message } from "../../antdMessage";
 
-import { faHandshakeAngle } from "@fortawesome/free-solid-svg-icons";
-import { faPersonWalkingArrowRight } from "@fortawesome/free-solid-svg-icons";
-import { faForward } from "@fortawesome/free-solid-svg-icons";
-import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
-import Container from "../../components/containers/Container";
-import Page from "../../components/containers/Page";
+import ChatWithStrangersLayout from "./ChatWithStrangersLayout";
 import ReportModal from "../../components/modals/Report";
 import StarterModal from "../../components/modals/Starter";
+
+import type { CallStatus } from "./ChatWithStrangersLayout";
 
 import { UserContext } from "../../context";
 import { getSocket } from "../../config/api";
@@ -34,8 +28,6 @@ import {
   stopStream,
   type VideoChatMessage,
 } from "./util";
-
-type CallStatus = "idle" | "waiting" | "inCall" | "partnerLeft" | "banned";
 
 function ChatWithStrangersPage() {
   const isMounted = useIsMounted();
@@ -62,12 +54,23 @@ function ChatWithStrangersPage() {
   const [reportModal, setReportModal] = useState(false);
   const [starterModal, setStarterModal] = useState<boolean | string>();
   const [waitingCount, setWaitingCount] = useState(0);
+  const callStatusRef = useRef(callStatus);
+  callStatusRef.current = callStatus;
 
   const closePeer = () => {
-    peerRef.current?.close();
+    const peer = peerRef.current;
     peerRef.current = null;
+    peer?.close();
     pendingCandidatesRef.current = [];
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
+  };
+
+  const handlePartnerLeft = () => {
+    if (!isMounted()) return;
+    if (callStatusRef.current !== "inCall") return;
+    closePeer();
+    pendingSignalsRef.current = [];
+    setCallStatus("partnerLeft");
   };
 
   const attachLocalStream = (stream: MediaStream) => {
@@ -91,6 +94,14 @@ function ChatWithStrangersPage() {
     };
     peer.ontrack = (event) => {
       if (remoteVideoRef.current) remoteVideoRef.current.srcObject = event.streams[0];
+    };
+    peer.onconnectionstatechange = () => {
+      if (peerRef.current !== peer) return;
+      if (
+        peer.connectionState === "failed" ||
+        peer.connectionState === "disconnected"
+      )
+        handlePartnerLeft();
     };
 
     if (isOfferer) {
@@ -216,10 +227,16 @@ function ChatWithStrangersPage() {
       ]);
     };
     const onPartnerLeft = () => {
+      handlePartnerLeft();
+    };
+    const onDisconnect = () => {
       if (!isMounted()) return;
-      closePeer();
-      pendingSignalsRef.current = [];
-      setCallStatus("partnerLeft");
+      if (
+        callStatusRef.current !== "waiting" &&
+        callStatusRef.current !== "inCall"
+      )
+        return;
+      stopCall();
     };
     const onBanned = () => {
       if (!isMounted()) return;
@@ -248,6 +265,7 @@ function ChatWithStrangersPage() {
     socket.on("video:banned", onBanned);
     socket.on("video:error", onError);
     socket.on("video:reported", onReported);
+    socket.on("disconnect", onDisconnect);
 
     return () => {
       socket.off("video:waiting", onWaitingCount);
@@ -259,6 +277,7 @@ function ChatWithStrangersPage() {
       socket.off("video:banned", onBanned);
       socket.off("video:error", onError);
       socket.off("video:reported", onReported);
+      socket.off("disconnect", onDisconnect);
       leaveVideoChat();
       closePeer();
       pendingSignalsRef.current = [];
@@ -267,142 +286,37 @@ function ChatWithStrangersPage() {
     };
   }, [isMounted]);
 
-  let statusText = "Press start to meet a stranger";
-  if (callStatus === "waiting") statusText = "Looking for a stranger";
-  if (callStatus === "inCall") statusText = "You are chatting with a stranger";
-  if (callStatus === "partnerLeft") statusText = "Stranger disconnected";
-  if (callStatus === "banned") statusText = "This account is banned";
-  if (waitingCount > 0 && callStatus === "idle")
-    statusText = waitingCount + " waiting to video chat";
-
-  const inSession = callStatus === "waiting" || callStatus === "inCall";
+  const sendChat = () => {
+    const text = chatInput.trim();
+    if (!text) return;
+    sendVideoChat(text);
+    setChatMessages((messages) => [...messages, { fromSelf: true, text }]);
+    setChatInput("");
+  };
 
   return (
-    <Page className="p-4">
-      <Container className="w-full min-w-0">
-        <Container className="flex-col flex-1 min-w-0 items-center justify-center gap-4">
-          <Container className="relative w-full max-w-[960px] basis-auto flex-col items-center bg-surface rounded-lg p-4 gap-4">
-            <h1 className="text-center">Talk With Strangers on Video</h1>
-            <p className="text-center">
-              18+ video chat for lonely people who want a conversation. This is
-              not an adult site. Nudity and sexual behavior are banned.
-            </p>
-            {callStatus === "banned" && (
-              <Alert title={statusText} showIcon type="error" />
-            )}
-            {callStatus === "partnerLeft" && (
-              <Alert title={statusText} showIcon type="info" />
-            )}
-            {callStatus !== "banned" && callStatus !== "partnerLeft" && (
-              <p className="text-center">{statusText}</p>
-            )}
-            <Container
-              className={
-                "w-full gap-4 " +
-                (isMobileOrTablet ? "flex-col" : "flex-row")
-              }
-            >
-              <video
-                autoPlay
-                className="w-full bg-page rounded-lg"
-                muted
-                playsInline
-                ref={localVideoRef}
-              />
-              <video
-                autoPlay
-                className="w-full bg-page rounded-lg"
-                playsInline
-                ref={remoteVideoRef}
-              />
-            </Container>
-            <Container className="w-full items-center justify-center gap-2 flex-wrap">
-              {!inSession && callStatus !== "banned" && (
-                <Button onClick={startCall} type="primary">
-                  <FontAwesomeIcon className="mr-2" icon={faHandshakeAngle} />
-                  Start
-                </Button>
-              )}
-              {inSession && (
-                <Button
-                  onClick={() => {
-                    closePeer();
-                    pendingSignalsRef.current = [];
-                    setChatMessages([]);
-                    setCallStatus("waiting");
-                    nextVideoChat();
-                  }}
-                >
-                  <FontAwesomeIcon className="mr-2" icon={faForward} />
-                  Next
-                </Button>
-              )}
-              {inSession && (
-                <Button onClick={stopCall}>
-                  <FontAwesomeIcon
-                    className="mr-2"
-                    icon={faPersonWalkingArrowRight}
-                  />
-                  Stop
-                </Button>
-              )}
-              {callStatus === "inCall" && (
-                <Button danger onClick={() => setReportModal(true)}>
-                  <FontAwesomeIcon
-                    className="mr-2"
-                    icon={faTriangleExclamation}
-                  />
-                  Report
-                </Button>
-              )}
-            </Container>
-            {callStatus === "inCall" && (
-              <Container className="w-full flex-col gap-2">
-                <Container className="w-full flex-col bg-page rounded-lg p-3 min-h-[120px] max-h-[180px] overflow-auto">
-                  {chatMessages.map((chatMessage, index) => (
-                    <p
-                      className={
-                        chatMessage.fromSelf ? "text-accent" : "text-primary"
-                      }
-                      key={index}
-                    >
-                      {chatMessage.text}
-                    </p>
-                  ))}
-                </Container>
-                <form
-                  className="w-full gap-2 flex"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const text = chatInput.trim();
-                    if (!text) return;
-                    sendVideoChat(text);
-                    setChatMessages((messages) => [
-                      ...messages,
-                      { fromSelf: true, text },
-                    ]);
-                    setChatInput("");
-                  }}
-                >
-                  <label className="sr-only" htmlFor="video-chat-message">
-                    Message
-                  </label>
-                  <input
-                    className="flex-1 border border-line rounded-lg px-3 py-2 bg-surface text-primary"
-                    id="video-chat-message"
-                    onChange={(event) => setChatInput(event.target.value)}
-                    placeholder="Type a message"
-                    value={chatInput}
-                  />
-                  <Button htmlType="submit" type="primary">
-                    Send
-                  </Button>
-                </form>
-              </Container>
-            )}
-          </Container>
-        </Container>
-      </Container>
+    <>
+      <ChatWithStrangersLayout
+        callStatus={callStatus}
+        chatInput={chatInput}
+        chatMessages={chatMessages}
+        isMobileOrTablet={isMobileOrTablet}
+        localVideoRef={localVideoRef}
+        onChatInput={setChatInput}
+        onNext={() => {
+          closePeer();
+          pendingSignalsRef.current = [];
+          setChatMessages([]);
+          setCallStatus("waiting");
+          nextVideoChat();
+        }}
+        onReport={() => setReportModal(true)}
+        onSendChat={sendChat}
+        onStart={startCall}
+        onStop={stopCall}
+        remoteVideoRef={remoteVideoRef}
+        waitingCount={waitingCount}
+      />
       {starterModal && (
         <StarterModal
           activeModal={starterModal}
@@ -417,7 +331,7 @@ function ChatWithStrangersPage() {
           }}
         />
       )}
-    </Page>
+    </>
   );
 }
 
