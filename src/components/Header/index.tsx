@@ -109,7 +109,7 @@ function Header() {
           </Container>
 
           <form
-            className="flex flex-1 items-center min-w-0 bg-surface-muted py-1 px-2 rounded gap-2"
+            className="flex flex-1 items-center min-w-0 max-w-[500px] bg-surface-muted py-1 px-2 rounded gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               if (ventSearchString) navigate(searchHref(ventSearchString));
@@ -135,7 +135,7 @@ function Header() {
               value={ventSearchString}
             />
           </form>
-          <Link to="/vent-to-strangers">
+          <Link className="ml-auto" to="/vent-to-strangers">
             <Button type="primary">
               Post a Vent
             </Button>
