@@ -214,7 +214,7 @@ function Header() {
               />
               {notificationCounter > 0 && !showNotificationDropdown && (
                 <p
-                  className="text-xs bg-danger text-on-accent fill-on-accent min-w-4 h-4 px-1 rounded-full"
+                  className="text-xs bg-danger text-on-accent fill-on-accent w-4 h-4 rounded-full items-center justify-center flex"
                   style={{
                     position: "absolute",
                     top: "-6px",
