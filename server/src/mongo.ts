@@ -50,6 +50,7 @@ const ensureIndexes = async (database: Db) => {
     database.collection("comment_likes").createIndex({ commentID: 1, liked: 1 }),
     database.collection("quote_likes").createIndex({ quoteID: 1, liked: 1 }),
     database.collection("status").createIndex({ state: 1 }),
+    database.collection("status").createIndex({ state: 1, index: -1 }),
     database.collection("feed").createIndex({ feedUserID: 1, server_timestamp: 1 }),
     database.collection("following").createIndex({ userID: 1 }),
     database.collection("followers").createIndex({ userID: 1 }),

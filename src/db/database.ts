@@ -64,11 +64,33 @@ const notifyLocalPath = (path: string) => {
   }
 };
 
+const pendingPathGets = new Map<string, Promise<unknown>>();
+
+const loadPathValue = (path: string) => {
+  const pending = pendingPathGets.get(path);
+  if (pending) return pending;
+  const request = apiPost<{ value: unknown }>("/api/rtdb/get", { path }).then(
+    (result) => {
+      rememberPath(path, result.value);
+      return result.value;
+    }
+  );
+  pendingPathGets.set(path, request);
+  request.then(
+    () => {
+      pendingPathGets.delete(path);
+    },
+    () => {
+      pendingPathGets.delete(path);
+    }
+  );
+  return request;
+};
+
 export const get = async (reference: DatabaseReference | QueryRef) => {
   const path = reference.path;
-  const result = await apiPost<{ value: unknown }>("/api/rtdb/get", { path });
-  rememberPath(path, result.value);
-  let value = overlayPendingPath(path, result.value);
+  const loaded = await loadPathValue(path);
+  let value = overlayPendingPath(path, loaded);
   if ("filters" in reference && isRecord(value)) {
     value = applyQuery(value, reference);
   }

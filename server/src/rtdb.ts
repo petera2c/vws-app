@@ -4,6 +4,8 @@ import type { DocData } from "./types";
 
 const splitPath = (path: string) => path.split("/").filter(Boolean);
 
+const ONLINE_WINDOW_MS = 8 * 60 * 60 * 1000;
+
 export const readPath = async (path: string): Promise<unknown> => {
   const parts = splitPath(path);
   if (parts.length === 0) return null;
@@ -11,7 +13,13 @@ export const readPath = async (path: string): Promise<unknown> => {
 
   if (root === "status") {
     if (rest.length === 0) {
-      const docs = await getDb().collection("status").find({}).toArray();
+      const docs = await getDb()
+        .collection("status")
+        .find({
+          state: "online",
+          index: { $gte: Date.now() - ONLINE_WINDOW_MS },
+        })
+        .toArray();
       const value: Record<string, unknown> = {};
       for (const doc of docs) {
         const { _id, ...data } = doc;
