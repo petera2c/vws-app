@@ -370,7 +370,6 @@ function Vent({
 
               {(!user || (user && user.uid !== vent.userID && author.id)) && (
                 <MessageUserButton
-                  displayName={author.displayName}
                   onBlocked={() => {
                     if (signUpProgressFunction) {
                       signUpProgressFunction();

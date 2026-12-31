@@ -6,12 +6,10 @@ import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { startConversation } from "../../Vent/util";
-import { capitolizeFirstChar } from "../../../util";
 import type { User } from "../../../auth";
 
 type MessageUserButtonProps = {
   className?: string;
-  displayName?: string;
   onBlocked?: () => boolean;
   user?: User;
   userID?: string;
@@ -19,7 +17,6 @@ type MessageUserButtonProps = {
 
 function MessageUserButton({
   className,
-  displayName,
   onBlocked,
   user,
   userID,
@@ -36,9 +33,7 @@ function MessageUserButton({
       }}
     >
       <FontAwesomeIcon className="mr-2" icon={faComments} />
-      {displayName
-        ? "Message " + capitolizeFirstChar(displayName)
-        : "Message"}
+      Message
     </Button>
   );
 }

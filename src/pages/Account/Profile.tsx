@@ -318,7 +318,6 @@ function ProfileSection() {
                 (user ? search !== user.uid : true) && (
                   <Container className="w-full flex-wrap items-center justify-between gap-2">
                     <MessageUserButton
-                      displayName={userBasicInfo.displayName}
                       onBlocked={() => {
                         const signUpProgressFunction =
                           userSignUpProgressFunction(setStarterModal, user);
@@ -352,8 +351,7 @@ function ProfileSection() {
                         className="mr-2"
                         icon={faMeteor}
                       />
-                      {isFollowing ? "Unfollow" : "Follow"}{" "}
-                      {capitolizeFirstChar(userBasicInfo.displayName)}
+                      {isFollowing ? "Unfollow" : "Follow"}
                     </Button>
                   </Container>
                 )}
