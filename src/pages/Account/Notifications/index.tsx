@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Button } from "antd";
-
 import Container from "../../../components/containers/Container";
+import LoadMoreButton from "../../../components/LoadMoreButton";
 import NotificationList from "../../../components/NotificationList";
 import Page from "../../../components/containers/Page";
 
@@ -77,7 +76,7 @@ function NotificationsPage() {
           <NotificationList notifications={notifications} />
         </Container>
         {canShowLoadMore && notifications && notifications.length > 0 && (
-          <Button
+          <LoadMoreButton
             onClick={() =>
               getNotifications(
                 isMounted,
@@ -88,11 +87,9 @@ function NotificationsPage() {
                 user
               )
             }
-            size="large"
-            type="primary"
           >
             Load More
-          </Button>
+          </LoadMoreButton>
         )}
       </Container>
     </Page>

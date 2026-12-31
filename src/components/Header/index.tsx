@@ -1,21 +1,17 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
-import { hasAuthToken, sendEmailVerification } from "../../auth";
-import { Alert, Button, Dropdown } from "antd";
-import { message } from "../../antdMessage";
+import { hasAuthToken } from "../../auth";
+import { Button, Dropdown } from "antd";
 
 import { faBell } from "@fortawesome/free-solid-svg-icons";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { ThemeContext, UserContext } from "../../context";
 import {
-  readErrorMessage,
   readSearchParam,
-  searchHref,
   signOut2,
   useIsMounted,
 } from "../../util";
@@ -29,7 +25,10 @@ import {
 import AnonymousSwitch from "./AnonymousSwitch";
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
+import NotificationBadge from "./NotificationBadge";
 import NotificationList from "../NotificationList";
+import SearchForm from "./SearchForm";
+import VerifyEmailAlert from "./VerifyEmailAlert";
 
 function Header() {
   const isMounted = useIsMounted();
@@ -111,33 +110,13 @@ function Header() {
             </Link>
           </Container>
 
-          <form
+          <SearchForm
+            autoFocus={pathname.substring(0, 7) === "/search"}
             className="flex flex-1 items-center min-w-0 max-w-[500px] ml-auto bg-surface-muted py-1 px-2 rounded gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (ventSearchString) navigate(searchHref(ventSearchString));
-            }}
-          >
-            <label className="sr-only" htmlFor="header-search">
-              Search
-            </label>
-            <button
-              aria-label="Search"
-              className="text-muted bg-transparent border-0 p-0"
-              type="submit"
-            >
-              <FontAwesomeIcon icon={faMagnifyingGlass} />
-            </button>
-            <input
-              autoFocus={pathname.substring(0, 7) === "/search"}
-              className="w-full min-w-0 bg-surface-muted rounded !border-0"
-              id="header-search"
-              onChange={(event) => setVentSearchString(event.target.value)}
-              placeholder="Search"
-              type="search"
-              value={ventSearchString}
-            />
-          </form>
+            id="header-search"
+            setVentSearchString={setVentSearchString}
+            ventSearchString={ventSearchString}
+          />
           <Link to="/vent-to-strangers">
             <Button type="primary">
               Post a Vent
@@ -254,18 +233,7 @@ function Header() {
                 >
                   <Button aria-label="Notifications" className="relative" type="text">
                     <FontAwesomeIcon className="!text-accent !fill-accent text-xl" icon={faBell} />
-                    {notificationCounter > 0 && (
-                      <p
-                        className="text-xs bg-danger text-on-accent fill-on-accent w-4 h-4 rounded-full items-center justify-center flex"
-                        style={{
-                          position: "absolute",
-                          top: "-6px",
-                          right: "-8px",
-                        }}
-                      >
-                        {notificationCounter}
-                      </p>
-                    )}
+                    <NotificationBadge count={notificationCounter} />
                   </Button>
                 </Dropdown>
               </Container>
@@ -292,30 +260,7 @@ function Header() {
           </Container>
         )}
       </Container>
-      {user && !user.emailVerified && (
-        <Alert
-          action={
-            <Button
-              size="small"
-              onClick={() => {
-                user.reload();
-                sendEmailVerification(user)
-                  .then(() => {
-                    message.success("Verification email sent");
-                  })
-                  .catch((error) => {
-                    message.error(readErrorMessage(error));
-                  });
-              }}
-            >
-              Re-send verification link
-            </Button>
-          }
-          title="Please verify your email address!"
-          showIcon
-          type="warning"
-        />
-      )}
+      {user && !user.emailVerified && <VerifyEmailAlert user={user} />}
     </header>
   );
 }

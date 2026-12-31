@@ -8,6 +8,7 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
+import LoadMoreButton from "../../components/LoadMoreButton";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import SavedNotice from "../../components/SavedNotice";
@@ -236,7 +237,7 @@ function SettingsSection() {
               />
             ))}
             {canLoadMore && blockedUsers.length > 0 && (
-              <Button
+              <LoadMoreButton
                 onClick={() => {
                   getBlockedUsers(
                     blockedUsers,
@@ -246,11 +247,9 @@ function SettingsSection() {
                     user.uid
                   );
                 }}
-                size="large"
-                type="primary"
               >
                 Load More
-              </Button>
+              </LoadMoreButton>
             )}
           </Container>
 

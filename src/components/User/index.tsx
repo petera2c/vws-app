@@ -1,30 +1,23 @@
-import React, { useContext, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Link } from "react-router-dom";
 import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
-import { Button } from "antd";
-
-import { faComments } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
 import MakeAvatar from "../views/MakeAvatar";
+import MessageUserButton from "../views/MessageUserButton";
+import RelativeTime from "../views/RelativeTime";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
 import type { UserBasicInfo } from "../../types";
+import { useAuthor } from "../../hooks/useAuthor";
 
-import { startConversation } from "../../components/Vent/util";
 import {
   calculateKarma,
-  getUserBasicInfo,
   profileHref,
-  useIsMounted,
-  userSignUpProgress,
+  userSignUpProgressFunction,
 } from "../../util";
-
-dayjs.extend(relativeTime);
 
 type UserComponentProps = {
   displayName?: string;
@@ -43,30 +36,19 @@ function UserComponent({
   userBasicInfo,
   userID,
 }: UserComponentProps) {
-  const isMounted = useIsMounted();
   const { user } = useContext(UserContext);
-  const navigate = useNavigate();
 
-  const [userInfo, setUserInfo] = useState<UserBasicInfo>({ displayName });
+  const loadedUserInfo = useAuthor(userID, userBasicInfo);
+  const userInfo = {
+    ...loadedUserInfo,
+    displayName: loadedUserInfo.displayName || displayName,
+  };
   const [starterModal, setStarterModal] = useState(false);
-
-  const [karmaPoints, setKarmaPoints] = useState(0);
-
-  useEffect(() => {
-    if (userBasicInfo) {
-      if (isMounted) {
-        setUserInfo(userBasicInfo);
-        setKarmaPoints(calculateKarma(userBasicInfo));
-      }
-      return;
-    }
-    getUserBasicInfo((newUserInfo) => {
-      if (isMounted) {
-        setUserInfo(newUserInfo);
-        setKarmaPoints(calculateKarma(newUserInfo));
-      }
-    }, userID);
-  }, [isMounted, userBasicInfo, userID]);
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
+  const karmaPoints = calculateKarma(userInfo);
 
   return (
     <Container className="flex flex-col relative box-border min-w-[min(280px,100%)] w-[280px] max-w-full overflow-hidden bg-surface rounded-lg p-4 gap-4">
@@ -130,27 +112,24 @@ function UserComponent({
         {showMessageUser && (
           <Container className="flex-col w-full mt-auto gap-3">
             {(!user || (user && user.uid !== userID)) && (
-              <Button
+              <MessageUserButton
                 className="w-full"
-                onClick={() => {
-                  const userInteractionIssues = userSignUpProgress(user);
-
-                  if (userInteractionIssues) {
-                    if (userInteractionIssues === "NSI") setStarterModal(true);
-                    return;
+                onBlocked={() => {
+                  if (signUpProgressFunction) {
+                    signUpProgressFunction();
+                    return true;
                   }
-
-                  startConversation(navigate, user, userID);
+                  return false;
                 }}
-              >
-                <FontAwesomeIcon className="mr-2" icon={faComments} />
-                Message
-              </Button>
+                user={user}
+                userID={userID}
+              />
             )}
             {lastOnline && (
-              <p className="w-full leading-none truncate text-center">
-                Last Seen: {dayjs(lastOnline).fromNow()}
-              </p>
+              <Container className="w-full justify-center gap-1">
+                <p className="leading-none">Last Seen:</p>
+                <RelativeTime timestamp={lastOnline} />
+              </Container>
             )}
           </Container>
         )}

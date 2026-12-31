@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import { Button, Dropdown } from "antd";
 import { message, modal } from "../../antdMessage";
 
@@ -15,14 +13,14 @@ import { faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
+import DisplayName from "../../components/views/DisplayName";
 import LoadingHeart from "../../components/views/loaders/Heart";
-import KarmaBadge from "../../components/views/KarmaBadge";
 import MakeAvatar from "../../components/views/MakeAvatar";
+import RelativeTime from "../../components/views/RelativeTime";
 
 import type { Conversation, UserBasicInfo } from "../../types";
 import {
   blockUser,
-  capitolizeFirstChar,
   chatHref,
   getIsUserOnline,
   getUserBasicInfo,
@@ -35,8 +33,6 @@ import {
   muteChat,
   readConversation,
 } from "./util";
-
-dayjs.extend(relativeTime);
 
 function ConversationOption({
   conversation,
@@ -173,14 +169,6 @@ function ConversationOption({
               }
             />
           )}
-          {userBasicInfoArray.length === 1 && (
-            <KarmaBadge
-              noOnClick
-              userBasicInfo={
-                userBasicInfoArray.length > 0 ? userBasicInfoArray[0] : {}
-              }
-            />
-          )}
         </Container>
         {conversation.last_message && (
           <p
@@ -196,7 +184,7 @@ function ConversationOption({
           </p>
         )}
         {conversation.last_updated && (
-          <p>{dayjs(conversation.last_updated).fromNow()}</p>
+          <RelativeTime timestamp={conversation.last_updated} />
         )}
       </Container>
       </Link>
@@ -299,16 +287,23 @@ function DisplayOnlineAndName({
     };
   }, [isMounted, userBasicInfo.id]);
 
-  const displayName = userBasicInfo
-    ? capitolizeFirstChar(userBasicInfo.displayName)
-    : "Anonymous";
-
   return (
-    <Container className="flex-1 items-center overflow-hidden gap-2" style={style}>
-      <h6 className={"truncate " + (hasSeen ? "text-secondary fill-secondary" : "!text-primary")}>
-        {displayName}
-      </h6>
-      {isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
+    <Container
+      className={
+        "flex-1 items-center overflow-hidden gap-2 " +
+        (hasSeen ? "" : "!text-primary")
+      }
+      style={style}
+    >
+      <DisplayName
+        displayName={userBasicInfo?.displayName}
+        isLink={false}
+        isUserOnline={isUserOnline}
+        noAvatar
+        noBadgeOnClick
+        userBasicInfo={userBasicInfo}
+        userID={userBasicInfo?.id}
+      />
     </Container>
   );
 }

@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Button } from "antd";
 
 import Container from "../../../components/containers/Container";
 import EmptyState from "../../../components/EmptyState";
+import LoadMoreButton from "../../../components/LoadMoreButton";
 import LoadingHeart from "../../../components/views/loaders/Heart";
-import Page from "../../../components/containers/Page";
-import SubscribeColumn from "../../../components/SubscribeColumn";
+import PageWithSidebar from "../../../components/containers/PageWithSidebar";
 import Vent from "../../../components/Vent";
 
 import { useIsMounted, viewTagFunction } from "../../../util";
@@ -27,8 +26,7 @@ function IndividualTag() {
   }, [isMounted, setVents, tagID]);
 
   return (
-    <Page
-      className="p-4"
+    <PageWithSidebar
       description={
         "Read vents about " +
         viewTagFunction(tagID) +
@@ -37,7 +35,6 @@ function IndividualTag() {
       keywords={viewTagFunction(tagID)}
       title={`Vents About ${viewTagFunction(tagID)}`}
     >
-      <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 gap-4">
           <Container className="flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
             <h1 className="text-center">{`Recent Vents About ${viewTagFunction(
@@ -64,7 +61,7 @@ function IndividualTag() {
             )}
           </Container>
           {canLoadMoreVents && vents && vents.length > 0 && (
-            <Button
+            <LoadMoreButton
               onClick={() => {
                 getTagVents(
                   isMounted,
@@ -74,16 +71,12 @@ function IndividualTag() {
                   vents
                 );
               }}
-              size="large"
-              type="primary"
             >
               Load More Vents
-            </Button>
+            </LoadMoreButton>
           )}
         </Container>
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

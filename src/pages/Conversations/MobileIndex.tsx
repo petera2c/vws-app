@@ -6,8 +6,6 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { UserContext } from "../../context";
 import type { Conversation, UserBasicInfo } from "../../types";
 
-import StarterModal from "../../components/modals/Starter";
-
 import Page from "../../components/containers/Page";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
@@ -42,7 +40,6 @@ function MobileConversations() {
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>();
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
     let newMessageListenerUnsubscribe: (() => void) | undefined;
@@ -144,70 +141,21 @@ function MobileConversations() {
           </InfiniteScroll>
         )}
       </Container>
-      {activeConversation && (
+      {activeConversation && user && user.emailVerified && activeConversation.id && (
         <Container className="relative w-full min-w-0 max-w-[800px] flex-col overflow-hidden flex-1 bg-surface">
-          {!activeConversation && user && user.emailVerified && (
-            <EmptyState
-              action={
-                <Link to="/people-online">
-                  <Button type="primary">See who is online</Button>
-                </Link>
-              }
-            >
-              Check your messages from friends on Vent With Strangers
-            </EmptyState>
-          )}
-          {!user && (
-            <EmptyState
-              action={
-                <Link to="/login">
-                  <Button type="primary">Get started</Button>
-                </Link>
-              }
-            >
-              Check your messages from friends on Vent With Strangers
-            </EmptyState>
-          )}
-          {user && !user.emailVerified && (
-            <EmptyState
-              action={
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    userSignUpProgress(user);
-                  }}
-                >
-                  Verify your email
-                </Button>
-              }
-            >
-              Check your messages from friends on Vent With Strangers
-            </EmptyState>
-          )}
-          {user &&
-            user.emailVerified &&
-            activeConversation &&
-            activeConversation.id && (
-              <Chat
-                activeConversation={activeConversation}
-                activeChatUserBasicInfos={activeChatUserBasicInfos}
-                isChatInConversationsArray={Boolean(
-                  conversations?.find(
-                    (conversation) => conversation.id === activeConversation.id
-                  )
-                )}
-                setActiveConversation={setActiveConversation}
-                setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
-                userID={user?.uid}
-              />
+          <Chat
+            activeConversation={activeConversation}
+            activeChatUserBasicInfos={activeChatUserBasicInfos}
+            isChatInConversationsArray={Boolean(
+              conversations?.find(
+                (conversation) => conversation.id === activeConversation.id
+              )
             )}
+            setActiveConversation={setActiveConversation}
+            setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
+            userID={user?.uid}
+          />
         </Container>
-      )}
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
-        />
       )}
     </Page>
   );

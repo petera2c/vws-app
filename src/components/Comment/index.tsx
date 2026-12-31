@@ -1,40 +1,30 @@
 import React, { useContext, useEffect, useState } from "react";
-import { MentionsInput, Mention } from "react-mentions";
 import { Button } from "antd";
 import { off } from "../../db/database";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
-
-import { faClock } from "@fortawesome/free-regular-svg-icons";
-import { faHeart } from "@fortawesome/free-regular-svg-icons";
-import { faHeart as faHeart2 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
 import LoadingHeart from "../views/loaders/Heart";
 import DisplayName from "../views/DisplayName";
-import KarmaBadge from "../views/KarmaBadge";
-import MakeAvatar from "../views/MakeAvatar";
+import LikeButton from "../views/LikeButton";
+import MentionsField from "../MentionsField";
 import Options from "../Options";
+import RelativeTime from "../views/RelativeTime";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
+import { useAuthor } from "../../hooks/useAuthor";
+import { useIsBlocked } from "../../hooks/useIsBlocked";
 import type {
   Comment as CommentType,
   StarterModalState,
-  UserBasicInfo,
 } from "../../types";
 import type { Dispatch, SetStateAction } from "react";
 
 import {
-  capitolizeFirstChar,
   getIsUserOnline,
-  getUserBasicInfo,
-  hasUserBlockedUser,
   useIsMounted,
-  userSignUpProgress,
+  userSignUpProgressFunction,
 } from "../../util";
-import { findPossibleUsersToTag } from "../Vent/util";
 import {
   deleteComment,
   editComment,
@@ -44,7 +34,6 @@ import {
   reportComment,
   swapTags,
 } from "./util";
-dayjs.extend(relativeTime);
 
 type CommentProps = {
   arrayLength?: number;
@@ -68,10 +57,14 @@ function Comment({
   const [commentString, setCommentString] = useState("");
   const [editingComment, setEditingComment] = useState(false);
   const [hasLiked, setHasLiked] = useState(false);
-  const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
-  const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>({});
+  const userBasicInfo = useAuthor(comment?.userID, comment?.author);
+  const isContentBlocked = useIsBlocked(user?.uid, comment?.userID);
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
 
   useEffect(() => {
     let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
@@ -85,23 +78,7 @@ function Comment({
         },
         user.uid
       );
-      if (comment.userID)
-        hasUserBlockedUser(
-          isMounted,
-          user.uid,
-          comment.userID,
-          setIsContentBlocked
-        );
-      else if (isMounted()) setIsContentBlocked(false);
     }
-
-    if (comment.author) {
-      if (isMounted()) setUserBasicInfo(comment.author);
-    } else if (comment.userID)
-      getUserBasicInfo((newBasicUserInfo) => {
-        if (isMounted()) setUserBasicInfo(newBasicUserInfo);
-      }, comment.userID);
-    else if (isMounted()) setUserBasicInfo({ displayName: "Anonymous" });
 
     if (comment.userID)
       isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
@@ -142,18 +119,7 @@ function Comment({
         <Container className="relative flex-col items-center justify-center">
           {user && (
             <Options
-              canUserInteractFunction={
-                userSignUpProgress(user, true)
-                  ? () => {
-                      const userInteractionIssues = userSignUpProgress(user);
-
-                      if (userInteractionIssues) {
-                        if (userInteractionIssues === "NSI")
-                          return setStarterModal(true);
-                      }
-                    }
-                  : false
-              }
+              canUserInteractFunction={signUpProgressFunction}
               deleteFunction={() => {
                 deleteComment(comment.id, setComments);
               }}
@@ -179,50 +145,13 @@ function Comment({
             <label className="sr-only" htmlFor="edit-comment">
               Edit comment
             </label>
-            <MentionsInput
-              className="mentions"
+            <MentionsField
               id="edit-comment"
-              onChange={(e) => {
-                setCommentString(e.target.value);
-              }}
+              markup="@{{[[[__id__]]]||[[[__display__]]]}}"
+              onChange={setCommentString}
               value={commentString}
-            >
-              <Mention
-                className="mentions__mention"
-                data={(currentTypingTag, callback) => {
-                  findPossibleUsersToTag(
-                    currentTypingTag,
-                    comment.ventID,
-                    callback
-                  );
-                }}
-                markup="@{{[[[__id__]]]||[[[__display__]]]}}"
-                renderSuggestion={(entry) => {
-                  const mentionedUser = {
-                    displayName: entry.display,
-                    id: String(entry.id),
-                  };
-                  return (
-                    <Container className="flex-1 items-center p-2 gap-2">
-                      <MakeAvatar
-                        displayName={mentionedUser.displayName}
-                        userBasicInfo={mentionedUser}
-                      />
-                      <Container className="cursor-pointer text-accent hover:[&_*]:text-accent">
-                        <h5 className="truncate font-normal mr-2">
-                          {capitolizeFirstChar(mentionedUser.displayName)}
-                        </h5>
-                      </Container>
-                      <KarmaBadge
-                        userBasicInfo={mentionedUser}
-                        noOnClick
-                      />
-                    </Container>
-                  );
-                }}
-                trigger="@"
-              />
-            </MentionsInput>
+              ventID={comment.ventID}
+            />
           </Container>
           <Container className="mt-2">
             <Button className="mr-2" onClick={() => setEditingComment(false)}>
@@ -242,15 +171,11 @@ function Comment({
         </Container>
       )}
       <Container className="items-center justify-between flex shrink-0 flex-wrap gap-2 py-4">
-        <Button
-          aria-label="Support"
+        <LikeButton
+          count={comment.like_counter}
+          liked={hasLiked}
           onClick={async () => {
-            const userInteractionIssues = userSignUpProgress(user);
-
-            if (userInteractionIssues) {
-              if (userInteractionIssues === "NSI") setStarterModal(true);
-              return;
-            }
+            if (signUpProgressFunction) return signUpProgressFunction();
 
             setHasLiked(!hasLiked);
             setComment((current) => {
@@ -265,20 +190,8 @@ function Comment({
             });
             await likeOrUnlikeComment(comment, hasLiked, user);
           }}
-          type="text"
-        >
-          <FontAwesomeIcon
-            className={hasLiked ? "text-danger mr-1" : "text-muted mr-1"}
-            icon={hasLiked ? faHeart2 : faHeart}
-          />
-          {Math.max(comment.like_counter || 0, 0)}
-        </Button>
-        <Container className="items-center">
-          <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
-          <p className="text-muted text-base">
-            {dayjs(comment.server_timestamp).fromNow()}
-          </p>
-        </Container>
+        />
+        <RelativeTime clock timestamp={comment.server_timestamp} />
       </Container>
 
       {starterModal && (

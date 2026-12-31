@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import dayjs from "dayjs";
 
 import Container from "../../../components/containers/Container";
@@ -7,12 +6,9 @@ import EmptyState from "../../../components/EmptyState";
 import LoadingHeart from "../../../components/views/loaders/Heart";
 import Page from "../../../components/containers/Page";
 
-import {
-  capitolizeFirstChar,
-  getUserBasicInfo,
-  profileHref,
-  useIsMounted,
-} from "../../../util";
+import { useAuthor } from "../../../hooks/useAuthor";
+import { capitolizeFirstChar, useIsMounted } from "../../../util";
+import QuoteAttribution from "../../../components/views/QuoteAttribution";
 import type { Quote } from "../../../types";
 import { getQuotes } from "./util";
 
@@ -51,20 +47,7 @@ function QuoteWinnersPage() {
 }
 
 function QuoteDisplay({ quote }: { quote: Quote }) {
-  const isMounted = useIsMounted();
-  const [userBasicInfo, setUserBasicInfo] = useState<{ displayName?: string }>(
-    {}
-  );
-
-  useEffect(() => {
-    if (quote.author) {
-      if (isMounted()) setUserBasicInfo(quote.author);
-    } else if (quote.userID)
-      getUserBasicInfo((userBasicInfo) => {
-        if (isMounted()) setUserBasicInfo(userBasicInfo);
-      }, quote.userID);
-    else if (isMounted()) setUserBasicInfo({ displayName: "Anonymous" });
-  }, [isMounted, quote, setUserBasicInfo]);
+  const userBasicInfo = useAuthor(quote.userID, quote.author);
 
   return (
     <Container className="flex-col flex-1 min-w-0 bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
@@ -72,15 +55,11 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
         "{capitolizeFirstChar(quote.value)}"
       </p>
       <Container className="w-full min-w-0 flex-col items-start gap-2 min-[940px]:flex-row min-[940px]:items-center min-[940px]:justify-between min-[940px]:gap-4">
-        {quote.userID ? (
-          <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0" to={profileHref(quote.userID)}>
-            - {capitolizeFirstChar(userBasicInfo.displayName)}
-          </Link>
-        ) : (
-          <p className="text-secondary text-xl min-w-0">
-            - {capitolizeFirstChar(userBasicInfo.displayName) || "Anonymous"}
-          </p>
-        )}
+        <QuoteAttribution
+          className="text-secondary text-xl min-w-0"
+          displayName={userBasicInfo.displayName}
+          userID={quote.userID}
+        />
         <p className="shrink-0 whitespace-nowrap">
           {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
         </p>

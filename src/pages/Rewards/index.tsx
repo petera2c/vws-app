@@ -1,7 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import { Button, Progress } from "antd";
 
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -25,8 +23,7 @@ import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
-
-dayjs.extend(relativeTime);
+import RelativeTime from "../../components/views/RelativeTime";
 
 const rewardPaths = [
   {
@@ -291,9 +288,7 @@ function RewardsPage() {
                 />
                 <Container className="flex-col flex-1 gap-1">
                   <h6>{reward.title}</h6>
-                  <p className="!text-secondary">
-                    {dayjs(reward.server_timestamp).fromNow()}
-                  </p>
+                  <RelativeTime timestamp={reward.server_timestamp} />
                 </Container>
                 <p className="!text-accent shrink-0">+{reward.karma_gained}</p>
               </Container>

@@ -1,23 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
 import loadable from "@loadable/component";
 import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import DisplayName from "../../components/views/DisplayName";
+import LoadMoreButton from "../../components/LoadMoreButton";
 import LoadingHeart from "../../components/views/loaders/Heart";
-import KarmaBadge from "../../components/views/KarmaBadge";
 import MakeAvatar from "../../components/views/MakeAvatar";
 import Message from "./message";
 
 import type { Dispatch, SetStateAction } from "react";
 import type { ChatMessage, UserBasicInfo } from "../../types";
 import {
-  capitolizeFirstChar,
   getIsMobileOrTablet,
   getUserBasicInfo,
-  profileHref,
   useIsMounted,
 } from "../../util";
 import {
@@ -188,19 +187,13 @@ function Chat({
               ))}
           </Container>
           {activeChatUserBasicInfos && activeChatUserBasicInfos[0] && (
-            <Link
-              className="flex"
-              to={profileHref(activeChatUserBasicInfos[0].id || "")}
-            >
-              <h5 className="hover:underline mr-2">
-                {capitolizeFirstChar(activeChatUserBasicInfos[0].displayName)}
-              </h5>
-
-              <KarmaBadge
-                noOnClick
-                userBasicInfo={activeChatUserBasicInfos[0]}
-              />
-            </Link>
+            <DisplayName
+              displayName={activeChatUserBasicInfos[0].displayName}
+              noAvatar
+              noBadgeOnClick
+              userBasicInfo={activeChatUserBasicInfos[0]}
+              userID={activeChatUserBasicInfos[0].id}
+            />
           )}
         </Container>
 
@@ -229,7 +222,7 @@ function Chat({
             </EmptyState>
           )}
           {canLoadMore && messages && messages.length > 0 && (
-            <Button
+            <LoadMoreButton
               className="mb-2"
               onClick={() =>
                 getMessages(
@@ -244,7 +237,7 @@ function Chat({
               }
             >
               Load More Messages
-            </Button>
+            </LoadMoreButton>
           )}
           {messages && messages.map((message, index) => {
             let shouldShowDisplayName = false;

@@ -2,11 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Container from "../containers/Container";
-import KarmaBadge from "../views/KarmaBadge";
-import MakeAvatar from "../views/MakeAvatar";
+import DisplayName from "../views/DisplayName";
 
 import type { Quote, UserBasicInfo } from "../../types";
-import { capitolizeFirstChar, profileHref, useIsMounted } from "../../util";
+import { useIsMounted } from "../../util";
 import { getPopularQuotes } from "./util";
 
 let loadedQuote: Quote | undefined;
@@ -38,24 +37,11 @@ function RotatingQuote() {
   return (
     <Container className="w-full flex-col bg-surface rounded-lg">
       <Container className="flex w-full items-center gap-1 border-b border-line py-4 px-4">
-        <MakeAvatar
+        <DisplayName
           displayName={author.displayName}
           userBasicInfo={author}
+          userID={author.id || quote.userID}
         />
-        <Container className="flex-1 items-center overflow-hidden gap-1">
-          {author.id ? (
-            <Link className="overflow-hidden" to={profileHref(author.id)}>
-              <h3 className="cursor-pointer hover:underline text-xl text-secondary truncate">
-                {capitolizeFirstChar(author.displayName)}
-              </h3>
-            </Link>
-          ) : (
-            <h3 className="text-xl text-secondary truncate">
-              {capitolizeFirstChar(author.displayName) || "Anonymous"}
-            </h3>
-          )}
-          <KarmaBadge userBasicInfo={author} />
-        </Container>
       </Container>
       <Link
         className="flex min-w-0 box-border max-w-full flex-col py-4 px-4 cursor-pointer"

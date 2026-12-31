@@ -1,6 +1,4 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import TextArea from "react-textarea-autosize";
 import dayjs from "dayjs";
 import { Button } from "antd";
 import { message } from "../../antdMessage";
@@ -8,30 +6,30 @@ import { message } from "../../antdMessage";
 import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import AutoTextArea from "../../components/views/AutoTextArea";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadMoreButton from "../../components/LoadMoreButton";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Options from "../../components/Options";
-import Page from "../../components/containers/Page";
+import PageWithSidebar from "../../components/containers/PageWithSidebar";
+import QuoteAttribution from "../../components/views/QuoteAttribution";
 import StarterModal from "../../components/modals/Starter";
-import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { Quote } from "../../types";
 
+import { useAuthor } from "../../hooks/useAuthor";
+import { useIsBlocked } from "../../hooks/useIsBlocked";
 import {
   calculateKarma,
-  capitolizeFirstChar,
   countdown,
   formatSeconds,
   getIsMobileOrTablet,
-  getUserBasicInfo,
-  hasUserBlockedUser,
-  profileHref,
   useIsMounted,
-  userSignUpProgress,
+  userSignUpProgressFunction,
 } from "../../util";
 import {
   deleteQuote,
@@ -60,6 +58,10 @@ function QuoteContestPage() {
   const [quoteID, setQuoteID] = useState<string>();
   const [quotes, setQuotes] = useState<Quote[]>();
   const [starterModal, setStarterModal] = useState<boolean | string>();
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
@@ -84,8 +86,18 @@ function QuoteContestPage() {
   }, [isMounted, user]);
 
   return (
-    <Page className="p-4">
-      <Container className="gap-4" style={{ height: "100%" }}>
+    <PageWithSidebar
+      after={
+        starterModal && (
+          <StarterModal
+            activeModal={starterModal}
+            setActiveModal={setStarterModal}
+          />
+        )
+      }
+      containerClassName="gap-4"
+      style={{ height: "100%" }}
+    >
         <Container className="flex-col flex-1">
           <Container className="flex-col flex-1 overflow-hidden bg-surface rounded-lg">
             <Container className="flex-col flex-1 overflow-auto gap-4 p-4">
@@ -118,7 +130,7 @@ function QuoteContestPage() {
                 );
               })}
               {canLoadMoreQuotes && quotes && quotes.length > 0 && (
-                <Button
+                <LoadMoreButton
                   onClick={() =>
                     getQuotes(
                       isMounted,
@@ -127,10 +139,9 @@ function QuoteContestPage() {
                       setQuotes
                     )
                   }
-                  type="primary"
                 >
                   Load More Quotes
-                </Button>
+                </LoadMoreButton>
               )}
               {quotes && quotes.length === 0 && !canLoadMoreQuotes && (
                 <EmptyState>No quotes yet.</EmptyState>
@@ -146,17 +157,11 @@ function QuoteContestPage() {
               <label className="sr-only" htmlFor="quote-contest-entry">
                 Quote
               </label>
-              <TextArea
-                className="flex-1 py-2 px-4 rounded"
+              <AutoTextArea
+                className="flex-1"
                 id="quote-contest-entry"
                 onChange={(event) => {
-                  const userInteractionIssues = userSignUpProgress(user);
-
-                  if (userInteractionIssues) {
-                    if (userInteractionIssues === "NSI")
-                      return setStarterModal(true);
-                  }
-                  if (userInteractionIssues) return;
+                  if (signUpProgressFunction) return signUpProgressFunction();
 
                   if (calculateKarma(userBasicInfo) < 20)
                     return message.error(
@@ -172,13 +177,7 @@ function QuoteContestPage() {
               />
               <Button
                 onClick={() => {
-                  const userInteractionIssues = userSignUpProgress(user);
-
-                  if (userInteractionIssues) {
-                    if (userInteractionIssues === "NSI")
-                      return setStarterModal(true);
-                    return;
-                  }
+                  if (signUpProgressFunction) return signUpProgressFunction();
 
                   if (myQuote && user)
                     saveQuote(
@@ -200,15 +199,7 @@ function QuoteContestPage() {
             </Container>
           </Container>
         </Container>
-        <SubscribeColumn />
-      </Container>
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
-        />
-      )}
-    </Page>
+    </PageWithSidebar>
   );
 }
 
@@ -233,29 +224,16 @@ function Quote({
 }) {
   const isMounted = useIsMounted();
 
-  const [author, setAuthor] = useState<{ displayName?: string }>({});
   const [hasLiked, setHasLiked] = useState<boolean>();
-  const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [quote, setQuote] = useState(quote1);
+  const author = useAuthor(quote.userID, quote.author);
+  const isContentBlocked = useIsBlocked(user?.uid, quote.userID);
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
 
   useEffect(() => {
-    if (quote.author) {
-      if (isMounted()) setAuthor(quote.author);
-    } else if (quote.userID)
-      getUserBasicInfo((author) => {
-        if (isMounted()) setAuthor(author);
-      }, quote.userID);
-    else if (isMounted()) setAuthor({ displayName: "Anonymous" });
-
-    if (user && quote.userID)
-      hasUserBlockedUser(
-        isMounted,
-        user.uid,
-        quote.userID,
-        setIsContentBlocked
-      );
-    else if (isMounted()) setIsContentBlocked(false);
-
     if (user)
       getHasUserLikedQuote(
         quote.id,
@@ -264,7 +242,7 @@ function Quote({
         },
         user.uid
       );
-  }, [isMounted, quote.author, quote.id, quote.userID, user]);
+  }, [isMounted, quote.id, user]);
 
   useEffect(() => {
     return listenToQuote(quote1.id, (nextQuote) => {
@@ -287,33 +265,15 @@ function Quote({
     >
       <Container className="flex-col w-full items-center gap-1 px-4 min-[940px]:px-8">
         <p className="italic !text-primary text-center">"{quote.value}"</p>
-        {quote.userID ? (
-          <Link to={profileHref(quote.userID)}>
-            <p className="cursor-pointer text-secondary hover:text-accent text-xl text-center">
-              - {capitolizeFirstChar(author.displayName)}
-            </p>
-          </Link>
-        ) : (
-          <p className="text-secondary text-xl text-center">
-            - {capitolizeFirstChar(author.displayName) || "Anonymous"}
-          </p>
-        )}
+        <QuoteAttribution
+          displayName={author.displayName}
+          userID={quote.userID}
+        />
       </Container>
       <Container className="absolute right-0 items-center gap-2">
         {user && (
           <Options
-            canUserInteractFunction={
-              userSignUpProgress(user, true)
-                ? () => {
-                    const userInteractionIssues = userSignUpProgress(user);
-
-                    if (userInteractionIssues) {
-                      if (userInteractionIssues === "NSI")
-                        return setStarterModal(true);
-                    }
-                  }
-                : false
-            }
+            canUserInteractFunction={signUpProgressFunction}
             deleteFunction={(quoteID) =>
               deleteQuote(
                 quoteID,
@@ -339,12 +299,7 @@ function Quote({
           aria-label="Like"
           icon={<FontAwesomeIcon icon={faChevronUp} />}
           onClick={async () => {
-            const userInteractionIssues = userSignUpProgress(user);
-
-            if (userInteractionIssues) {
-              if (userInteractionIssues === "NSI") setStarterModal(true);
-              return;
-            }
+            if (signUpProgressFunction) return signUpProgressFunction();
 
             const liked = Boolean(hasLiked);
             setHasLiked(!liked);

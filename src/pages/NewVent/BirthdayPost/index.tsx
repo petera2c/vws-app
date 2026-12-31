@@ -7,8 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../../components/containers/Container";
 import NewVentComponent from "../../../components/NewVent";
-import Page from "../../../components/containers/Page";
-import SubscribeColumn from "../../../components/SubscribeColumn";
+import PageWithSidebar from "../../../components/containers/PageWithSidebar";
 
 import { UserContext } from "../../../context";
 import { readSearchParam } from "../../../util";
@@ -21,8 +20,7 @@ function NewVentPage() {
   const { search } = location;
 
   return (
-    <Page className="p-4" title="Happy Birthday!">
-      <Container>
+    <PageWithSidebar containerClassName="" title="Happy Birthday!">
         <Container className="flex-col flex-1 gap-4">
           <Container className="items-center justify-center gap-2">
             <h1 className="text-center">Happy Birthday!</h1>
@@ -44,9 +42,7 @@ function NewVentPage() {
             ventID={readSearchParam(search, "id") || null}
           />
         </Container>
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

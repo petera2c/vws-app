@@ -4,9 +4,8 @@ import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import CrisisNote from "../../components/CrisisNote";
-import Page from "../../components/containers/Page";
+import PageWithSidebar from "../../components/containers/PageWithSidebar";
 import SeoFaq from "../../components/SeoFaq";
-import SubscribeColumn from "../../components/SubscribeColumn";
 
 import type { LandingContent } from "../../seo/landings";
 
@@ -16,7 +15,7 @@ type LandingPageProps = {
 
 function LandingPage({ landing }: LandingPageProps) {
   return (
-    <Page className="p-4">
+    <PageWithSidebar containerClassName="">
       <Container>
         <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
           <h1 className="text-center">{landing.heading}</h1>
@@ -63,9 +62,8 @@ function LandingPage({ landing }: LandingPageProps) {
             ))}
           </p>
         </Container>
-        <SubscribeColumn />
       </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

@@ -4,8 +4,7 @@ import { Link } from "react-router-dom";
 import Container from "../../../components/containers/Container";
 import EmptyState from "../../../components/EmptyState";
 import LoadingHeart from "../../../components/views/loaders/Heart";
-import Page from "../../../components/containers/Page";
-import SubscribeColumn from "../../../components/SubscribeColumn";
+import PageWithSidebar from "../../../components/containers/PageWithSidebar";
 
 import { useIsMounted } from "../../../util";
 import type { VentTag } from "../../../types";
@@ -21,8 +20,7 @@ function AllTags() {
   }, [isMounted]);
 
   return (
-    <Page className="p-4">
-      <Container className="flex-1 w-full">
+    <PageWithSidebar>
         <Container className="flex-col flex-1 gap-4">
           <Container className="flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
             <h1 className="text-center leading-none">All Tag Categories</h1>
@@ -38,9 +36,7 @@ function AllTags() {
             {tags && tags.length === 0 && <EmptyState>No tags found.</EmptyState>}
           </Container>
         </Container>
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import loadable from "@loadable/component";
-import TextArea from "react-textarea-autosize";
+import AutoTextArea from "../views/AutoTextArea";
 import { Button, Space, Tooltip } from "antd";
 import { message } from "../../antdMessage";
 
@@ -12,6 +12,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Container from "../containers/Container";
 import HandleOutsideClick from "../containers/HandleOutsideClick";
 import MakeAvatar from "../views/MakeAvatar";
+import QuoteAttribution from "../views/QuoteAttribution";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
@@ -207,8 +208,8 @@ function NewVentComponent({
           <label className="sr-only" htmlFor="vent-description">
             Vent
           </label>
-          <TextArea
-            className="w-full py-2 px-4 rounded"
+          <AutoTextArea
+            className="w-full"
             id="vent-description"
             onChange={(event) => {
               if (postingDisableFunction) return postingDisableFunction();
@@ -377,17 +378,11 @@ function NewVentComponent({
                   >
                     {quote.value}
                   </p>
-                  {quote.userID ? (
-                    <Link to={profileHref(quote.userID)}>
-                      <p className="!text-accent !fill-accent text-center leading-none">
-                        - {capitolizeFirstChar(quote.displayName)}
-                      </p>
-                    </Link>
-                  ) : (
-                    <p className="text-secondary text-center leading-none">
-                      - {capitolizeFirstChar(quote.displayName) || "Anonymous"}
-                    </p>
-                  )}
+                  <QuoteAttribution
+                    className="text-center leading-none"
+                    displayName={quote.displayName}
+                    userID={quote.userID}
+                  />
                 </Container>
                 <Tooltip
                   placement="bottom"

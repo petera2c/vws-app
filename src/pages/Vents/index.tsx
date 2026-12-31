@@ -9,9 +9,8 @@ import Tabs from "../../components/Tabs";
 import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import NewVentComponent from "../../components/NewVent";
-import Page from "../../components/containers/Page";
+import PageWithSidebar from "../../components/containers/PageWithSidebar";
 import RotatingQuote from "../../components/RotatingQuote";
-import SubscribeColumn from "../../components/SubscribeColumn";
 import Vent from "../../components/Vent";
 
 import { UserContext } from "../../context";
@@ -64,8 +63,7 @@ function VentsPage() {
   }, [isMounted, pathname, search, setCanLoadMore, user]);
 
   return (
-    <Page className="p-4" id="scrollable-div">
-      <Container className="flex-1 w-full">
+    <PageWithSidebar id="scrollable-div">
         <Container className="flex-col flex-1 gap-4">
           <NewVentComponent miniVersion />
 
@@ -147,10 +145,7 @@ function VentsPage() {
             </InfiniteScroll>
           )}
         </Container>
-
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

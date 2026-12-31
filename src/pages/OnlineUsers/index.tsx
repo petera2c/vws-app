@@ -1,8 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Button } from "antd";
-
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadMoreButton from "../../components/LoadMoreButton";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import UserComp from "../../components/User";
@@ -107,17 +106,15 @@ function OnlineUsers() {
         <EmptyState>No one is online right now.</EmptyState>
       )}
       {canLoadMoreUsers && onlineUsers.length > 0 && (
-        <Button
+        <LoadMoreButton
           onClick={() =>
             setUserLoadCount(
               (userLoadCount) => userLoadCount + FETCH_USER_INIT_COUNT
             )
           }
-          size="large"
-          type="primary"
         >
           Load More People
-        </Button>
+        </LoadMoreButton>
       )}
     </Page>
   );

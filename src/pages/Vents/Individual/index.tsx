@@ -4,8 +4,7 @@ import { Button } from "antd";
 
 import Container from "../../../components/containers/Container";
 import EmptyState from "../../../components/EmptyState";
-import Page from "../../../components/containers/Page";
-import SubscribeColumn from "../../../components/SubscribeColumn";
+import PageWithSidebar from "../../../components/containers/PageWithSidebar";
 import Vent from "../../../components/Vent";
 
 import { getVent } from "../../../components/Vent/util";
@@ -66,8 +65,11 @@ function VentPage() {
   }, [navigate, pathname, ventID]);
 
   return (
-    <Page className="p-4" noindex={noindex || ventFound === false} title={title}>
-      <Container className="flex-1">
+    <PageWithSidebar
+      containerClassName="flex-1"
+      noindex={noindex || ventFound === false}
+      title={title}
+    >
         {ventFound === false && (
           <EmptyState
             action={
@@ -97,9 +99,7 @@ function VentPage() {
             />
           </Container>
         )}
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

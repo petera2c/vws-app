@@ -54,17 +54,6 @@ const pageSeoByPath: Record<string, PageSeo> = {
       "This is not an adult site and not a place for sexual content. Nudity, masturbation, and sexual behavior are banned. Use Report if someone breaks the rules.",
     ],
   },
-  "/omegle-alternative": {
-    title: "Omegle Alternative for Conversation | Vent With Strangers",
-    description:
-      "Looking for sites like Omegle? Vent With Strangers is an 18+ video chat for conversation, plus anonymous venting. Not an adult site. Nudity is banned.",
-    heading: "An Omegle Alternative for Conversation",
-    body: [
-      "People search for an Omegle alternative when they want to talk to someone new. Vent With Strangers is a venting community with 18+ video chat for lonely people who want a conversation.",
-      "Unlike adult cam sites, the goal here is to talk. You can vent anonymously, read other people's stories, or start a video chat and have a conversation.",
-      "Video chat requires an account, a verified email, and a birthday showing you are 18 or older. Nudity, sexual behavior, harassment, and asking for social media are banned.",
-    ],
-  },
   "/make-friends": {
     title: "Make Friends Online | Vent With Strangers",
     description:

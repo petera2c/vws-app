@@ -9,15 +9,13 @@ import { faLinkedin } from "@fortawesome/free-brands-svg-icons/faLinkedin";
 
 import Container from "../../../components/containers/Container";
 import KarmaBadge from "../../../components/views/KarmaBadge";
-import Page from "../../../components/containers/Page";
-import SubscribeColumn from "../../../components/SubscribeColumn";
+import PageWithSidebar from "../../../components/containers/PageWithSidebar";
 
 function AboutUsPage() {
   const [activeBadge, setActiveBadge] = useState(0);
 
   return (
-    <Page className="p-4">
-      <Container>
+    <PageWithSidebar containerClassName="">
         <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
           <Container className="flex-col gap-2">
             <h1 className="text-center">Vent Online With People Who Care</h1>
@@ -229,9 +227,7 @@ function AboutUsPage() {
             </a>
           </Container>
         </Container>
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

@@ -2,13 +2,11 @@ import React, { useCallback, useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
-import TextArea from "react-textarea-autosize";
+import AutoTextArea from "../../components/views/AutoTextArea";
 import { Button, Dropdown, Radio, Space } from "antd";
 import { message, modal } from "../../antdMessage";
 
-import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faMeteor } from "@fortawesome/free-solid-svg-icons";
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import { faUserLock } from "@fortawesome/free-solid-svg-icons";
@@ -19,8 +17,12 @@ import Tabs from "../../components/Tabs";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
+import LoadMoreButton from "../../components/LoadMoreButton";
 import Question from "../../components/Question";
 import MakeAvatar from "../../components/views/MakeAvatar";
+import MessageUserButton from "../../components/views/MessageUserButton";
+import OnlineDot from "../../components/views/OnlineDot";
+import RelativeTime from "../../components/views/RelativeTime";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import SavedNotice from "../../components/SavedNotice";
@@ -53,7 +55,7 @@ import {
   profileHref,
   readSearchParam,
   useIsMounted,
-  userSignUpProgress,
+  userSignUpProgressFunction,
 } from "../../util";
 import {
   followOrUnfollowUser,
@@ -64,8 +66,6 @@ import {
   getUsersVents,
   updateDefaultProfileSection,
 } from "./util";
-
-dayjs.extend(relativeTime);
 
 const readProfileSection = (value: unknown) => {
   if (value === "comments") return "comments";
@@ -117,6 +117,10 @@ function ProfileSection() {
   const [questionPlaceholder] = useState(() => selectQuestionPlaceholder());
   const [savedCount, setSavedCount] = useState(0);
   const [starterModal, setStarterModal] = useState(false);
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
   const [userBasicInfo, setUserBasicInfo] = useState<{
     displayName?: string;
     id?: string;
@@ -244,9 +248,9 @@ function ProfileSection() {
                 />
                 <Container className="flex-col flex-1">
                   <Container className="items-center gap-2">
-                    {isUserOnline && isUserOnline.state === "online" && (
-                      <div className="shrink-0 size-2.5 rounded-full bg-online" />
-                    )}
+                    <OnlineDot
+                      isUserOnline={isUserOnline ? isUserOnline.state : undefined}
+                    />
                     <h1 className="truncate">
                       {capitolizeFirstChar(userBasicInfo.displayName)}
                     </h1>
@@ -313,31 +317,27 @@ function ProfileSection() {
                 search &&
                 (user ? search !== user.uid : true) && (
                   <Container className="w-full flex-wrap items-center justify-between gap-2">
-                    <Button
-                      onClick={() => {
-                        const userInteractionIssues = userSignUpProgress(user);
-
-                        if (userInteractionIssues) {
-                          if (userInteractionIssues === "NSI")
-                            setStarterModal(true);
-                          return;
+                    <MessageUserButton
+                      displayName={userBasicInfo.displayName}
+                      onBlocked={() => {
+                        const signUpProgressFunction =
+                          userSignUpProgressFunction(setStarterModal, user);
+                        if (signUpProgressFunction) {
+                          signUpProgressFunction();
+                          return true;
                         }
-
-                        startConversation(navigate, user, search);
+                        return false;
                       }}
-                    >
-                      <FontAwesomeIcon className="mr-2" icon={faComments} />
-                      Message {capitolizeFirstChar(userBasicInfo.displayName)}
-                    </Button>
+                      user={user}
+                      userID={search}
+                    />
                     <Button
                       onClick={() => {
-                        const userInteractionIssues = userSignUpProgress(user);
-
-                        if (userInteractionIssues) {
-                          if (userInteractionIssues === "NSI")
-                            setStarterModal(true);
+                        if (signUpProgressFunction) {
+                          signUpProgressFunction();
                           return;
                         }
+                        if (!user) return;
 
                         followOrUnfollowUser(
                           isMounted,
@@ -362,14 +362,16 @@ function ProfileSection() {
                 <Container>
                   {isUserOnline &&
                     (isUserOnline.index || isUserOnline.last_online) && (
-                      <p>
-                        Last Seen:{" "}
-                        {dayjs(
-                          isUserOnline.last_online
-                            ? isUserOnline.last_online
-                            : isUserOnline.index
-                        ).fromNow()}
-                      </p>
+                      <Container className="items-center gap-1">
+                        <p>Last Seen:</p>
+                        <RelativeTime
+                          timestamp={
+                            isUserOnline.last_online
+                              ? isUserOnline.last_online
+                              : isUserOnline.index
+                          }
+                        />
+                      </Container>
                     )}
                 </Container>
                 {userBasicInfo.displayName &&
@@ -416,15 +418,13 @@ function ProfileSection() {
             !isBlocked && (
               <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
                 <label htmlFor="profile-question">Ask a question</label>
-                <TextArea
-                  className="w-full py-2 px-4 rounded"
+                <AutoTextArea
+                  className="w-full"
                   id="profile-question"
                   minRows={2}
                   onChange={(event) => {
-                    const userInteractionIssues = userSignUpProgress(user);
-                    if (userInteractionIssues) {
-                      if (userInteractionIssues === "NSI")
-                        setStarterModal(true);
+                    if (signUpProgressFunction) {
+                      signUpProgressFunction();
                       return;
                     }
                     if (event.target.value.length > 500)
@@ -438,10 +438,8 @@ function ProfileSection() {
                 />
                 <Button
                   onClick={async () => {
-                    const userInteractionIssues = userSignUpProgress(user);
-                    if (userInteractionIssues) {
-                      if (userInteractionIssues === "NSI")
-                        setStarterModal(true);
+                    if (signUpProgressFunction) {
+                      signUpProgressFunction();
                       return;
                     }
                     if (!user) return;
@@ -571,9 +569,7 @@ function ProfileSection() {
                 <EmptyState>No comments found.</EmptyState>
               )}
               {canLoadMoreComments && comments && comments.length > 0 && (
-                <Button
-                  block
-                  className="mt-4"
+                <LoadMoreButton
                   onClick={() =>
                     getUsersComments(
                       isMounted,
@@ -583,11 +579,9 @@ function ProfileSection() {
                       comments
                     )
                   }
-                  size="large"
-                  type="primary"
                 >
                   Load More Comments
-                </Button>
+                </LoadMoreButton>
               )}
             </Container>
           )}
@@ -608,9 +602,7 @@ function ProfileSection() {
                 <EmptyState>No questions found.</EmptyState>
               )}
               {canLoadMoreQuestions && questions && questions.length > 0 && (
-                <Button
-                  block
-                  className="mt-4"
+                <LoadMoreButton
                   onClick={() =>
                     getUsersQuestions(
                       isMounted,
@@ -620,11 +612,9 @@ function ProfileSection() {
                       questions
                     )
                   }
-                  size="large"
-                  type="primary"
                 >
                   Load More Questions
-                </Button>
+                </LoadMoreButton>
               )}
             </Container>
           )}

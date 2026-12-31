@@ -4,9 +4,8 @@ import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import NewVentComponent from "../../components/NewVent";
-import Page from "../../components/containers/Page";
+import PageWithSidebar from "../../components/containers/PageWithSidebar";
 import SeoFaq from "../../components/SeoFaq";
-import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
 import { postVentFaqs } from "../../seo/landings";
@@ -24,8 +23,7 @@ function NewVentPage() {
   const seo = getPageSeo("/vent-to-strangers");
 
   return (
-    <Page className="p-4">
-      <Container>
+    <PageWithSidebar containerClassName="">
         <Container className="flex-1 flex-col gap-4">
           {!ventID && seo && (
             <Container className="flex-col bg-surface rounded-lg gap-3 p-4">
@@ -62,9 +60,7 @@ function NewVentPage() {
             </Container>
           )}
         </Container>
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

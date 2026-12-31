@@ -1,47 +1,44 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 
-import { MentionsInput, Mention } from "react-mentions";
-import type { SuggestionDataItem } from "react-mentions";
 import { Button, Dropdown } from "antd";
 import { message } from "../../antdMessage";
 
 import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
-import { faClock, faHeart } from "@fortawesome/free-regular-svg-icons";
-import { faComment, faComments, faHeart as faHeartSolid } from "@fortawesome/free-solid-svg-icons";
+import { faComment } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Comment from "../Comment";
 import Container from "../containers/Container";
-import MakeAvatar from "../views/MakeAvatar";
+import CountAction from "../views/CountAction";
+import DisplayName from "../views/DisplayName";
 import EmptyState from "../EmptyState";
-import KarmaBadge from "../views/KarmaBadge";
+import LikeButton from "../views/LikeButton";
+import LoadMoreButton from "../LoadMoreButton";
 import LoadingHeart from "../views/loaders/Heart";
+import MentionsField from "../MentionsField";
+import MessageUserButton from "../views/MessageUserButton";
 import Options from "../Options";
+import RelativeTime from "../views/RelativeTime";
 import StarterModal from "../modals/Starter";
+import TagChip from "../views/TagChip";
 
 import { UserContext } from "../../context";
-import type { Comment as CommentType, StarterModalState, UserBasicInfo, Vent as VentType } from "../../types";
+import { useAuthor } from "../../hooks/useAuthor";
+import { useIsBlocked } from "../../hooks/useIsBlocked";
+import type { Comment as CommentType, StarterModalState, Vent as VentType } from "../../types";
 import {
-  capitolizeFirstChar,
   getIsUserOnline,
-  getUserBasicInfo,
-  hasUserBlockedUser,
   isUserAccountNew,
   isUserKarmaSufficient,
-  profileHref,
   useIsMounted,
   userSignUpProgressFunction,
   ventEditHref,
-  viewTagFunction,
 } from "../../util";
 import {
   commentVent,
   deleteVent,
-  findPossibleUsersToTag,
   getVent,
   getVentComments,
   getVentDescription,
@@ -51,11 +48,8 @@ import {
   newVentCommentListener,
   selectCommentPlaceholder,
   reportVent,
-  startConversation,
   ventHasLiked,
 } from "./util";
-
-dayjs.extend(relativeTime);
 
 const SmartLink = ({
   children,
@@ -102,6 +96,7 @@ function Vent({
   searchPreviewMode,
   setTitle,
   setVentFound,
+  showVentHeader = true,
   ventID,
   ventInit,
 }: VentProps) {
@@ -112,13 +107,11 @@ function Vent({
   const { user, userBasicInfo } = useContext(UserContext);
 
   const [activeSort, setActiveSort] = useState("First");
-  const [author, setAuthor] = useState<UserBasicInfo>({});
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
   const [comments, setComments] = useState<CommentType[]>();
   const [commentString, setCommentString] = useState("");
   const [commentPlaceholder] = useState(() => selectCommentPlaceholder());
   const [hasLiked, setHasLiked] = useState(false);
-  const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
   const [vent, setVent] = useState<VentType | null | undefined>(ventInit);
@@ -129,6 +122,8 @@ function Vent({
   >();
   const [partialLink, setPartialLink] = useState("");
   const [ventPreview, setVentPreview] = useState("");
+  const author = useAuthor(vent?.userID, vent?.author);
+  const isContentBlocked = useIsBlocked(user?.uid, vent?.userID);
 
   useEffect(() => {
     let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
@@ -146,23 +141,6 @@ function Vent({
 
       if (setTitle && newVent && newVent.title && isMounted())
         setTitle(newVent.title);
-
-      if (newVent.author) {
-        if (isMounted()) setAuthor(newVent.author);
-      } else if (newVent.userID)
-        getUserBasicInfo((author) => {
-          if (isMounted()) setAuthor(author);
-        }, newVent.userID);
-      else if (isMounted()) setAuthor({ displayName: "Anonymous" });
-
-      if (user && newVent.userID)
-        hasUserBlockedUser(
-          isMounted,
-          user.uid,
-          newVent.userID,
-          setIsContentBlocked
-        );
-      else if (isMounted()) setIsContentBlocked(false);
 
       setIsUserAccountNewLocal(isUserAccountNew(userBasicInfo));
 
@@ -263,31 +241,15 @@ function Vent({
     <Container className="w-full">
       {vent && (
         <Container className="w-full flex-col bg-surface rounded-lg">
+          {showVentHeader && (
           <Container className="flex-col border-b border-line [&.active]:border-accent gap-2 py-4 px-4">
             <Container className="flex w-full items-center gap-1">
-              <MakeAvatar
+              <DisplayName
                 displayName={author.displayName}
+                isUserOnline={isUserOnline}
                 userBasicInfo={author}
+                userID={author.id}
               />
-              <Container className="flex-1 items-center overflow-hidden gap-1">
-                {author.id ? (
-                  <Link
-                    className="overflow-hidden"
-                    onClick={(e) => e.stopPropagation()}
-                    to={profileHref(author.id)}
-                  >
-                    <h3 className="cursor-pointer hover:underline text-xl text-secondary truncate">
-                      {capitolizeFirstChar(author.displayName)}
-                    </h3>
-                  </Link>
-                ) : (
-                  <h3 className="text-xl text-secondary truncate">
-                    {capitolizeFirstChar(author.displayName) || "Anonymous"}
-                  </h3>
-                )}
-                {isUserOnline === "online" && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
-                <KarmaBadge userBasicInfo={author} />
-              </Container>
               {vent.is_birthday_post && (
                 <Container className="items-center gap-2">
                   <FontAwesomeIcon
@@ -327,11 +289,12 @@ function Vent({
             {vent.new_tags && vent.new_tags.length > 0 && (
               <Container className="flex shrink-0 flex-wrap gap-2">
                 {vent.new_tags.map((tag, index) => (
-                  <Tag key={index} tag={tag} />
+                  <TagChip key={index} tag={tag} />
                 ))}
               </Container>
             )}
           </Container>
+          )}
           <SmartLink
             className={
               "flex min-w-0 box-border max-w-full flex-col border-b border-line [&.active]:border-accent py-4 px-4 " +
@@ -353,10 +316,7 @@ function Vent({
               {ventPreview}
             </p>
             <Container className="w-full items-center justify-end">
-              <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
-              <p className="text-muted text-base">
-                {dayjs(vent.server_timestamp).fromNow()}
-              </p>
+              <RelativeTime clock timestamp={vent.server_timestamp} />
             </Container>
           </SmartLink>
 
@@ -370,9 +330,9 @@ function Vent({
               }
             >
               <Container className="items-center gap-4">
-                <Button
-                  aria-label="Support"
-                  className="!px-0"
+                <LikeButton
+                  count={vent.like_counter}
+                  liked={hasLiked}
                   onClick={() => {
                     if (signUpProgressFunction)
                       return signUpProgressFunction();
@@ -389,44 +349,38 @@ function Vent({
                       return { ...current, like_counter: likeCount + 1 };
                     });
                   }}
-                  type="text"
-                >
-                  <FontAwesomeIcon
-                    className={hasLiked ? "text-danger" : "text-muted"}
-                    icon={hasLiked ? faHeartSolid : faHeart}
-                  />
-                  {Math.max(vent.like_counter || 0, 0)}
-                </Button>
+                />
 
                 {disablePostOnClick ? (
-                  <Button
-                    aria-label="Comment"
-                    className="!px-0"
+                  <CountAction
+                    ariaLabel="Comment"
+                    count={vent.comment_counter}
+                    icon={faComment}
                     onClick={() => textInput.current?.focus()}
-                    type="text"
-                  >
-                    <FontAwesomeIcon className="text-muted" icon={faComment} />
-                    {vent.comment_counter ? vent.comment_counter : 0}
-                  </Button>
+                  />
                 ) : (
-                  <Link to={partialLink}>
-                    <FontAwesomeIcon className="text-muted mr-1" icon={faComment} />
-                    {vent.comment_counter ? vent.comment_counter : 0}
-                  </Link>
+                  <CountAction
+                    ariaLabel="Comment"
+                    count={vent.comment_counter}
+                    icon={faComment}
+                    to={partialLink}
+                  />
                 )}
               </Container>
 
               {(!user || (user && user.uid !== vent.userID && author.id)) && (
-                <Button
-                  onClick={() => {
-                    if (signUpProgressFunction) return signUpProgressFunction();
-
-                    startConversation(navigate, user, vent.userID);
+                <MessageUserButton
+                  displayName={author.displayName}
+                  onBlocked={() => {
+                    if (signUpProgressFunction) {
+                      signUpProgressFunction();
+                      return true;
+                    }
+                    return false;
                   }}
-                >
-                  <FontAwesomeIcon className="mr-2" icon={faComments} />
-                  Message {capitolizeFirstChar(author.displayName)}
-                </Button>
+                  user={user}
+                  userID={vent.userID}
+                />
               )}
             </Container>
           )}
@@ -475,7 +429,7 @@ function Vent({
                     );
                   })}
                   {canLoadMoreComments && comments.length > 0 && (
-                    <Button
+                    <LoadMoreButton
                       onClick={() => {
                         getVentComments(
                           activeSort,
@@ -489,7 +443,7 @@ function Vent({
                       }}
                     >
                       Load More Comments
-                    </Button>
+                    </LoadMoreButton>
                   )}
                 </Container>
               )}
@@ -519,10 +473,11 @@ function Vent({
                   <label className="sr-only" htmlFor="vent-comment">
                     Comment
                   </label>
-                  <MentionsInput
-                    className="mentions"
+                  <MentionsField
                     id="vent-comment"
-                    onChange={(e) => {
+                    inputRef={textInput}
+                    markup="@[__display__](__id__)"
+                    onChange={(value) => {
                       if (signUpProgressFunction)
                         return signUpProgressFunction();
 
@@ -531,48 +486,12 @@ function Vent({
                           "Your karma is too low to interact with this"
                         );
 
-                      setCommentString(e.target.value);
+                      setCommentString(value);
                     }}
                     placeholder={commentPlaceholder}
-                    inputRef={textInput}
                     value={commentString}
-                  >
-                    <Mention
-                      className="mentions__mention"
-                      data={(currentTypingTag, callback) => {
-                        findPossibleUsersToTag(
-                          currentTypingTag,
-                          vent.id,
-                          callback
-                        );
-                      }}
-                      markup="@[__display__](__id__)"
-                      renderSuggestion={(entry: SuggestionDataItem) => {
-                        const mentionedUser = {
-                          displayName: entry.display,
-                          id: String(entry.id),
-                        };
-                        return (
-                          <Container className="flex-1 items-center p-2 gap-2">
-                            <MakeAvatar
-                              displayName={mentionedUser.displayName}
-                              userBasicInfo={mentionedUser}
-                            />
-                            <Container className="cursor-pointer text-accent hover:[&_*]:text-accent">
-                              <h5 className="truncate font-normal mr-2">
-                                {capitolizeFirstChar(mentionedUser.displayName)}
-                              </h5>
-                            </Container>
-                            <KarmaBadge
-                              userBasicInfo={mentionedUser}
-                              noOnClick
-                            />
-                          </Container>
-                        );
-                      }}
-                      trigger="@"
-                    />
-                  </MentionsInput>
+                    ventID={vent.id}
+                  />
                 </Container>
                 <Button
                   onClick={async () => {
@@ -610,16 +529,4 @@ function Vent({
   );
 }
 
-function Tag({ tag }: { tag: string }) {
-  return (
-    <Link
-      className="cursor-pointer !text-secondary border border-line hover:!text-accent hover:border-accent rounded px-2 py-1 text-sm"
-      key={tag}
-      onClick={(e) => e.stopPropagation()}
-      to={"/tags/" + tag}
-    >
-      {viewTagFunction(tag)}
-    </Link>
-  );
-}
 export default Vent;

@@ -13,7 +13,7 @@ import { trackEvent } from "../../analytics";
 import {
   getIsMobileOrTablet,
   useIsMounted,
-  userSignUpProgress,
+  userSignUpProgressFunction,
 } from "../../util";
 import {
   getVideoChatBirthDateError,
@@ -53,7 +53,11 @@ function ChatWithStrangersPage() {
     getIsMobileOrTablet()
   );
   const [reportModal, setReportModal] = useState(false);
-  const [starterModal, setStarterModal] = useState<boolean | string>();
+  const [starterModal, setStarterModal] = useState<boolean | string>(false);
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
   const [waitingCount, setWaitingCount] = useState(0);
   const callStatusRef = useRef(callStatus);
   callStatusRef.current = callStatus;
@@ -146,9 +150,8 @@ function ChatWithStrangersPage() {
   };
 
   const startCall = async () => {
-    const userInteractionIssues = userSignUpProgress(user);
-    if (userInteractionIssues) {
-      if (userInteractionIssues === "NSI") setStarterModal(true);
+    if (signUpProgressFunction) {
+      signUpProgressFunction();
       return;
     }
 

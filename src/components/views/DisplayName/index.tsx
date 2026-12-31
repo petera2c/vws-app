@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Container from "../../containers/Container";
 import KarmaBadge from "../../views/KarmaBadge";
 import MakeAvatar from "../../views/MakeAvatar";
+import OnlineDot from "../../views/OnlineDot";
 
 import { capitolizeFirstChar, profileHref } from "../../../util";
 import type { UserBasicInfo } from "../../../types";
@@ -53,16 +54,19 @@ function DisplayName({
           }}
           to={profileHref(userID)}
         >
-          <MakeAvatar
-            displayName={userBasicInfo.displayName}
-            userBasicInfo={userBasicInfo}
-          />
+          {!noAvatar && (
+            <MakeAvatar
+              displayName={userBasicInfo?.displayName}
+              size={size}
+              userBasicInfo={userBasicInfo}
+            />
+          )}
           {userBasicInfo && (
             <Container className="items-center justify-center flex-1 overflow-hidden gap-1">
               <h5 className="cursor-pointer hover:underline truncate font-normal text-secondary">
                 {capitolizedDisplayName}
               </h5>
-              {isUserOnline === "online" && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
+              <OnlineDot isUserOnline={isUserOnline} />
             </Container>
           )}
         </Link>
@@ -93,7 +97,7 @@ function DisplayName({
         >
           {!noAvatar && (
             <MakeAvatar
-              displayName={userBasicInfo.displayName}
+              displayName={userBasicInfo?.displayName}
               size={size}
               userBasicInfo={userBasicInfo}
             />
@@ -115,7 +119,7 @@ function DisplayName({
               >
                 {capitolizedDisplayName}
               </h5>
-              {isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
+              <OnlineDot isUserOnline={isUserOnline} />
               {userBasicInfo && (
                 <KarmaBadge
                   noOnClick={noBadgeOnClick}

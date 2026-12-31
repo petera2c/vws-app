@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import dayjs, { type Dayjs } from "dayjs";
-import TextArea from "react-textarea-autosize";
+import AutoTextArea from "../../components/views/AutoTextArea";
 import { Button } from "antd";
 import { message } from "../../antdMessage";
 import DatePicker from "./DatePicker";
@@ -180,8 +180,8 @@ function AccountSection() {
             </Container>
 
             <label className="mb-2" htmlFor="account-bio">Bio</label>
-            <TextArea
-              className="w-full py-2 px-4 rounded"
+            <AutoTextArea
+              className="w-full"
               id="account-bio"
               onChange={(event) => {
                 if (calculateKarma(userBasicInfo) < 20)

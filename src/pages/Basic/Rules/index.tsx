@@ -1,14 +1,11 @@
 import React from "react";
 import { Space } from "antd";
 
-import Container from "../../../components/containers/Container";
-import Page from "../../../components/containers/Page";
-import SubscribeColumn from "../../../components/SubscribeColumn";
+import PageWithSidebar from "../../../components/containers/PageWithSidebar";
 
 function RulesPage() {
   return (
-    <Page className="p-4">
-      <Container>
+    <PageWithSidebar containerClassName="">
         <Space
           className="flex-1 items-center bg-surface p-4 min-[940px]:p-8 rounded-lg"
           orientation="vertical"
@@ -49,9 +46,7 @@ function RulesPage() {
             </Space>
           </ol>
         </Space>
-        <SubscribeColumn />
-      </Container>
-    </Page>
+    </PageWithSidebar>
   );
 }
 

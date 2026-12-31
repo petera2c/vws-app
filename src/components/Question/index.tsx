@@ -1,30 +1,24 @@
-import React, { useContext, useEffect, useState } from "react";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
-import TextArea from "react-textarea-autosize";
+import React, { useContext, useState } from "react";
 import { Button } from "antd";
 import { message, modal } from "../../antdMessage";
 
-import { faClock } from "@fortawesome/free-regular-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
+import AutoTextArea from "../views/AutoTextArea";
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
+import RelativeTime from "../views/RelativeTime";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
-import type { Question as QuestionType, StarterModalState, UserBasicInfo } from "../../types";
+import type { Question as QuestionType, StarterModalState } from "../../types";
 import type { Dispatch, SetStateAction } from "react";
+import { useAuthor } from "../../hooks/useAuthor";
 
 import {
-  getUserBasicInfo,
   isUserKarmaSufficient,
   useIsMounted,
-  userSignUpProgress,
+  userSignUpProgressFunction,
 } from "../../util";
 import { answerQuestion, deleteQuestion, selectAnswerPlaceholder } from "./util";
-
-dayjs.extend(relativeTime);
 
 const questionTime = (question: QuestionType) => {
   if (question.answered && question.answered_timestamp)
@@ -43,9 +37,12 @@ function Question({ question, setQuestions }: QuestionProps) {
 
   const [answerString, setAnswerString] = useState("");
   const [answerPlaceholder] = useState(() => selectAnswerPlaceholder());
-  const [askerBasicInfo, setAskerBasicInfo] = useState<UserBasicInfo>({});
   const [saving, setSaving] = useState(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
+  const signUpProgressFunction = userSignUpProgressFunction(
+    setStarterModal,
+    user
+  );
 
   const isProfileOwner = Boolean(user && question.profileUserID === user.uid);
   const canDelete = Boolean(
@@ -53,18 +50,10 @@ function Question({ question, setQuestions }: QuestionProps) {
   );
   let askerUserID = question.userID;
   if (question.is_anonymous) askerUserID = undefined;
-
-  useEffect(() => {
-    if (question.is_anonymous) {
-      if (isMounted()) setAskerBasicInfo({ displayName: "Anonymous" });
-    } else if (question.author) {
-      if (isMounted()) setAskerBasicInfo(question.author);
-    } else if (question.userID)
-      getUserBasicInfo((newBasicUserInfo) => {
-        if (isMounted()) setAskerBasicInfo(newBasicUserInfo);
-      }, question.userID);
-    else if (isMounted()) setAskerBasicInfo({ displayName: "Anonymous" });
-  }, [isMounted, question.author, question.is_anonymous, question.userID]);
+  const askerBasicInfo = useAuthor(
+    askerUserID,
+    question.is_anonymous ? { displayName: "Anonymous" } : question.author
+  );
 
   return (
     <Container className="w-full flex-col bg-surface rounded-lg p-4 gap-2">
@@ -103,8 +92,8 @@ function Question({ question, setQuestions }: QuestionProps) {
           <label className="sr-only" htmlFor="question-answer">
             Answer
           </label>
-          <TextArea
-            className="w-full py-2 px-4 rounded"
+          <AutoTextArea
+            className="w-full"
             id="question-answer"
             minRows={2}
             onChange={(event) => {
@@ -117,11 +106,7 @@ function Question({ question, setQuestions }: QuestionProps) {
           />
           <Button
             onClick={async () => {
-              const userInteractionIssues = userSignUpProgress(user);
-              if (userInteractionIssues) {
-                if (userInteractionIssues === "NSI") setStarterModal(true);
-                return;
-              }
+              if (signUpProgressFunction) return signUpProgressFunction();
               if (!isUserKarmaSufficient(userBasicInfo))
                 return message.error(
                   "Your karma is too low to interact with this"
@@ -144,12 +129,7 @@ function Question({ question, setQuestions }: QuestionProps) {
       {!question.answered && !isProfileOwner && (
         <p className="text-muted">Waiting for an answer</p>
       )}
-      <Container className="items-center">
-        <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
-        <p className="text-muted text-base">
-          {dayjs(questionTime(question)).fromNow()}
-        </p>
-      </Container>
+      <RelativeTime clock timestamp={questionTime(question)} />
       {starterModal && (
         <StarterModal
           activeModal={starterModal}

@@ -10,7 +10,6 @@ import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import MobileIndex from "./MobileIndex";
 import Page from "../../components/containers/Page";
-import StarterModal from "../../components/modals/Starter";
 
 import { UserContext } from "../../context";
 import type { Conversation, UserBasicInfo } from "../../types";
@@ -42,13 +41,11 @@ function Conversations() {
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>();
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
     let newMessageListenerUnsubscribe: (() => void) | undefined;
 
     if (user) {
-      setStarterModal(false);
       newMessageListenerUnsubscribe = mostRecentConversationListener(
         isMounted,
         setConversations,
@@ -205,12 +202,6 @@ function Conversations() {
             )}
         </Container>
       </Container>
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
-        />
-      )}
     </Page>
   );
 }

@@ -1,9 +1,8 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
-import { hasAuthToken, sendEmailVerification } from "../../auth";
-import { Alert, Button, Drawer, Space } from "antd";
-import { message } from "../../antdMessage";
+import { hasAuthToken } from "../../auth";
+import { Button, Drawer, Space } from "antd";
 
 import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { faBell } from "@fortawesome/free-solid-svg-icons";
@@ -18,7 +17,6 @@ import { faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
 import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
-import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
@@ -31,6 +29,9 @@ import AnonymousSwitch from "./AnonymousSwitch";
 import Container from "../containers/Container";
 import HandleOutsideClick from "../containers/HandleOutsideClick";
 import DisplayName from "../views/DisplayName";
+import NotificationBadge from "./NotificationBadge";
+import SearchForm from "./SearchForm";
+import VerifyEmailAlert from "./VerifyEmailAlert";
 
 import { ThemeContext, UserContext, OnlineUsersContext } from "../../context";
 
@@ -39,9 +40,7 @@ import {
   getTotalOnlineUsers,
   getUserAvatars,
   isPageActive,
-  readErrorMessage,
   readSearchParam,
-  searchHref,
   signOut2,
   useIsMounted,
 } from "../../util";
@@ -176,28 +175,13 @@ function Header() {
             width={36}
           />
         </Link>
-        <form
-          className="flex flex-1 items-center min-w-0 bg-surface-muted py-1 px-2 rounded gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (ventSearchString) navigate(searchHref(ventSearchString));
-            setMobileHeaderActive(false);
-          }}
-        >
-          <label className="sr-only" htmlFor="mobile-search">
-            Search
-          </label>
-          <FontAwesomeIcon className="text-muted" icon={faMagnifyingGlass} />
-          <input
-            autoFocus={pathname.substring(0, 7) === "/search"}
-            className="w-full min-w-0 !border-none outline-none bg-surface-muted rounded"
-            id="mobile-search"
-            onChange={(event) => setVentSearchString(event.target.value)}
-            placeholder="Search"
-            type="search"
-            value={ventSearchString}
-          />
-        </form>
+        <SearchForm
+          autoFocus={pathname.substring(0, 7) === "/search"}
+          id="mobile-search"
+          onSearch={() => setMobileHeaderActive(false)}
+          setVentSearchString={setVentSearchString}
+          ventSearchString={ventSearchString}
+        />
         <Container className="items-center shrink-0 gap-4">
           {showAccount && (
             <Link
@@ -212,18 +196,8 @@ function Header() {
                 className="!text-accent !fill-accent text-xl"
                 icon={faBell}
               />
-              {notificationCounter > 0 && !showNotificationDropdown && (
-                <p
-                  className="text-xs bg-danger text-on-accent fill-on-accent w-4 h-4 rounded-full items-center justify-center flex"
-                  style={{
-                    position: "absolute",
-                    top: "-6px",
-                    right: "-8px",
-                    zIndex: 1,
-                  }}
-                >
-                  {notificationCounter}
-                </p>
+              {!showNotificationDropdown && (
+                <NotificationBadge count={notificationCounter} />
               )}
             </Link>
           )}
@@ -473,30 +447,7 @@ function Header() {
           )}
         </nav>
       </Drawer>
-      {user && !user.emailVerified && (
-        <Alert
-          action={
-            <Button
-              size="small"
-              onClick={() => {
-                user.reload();
-                sendEmailVerification(user)
-                  .then(() => {
-                    message.success("Verification email sent!");
-                  })
-                  .catch((error) => {
-                    message.error(readErrorMessage(error));
-                  });
-              }}
-            >
-              Re-send verification link
-            </Button>
-          }
-          title="Please verify your email address!"
-          showIcon
-          type="warning"
-        />
-      )}
+      {user && !user.emailVerified && <VerifyEmailAlert user={user} />}
     </HandleOutsideClick>
   );
 }

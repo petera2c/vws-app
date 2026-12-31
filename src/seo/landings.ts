@@ -273,10 +273,69 @@ export const ventingWebsitesLanding: LandingContent = {
   ],
 };
 
+export const omegleAlternativeLanding: LandingContent = {
+  path: "/omegle-alternative",
+  title: "Omegle Alternative for Conversation | Vent With Strangers",
+  description:
+    "Looking for sites like Omegle? Vent With Strangers is an 18+ video chat for conversation, plus anonymous venting. Not an adult site. Nudity is banned.",
+  heading: "An Omegle Alternative for Conversation",
+  intro: [
+    "People look for sites like Omegle when they want to talk to someone new. Vent With Strangers is a venting community with 18+ video chat for lonely people who want a conversation.",
+    "The goal of video chat here is to talk. You can share how you feel, listen to someone else, or just have a normal conversation with a stranger. This is not an adult site. Nudity, masturbation, and sexual behavior are banned.",
+  ],
+  sections: [
+    {
+      heading: "How video chat works",
+      paragraphs: [
+        "Create an account, verify your email, and add your birthday. Video chat is only for people 18 and older. Press Start to meet another adult, talk or type, then press Next if you want a new conversation.",
+      ],
+    },
+    {
+      heading: "Venting is still the heart of the site",
+      paragraphs: [
+        "You can also post an anonymous vent and get supportive comments. Many people use both: they vent when they need to be heard, and they video chat when they want to talk live.",
+      ],
+    },
+  ],
+  faqs: [
+    {
+      question: "Is Vent With Strangers an Omegle alternative?",
+      answer:
+        "Yes, for conversation. Adults 18 and older can video chat with a stranger. The site is also a venting community, and it is not an adult site.",
+    },
+    {
+      question: "Do I need an account to video chat?",
+      answer:
+        "Yes. Video chat requires an account, a verified email, and a birthday showing you are 18 or older.",
+    },
+    {
+      question: "Is this an adult chat site?",
+      answer:
+        "No. Video chat is 18+ and for conversation. Nudity, masturbation, and sexual behavior are banned.",
+    },
+    {
+      question: "What should I do if I need urgent help?",
+      answer:
+        "A vent site is not a substitute for emergency care. If you or someone you know is in danger, call your local emergency services. In the US and Canada, call or text 988.",
+    },
+  ],
+  ctas: [
+    { href: "/chat-with-strangers", label: "Talk with strangers on video" },
+    { href: "/vent-to-strangers", label: "Post a vent" },
+  ],
+  related: [
+    { href: "/chat-with-strangers", label: "Talk with strangers on video" },
+    { href: "/vent-to-strangers", label: "Post a vent" },
+    { href: "/vent-chat", label: "Vent chat online" },
+    { href: "/rules", label: "Read the rules" },
+  ],
+};
+
 export const landingPages: LandingContent[] = [
   ventChatLanding,
   ventAnonymouslyLanding,
   ventingWebsitesLanding,
+  omegleAlternativeLanding,
 ];
 
 export const landingByPath: Record<string, LandingContent> = Object.fromEntries(
