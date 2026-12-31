@@ -47,13 +47,15 @@ function Question({ question, setQuestions }: QuestionProps) {
 
   const isProfileOwner = Boolean(user && question.profileUserID === user.uid);
   const canDelete = Boolean(
-    user && (question.userID === user.uid || question.profileUserID === user.uid)
+    user && (question.is_mine || question.userID === user.uid || question.profileUserID === user.uid)
   );
 
   useEffect(() => {
-    getUserBasicInfo((newBasicUserInfo) => {
-      if (isMounted()) setAskerBasicInfo(newBasicUserInfo);
-    }, question.userID);
+    if (question.userID)
+      getUserBasicInfo((newBasicUserInfo) => {
+        if (isMounted()) setAskerBasicInfo(newBasicUserInfo);
+      }, question.userID);
+    else if (isMounted()) setAskerBasicInfo({ displayName: "Anonymous" });
   }, [isMounted, question.userID]);
 
   return (

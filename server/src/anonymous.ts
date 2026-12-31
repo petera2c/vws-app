@@ -1,7 +1,12 @@
 import { getRawDoc } from "./docs";
 import type { AuthUser, DocData, QueryRequest } from "./types";
 
-const anonymousCollections = new Set(["vents", "comments", "quotes"]);
+const anonymousCollections = new Set([
+  "vents",
+  "comments",
+  "quotes",
+  "questions",
+]);
 
 export const isAnonymousCollection = (collection: string) =>
   anonymousCollections.has(collection);
@@ -63,7 +68,8 @@ export const sanitizeClientDoc = async (
     void is_mine;
     return rest;
   }
-  const { userID, ...rest } = doc;
+  const { userID, is_birthday_post, ...rest } = doc;
+  void is_birthday_post;
   const next: { id: string } & DocData = { ...rest, is_anonymous: true };
   if (user?.uid && user.uid === userID) next.is_mine = true;
   return next;

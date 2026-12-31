@@ -233,6 +233,8 @@ export const getVentComments = async (
         doc,
         useToPaginate: true,
         comment: doc.get("comment"),
+        is_anonymous: doc.get("is_anonymous"),
+        is_mine: doc.get("is_mine"),
         last_updated: doc.get("last_updated"),
         like_counter: doc.get("like_counter"),
         server_timestamp: doc.get("server_timestamp"),

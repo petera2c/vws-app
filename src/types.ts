@@ -81,6 +81,8 @@ export type Question = PaginatedItem & {
   answer?: string;
   answered?: boolean;
   answered_timestamp?: number;
+  is_anonymous?: boolean;
+  is_mine?: boolean;
   profileUserID?: string;
   question?: string;
   server_timestamp?: number;
