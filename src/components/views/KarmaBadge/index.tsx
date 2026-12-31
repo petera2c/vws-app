@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 
 import { faRocket } from "@fortawesome/free-solid-svg-icons";
@@ -23,8 +23,6 @@ const KarmaBadge: React.FC<Props> = ({
   noTooltip,
   userBasicInfo,
 }) => {
-  const navigate = useNavigate();
-
   const karma =
     typeof userBasicInfo === "object" ? calculateKarma(userBasicInfo) : 0;
   const isAdmin =
@@ -39,21 +37,22 @@ const KarmaBadge: React.FC<Props> = ({
         title={noTooltip ? "" : karma + " Karma Points"}
       >
         <span>
-          <Container
-            className="cursor-pointer"
-            onClick={(e: React.MouseEvent<HTMLDivElement>) => {
-              if (noOnClick) return;
-              e.stopPropagation();
-              e.preventDefault();
-
-              if (onClick) onClick();
-              else {
-                navigate("/site-info");
-              }
-            }}
-          >
+          {noOnClick ? (
             <h5 className="bg-accent text-on-accent fill-on-accent font-normal px-2 py-1 rounded-lg">Moderator</h5>
-          </Container>
+          ) : (
+            <Link
+              to="/site-info"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (onClick) {
+                  event.preventDefault();
+                  onClick();
+                }
+              }}
+            >
+              <h5 className="bg-accent text-on-accent fill-on-accent font-normal px-2 py-1 rounded-lg">Moderator</h5>
+            </Link>
+          )}
         </span>
       </Tooltip>
     );
@@ -93,21 +92,23 @@ const KarmaBadge: React.FC<Props> = ({
         title={noTooltip ? "" : karma + " Karma Points"}
       >
         <span>
-          <Container
-            className="cursor-pointer"
-            onClick={(e: React.MouseEvent<HTMLDivElement>) => {
-              if (noOnClick) return;
-              e.stopPropagation();
-              e.preventDefault();
-
-              if (typeof onClick === "function") onClick();
-              else {
-                navigate("/site-info");
-              }
-            }}
-          >
+          {noOnClick ? (
             <FontAwesomeIcon icon={badgeIcon} color={badgeColor} />
-          </Container>
+          ) : (
+            <Link
+              aria-label={karma + " Karma Points"}
+              to="/site-info"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (onClick) {
+                  event.preventDefault();
+                  onClick();
+                }
+              }}
+            >
+              <FontAwesomeIcon icon={badgeIcon} color={badgeColor} />
+            </Link>
+          )}
         </span>
       </Tooltip>
     );

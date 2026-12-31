@@ -39,7 +39,7 @@ function MobileConversations() {
   >();
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [starterModal, setStarterModal] = useState(!user);
+  const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
     let newMessageListenerUnsubscribe: (() => void) | undefined;
@@ -107,8 +107,8 @@ function MobileConversations() {
           );
         })}
         {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
-          <button
-            className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent p-2 my-2 rounded"
+          <Button
+            className="my-2"
             onClick={() => {
               getConversations(
                 conversations,
@@ -129,11 +129,11 @@ function MobileConversations() {
             }}
           >
             Load More Conversations
-          </button>
+          </Button>
         )}
       </Container>
       {activeConversation && (
-        <Container className="relative min-w-[280px] w-screen max-w-[800px] flex-col overflow-hidden flex-1 bg-surface">
+        <Container className="relative w-full min-w-0 max-w-[800px] flex-col overflow-hidden flex-1 bg-surface">
           {!activeConversation && user && user.emailVerified && (
             <EmptyState
               action={
@@ -148,9 +148,9 @@ function MobileConversations() {
           {!user && (
             <EmptyState
               action={
-                <Button type="primary" onClick={() => setStarterModal(true)}>
-                  Get started
-                </Button>
+                <Link to="/login">
+                  <Button type="primary">Get started</Button>
+                </Link>
               }
             >
               Check your messages from friends on Vent With Strangers

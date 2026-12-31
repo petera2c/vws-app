@@ -5,21 +5,22 @@ import { sendEmailVerification } from "../../auth";
 import { Alert, Button, Dropdown, message } from "antd";
 
 import { faBell } from "@fortawesome/free-solid-svg-icons";
-import { faCircleNodes } from "@fortawesome/free-solid-svg-icons";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faHouse } from "@fortawesome/free-solid-svg-icons";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
-import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { faUser } from "@fortawesome/free-solid-svg-icons";
-import { faUserAstronaut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { ThemeContext, UserContext } from "../../context";
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { isPageActive, readErrorMessage, useIsMounted, signOut2 } from "../../util";
+import {
+  isPageActive,
+  readErrorMessage,
+  readSearchParam,
+  searchHref,
+  signOut2,
+  useIsMounted,
+} from "../../util";
 import {
   conversationsListener,
   newNotificationsListener,
@@ -33,7 +34,6 @@ import AnonymousSwitch from "./AnonymousSwitch";
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
 import NotificationList from "../NotificationList";
-import StarterModal from "../modals/Starter";
 
 function Header() {
   const isMounted = useIsMounted();
@@ -44,16 +44,13 @@ function Header() {
   const { authLoading, user, userBasicInfo } = useContext(UserContext);
   const { colorScheme } = useContext(ThemeContext);
 
-  const [activeModal, setActiveModal] = useState("");
   const [notificationCounter, setNotificationCounter] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [showFeedbackContainer, setShowFeedbackContainer] = useState(false);
   const [unreadConversationsCount, setUnreadConversationsCount] = useState<number>();
 
   const [ventSearchString, setVentSearchString] = useState(
-    pathname.substring(0, 7) === "/search"
-      ? search.substring(1, search.length)
-      : ""
+    pathname.substring(0, 7) === "/search" ? readSearchParam(search, "q") : ""
   );
 
   useEffect(() => {
@@ -114,7 +111,7 @@ function Header() {
   }, [isMounted, navigate, pathname, user]);
 
   return (
-    <Container className="flex-col w-full">
+    <header className="flex flex-col w-full">
       <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
         <Container className="grid grid-cols-[auto_minmax(0,1fr)_auto] w-full items-center gap-4 px-6 py-2">
           <Container className="items-center justify-center">
@@ -128,7 +125,7 @@ function Header() {
           </Container>
 
           <Container className="flex-1 items-center justify-center flex min-w-0 gap-4">
-            <Container className="flex shrink-0 gap-4">
+            <nav className="flex shrink-0 gap-4">
               <Link
                 className={
                   "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
@@ -140,7 +137,7 @@ function Header() {
                 to="/"
               >
                 <FontAwesomeIcon icon={faHouse} />
-                <p className="!text-inherit">Home</p>
+                <span>Home</span>
               </Link>
 
               <Link
@@ -151,7 +148,7 @@ function Header() {
                 to="/chat"
               >
                 <FontAwesomeIcon icon={faComments} />
-                <p className="!text-inherit">Inbox</p>
+                <span>Inbox</span>
 
                 {Boolean(unreadConversationsCount) && (
                   <p className="text-xs bg-danger text-on-accent fill-on-accent ml-1 min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
@@ -159,28 +156,29 @@ function Header() {
                   </p>
                 )}
               </Link>
-            </Container>
-            <Container className="items-center min-w-0 bg-surface-muted py-1 px-2 rounded">
-              <FontAwesomeIcon className="text-muted mr-2" icon={faMagnifyingGlass} />
+            </nav>
+            <form
+              className="flex items-center min-w-0 bg-surface-muted py-1 px-2 rounded gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (ventSearchString) navigate(searchHref(ventSearchString));
+              }}
+            >
+              <label className="sr-only" htmlFor="header-search">
+                Search
+              </label>
+              <FontAwesomeIcon className="text-muted" icon={faMagnifyingGlass} />
               <input
-                autoFocus={
-                  pathname.substring(0, 7) === "/search" ? true : false
-                }
-                className="w-full min-w-0 !border-none outline-none bg-surface-muted rounded"
-                onChange={(e) => {
-                  setVentSearchString(e.target.value);
-
-                  if (
-                    e.target.value ||
-                    (!e.target.value && pathname === "/search")
-                  )
-                    navigate("/search?" + e.target.value);
-                }}
+                autoFocus={pathname.substring(0, 7) === "/search"}
+                className="w-full min-w-0 bg-surface-muted rounded"
+                id="header-search"
+                onChange={(event) => setVentSearchString(event.target.value)}
                 placeholder="Search"
-                type="text"
+                type="search"
                 value={ventSearchString}
               />
-            </Container>
+              <Button htmlType="submit">Search</Button>
+            </form>
             <Link to="/vent-to-strangers">
               <Button type="primary">
                 Post a Vent
@@ -189,87 +187,74 @@ function Header() {
           </Container>
           <Container className="items-center justify-end flex shrink-0">
             {!authLoading && !user && (
-              <button
-                className="!text-accent !fill-accent font-light mx-8"
-                onClick={() => setActiveModal("login")}
-              >
-                Login
-              </button>
+              <Link className="mx-4" to="/login">
+                <Button>Login</Button>
+              </Link>
             )}
             {!authLoading && !user && (
-              <Button
-                onClick={() => setActiveModal("signUp")}
-                type="primary"
-              >
-                Sign Up
-              </Button>
+              <Link to="/signup">
+                <Button type="primary">Sign Up</Button>
+              </Link>
             )}
             {!authLoading && user && (
               <Container className="items-center gap-4">
                 <AnonymousSwitch />
                 <Dropdown
-                  popupRender={() => (
-                    <div className="bg-surface shadow-[var(--shadow)] p-1 rounded-lg">
-                      <AccountLink
-                        icon={faCircleNodes}
-                        link="/profile"
-                        pathname={pathname}
-                        text="My Public Profile"
-                      />
-                      <AccountLink
-                        icon={faUser}
-                        link="/account"
-                        pathname={pathname}
-                        text="Account"
-                      />
-                      <AccountLink
-                        icon={faUserAstronaut}
-                        link="/avatar"
-                        pathname={pathname}
-                        text="Avatar"
-                      />
-                      <AccountLink
-                        icon={faGear}
-                        link="/settings"
-                        pathname={pathname}
-                        text="Notification Settings"
-                      />
-                      <div className="my-1 border-t border-line" />
-                      <AccountLink
-                        icon={faRightFromBracket}
-                        onClick={() => {
+                  menu={{
+                    items: [
+                      {
+                        key: "profile",
+                        label: <Link to="/profile">My Public Profile</Link>,
+                      },
+                      {
+                        key: "account",
+                        label: <Link to="/account">Account</Link>,
+                      },
+                      {
+                        key: "avatar",
+                        label: <Link to="/avatar">Avatar</Link>,
+                      },
+                      {
+                        key: "settings",
+                        label: <Link to="/settings">Notification Settings</Link>,
+                      },
+                      { type: "divider" },
+                      {
+                        key: "signout",
+                        label: "Sign Out",
+                        onClick: () => {
                           signOut2(user.uid);
-                        }}
-                        pathname={pathname}
-                        text="Sign Out"
-                      />
-                    </div>
-                  )}
+                        },
+                      },
+                    ],
+                  }}
                   placement="bottomRight"
                   trigger={["click"]}
                 >
-                  <Container className="items-center cursor-pointer gap-2">
-                    <DisplayName
-                      displayName={
-                        userBasicInfo.displayName ||
-                        user.displayName ||
-                        undefined
-                      }
-                      isLink={false}
-                      noBadgeOnClick
-                      noShrink
-                      noTooltip
-                      size="small"
-                      userBasicInfo={userBasicInfo}
-                    />
-                    <FontAwesomeIcon icon={faChevronDown} />
-                  </Container>
+                  <Button aria-label="Account menu" type="text">
+                    <Container className="items-center gap-2">
+                      <DisplayName
+                        displayName={
+                          userBasicInfo.displayName ||
+                          user.displayName ||
+                          undefined
+                        }
+                        isLink={false}
+                        noBadgeOnClick
+                        noShrink
+                        noTooltip
+                        size="small"
+                        userBasicInfo={userBasicInfo}
+                      />
+                      <FontAwesomeIcon icon={faChevronDown} />
+                    </Container>
+                  </Button>
                 </Dropdown>
 
                 <Dropdown
                   popupRender={() => (
                     <Container
-                      className="flex-col relative min-w-[320px] w-[20vw] max-w-[500px] bg-surface shadow-[var(--shadow)] overflow-auto rounded-lg"
+                      className="flex-col relative min-w-[320px] w-[320px] max-w-[500px] bg-surface shadow-[var(--shadow)] overflow-auto rounded-lg"
                       style={{
                         maxHeight: "300px",
                       }}
@@ -293,7 +278,7 @@ function Header() {
                   }}
                   trigger={["click"]}
                 >
-                  <Container className="cursor-pointer relative">
+                  <Button aria-label="Notifications" className="relative" type="text">
                     <FontAwesomeIcon className="!text-accent !fill-accent text-xl" icon={faBell} />
                     {notificationCounter > 0 && (
                       <p
@@ -308,7 +293,7 @@ function Header() {
                         {notificationCounter}
                       </p>
                     )}
-                  </Container>
+                  </Button>
                 </Dropdown>
               </Container>
             )}
@@ -324,17 +309,15 @@ function Header() {
             >
               Please give us feedback on our site!
             </a>
-            <FontAwesomeIcon
-              className="cursor-pointer text-secondary hover:border-danger hover:text-danger"
-              icon={faXmark}
+            <Button
+              aria-label="Dismiss feedback"
               onClick={() => setShowFeedbackContainer(false)}
-            />
+              type="text"
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </Button>
           </Container>
         )}
-        <StarterModal
-          activeModal={activeModal}
-          setActiveModal={setActiveModal}
-        />
       </Container>
       {user && !user.emailVerified && (
         <Alert
@@ -345,7 +328,7 @@ function Header() {
                 user.reload();
                 sendEmailVerification(user)
                   .then(() => {
-                    message.success("Verification email sent! :)");
+                    message.success("Verification email sent");
                   })
                   .catch((error) => {
                     message.error(readErrorMessage(error));
@@ -360,40 +343,9 @@ function Header() {
           type="warning"
         />
       )}
-    </Container>
+    </header>
   );
 }
 
-type AccountLinkProps = {
-  icon: IconDefinition;
-  link?: string;
-  onClick?: () => void;
-  pathname: string;
-  text: string;
-};
-
-const accountLinkClassName =
-  "box-border flex w-full items-center gap-3 cursor-pointer !font-normal !text-primary hover:!bg-surface-muted [&.active]:bg-accent-soft [&.active]:!text-accent rounded-md px-3 py-2";
-
-function AccountLink({ icon, link, onClick, pathname, text }: AccountLinkProps) {
-  if (link)
-    return (
-      <Link
-        className={accountLinkClassName + isPageActive(link, pathname)}
-        to={link}
-      >
-        <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal">{text}</p>
-      </Link>
-    );
-
-  if (onClick)
-    return (
-      <div className={accountLinkClassName} onClick={onClick}>
-        <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal">{text}</p>
-      </div>
-    );
-}
-
 export default Header;
+

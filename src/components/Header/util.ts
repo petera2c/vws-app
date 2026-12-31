@@ -29,12 +29,7 @@ export const conversationsListener = (
       orderBy("last_updated", "desc"),
       limit(1)
     ),
-    (snapshot) => {
-      if (snapshot.docs && snapshot.docs[0]) {
-        const doc = snapshot.docs[0];
-        if (doc.data().go_to_inbox) navigate("/chat?" + doc.id);
-      }
-    }
+    () => undefined
   );
 
   return unsubscribe;

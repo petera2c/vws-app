@@ -75,7 +75,7 @@ export const followOrUnfollowUser = async (
   if (option) trackEvent("follow_user");
   else trackEvent("unfollow_user");
   message.success(
-    option ? "Followed Successfully :)" : "Unfollowed Successfully :)"
+    option ? "Followed Successfully" : "Unfollowed Successfully"
   );
 };
 
@@ -322,7 +322,7 @@ export const unblockUser = async (
     );
     return [...blockedUsers];
   });
-  message.success("User has been unblocked :)");
+  message.success("User has been unblocked");
 };
 
 export const updateUser = async (
@@ -444,7 +444,7 @@ export const updateUser = async (
         user.reload();
         sendEmailVerification(user)
           .then(() => {
-            message.success("Verification email sent! :)");
+            message.success("Verification email sent!");
           })
           .catch((error) => {
             message.error(readErrorMessage(error));

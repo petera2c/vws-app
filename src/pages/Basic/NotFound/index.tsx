@@ -22,7 +22,7 @@ function NotFoundPage() {
           </Link>
         }
       >
-        Page Not Found :(
+        Page Not Found
       </EmptyState>
     </Page>
   );

@@ -31,8 +31,10 @@ import {
   hasUserBlockedUser,
   isUserAccountNew,
   isUserKarmaSufficient,
+  profileHref,
   useIsMounted,
   userSignUpProgressFunction,
+  ventEditHref,
   viewTagFunction,
 } from "../../util";
 import {
@@ -255,14 +257,7 @@ function Vent({
     <Container className="w-full">
       {vent && (
         <Container className="w-full flex-col bg-surface rounded-lg">
-          <Container
-            className={`flex-col border-b border-line [&.active]:border-accent gap-2 py-4 px-4 ${
-              disablePostOnClick ? "" : "cursor-pointer"
-            }`}
-            onClick={() => {
-              if (!disablePostOnClick) navigate(partialLink);
-            }}
-          >
+          <Container className="flex-col border-b border-line [&.active]:border-accent gap-2 py-4 px-4">
             <Container className="flex w-full items-center gap-1">
               <MakeAvatar
                 displayName={author.displayName}
@@ -273,7 +268,7 @@ function Vent({
                   <Link
                     className="overflow-hidden"
                     onClick={(e) => e.stopPropagation()}
-                    to={"/profile?" + author.id}
+                    to={profileHref(author.id)}
                   >
                     <h3 className="cursor-pointer hover:underline text-xl text-secondary truncate">
                       {capitolizeFirstChar(author.displayName)}
@@ -308,7 +303,7 @@ function Vent({
                     deleteVent(navigate, ventID);
                   }}
                   editFunction={() => {
-                    navigate("/vent-to-strangers?" + vent.id);
+                    navigate(ventEditHref(vent.id));
                   }}
                   isMine={vent.is_mine}
                   objectID={vent.id}
@@ -337,10 +332,10 @@ function Vent({
               (disablePostOnClick ? "" : "cursor-pointer")
             }
             disablePostOnClick={disablePostOnClick}
-            to={vent && vent.title && vent.id ? partialLink : ""}
+            to={vent && vent.id ? partialLink : ""}
           >
             {setTitle && <h1 className="text-xl !text-primary mb-2">{vent.title}</h1>}
-            {!setTitle && <h6 className="text-xl !text-primary mb-2">{vent.title}</h6>}
+            {!setTitle && <h2 className="text-xl !text-primary mb-2">{vent.title}</h2>}
 
             <p
               className="font-normal text-secondary fill-secondary description"
@@ -369,51 +364,48 @@ function Vent({
               }
             >
               <Container className="items-center gap-4">
-                <Container className="items-center gap-1">
-                  <FontAwesomeIcon
-                    className={`cursor-pointer hover:text-danger ${hasLiked ? "text-danger" : "text-muted"}`}
-                    icon={hasLiked ? faHeartSolid : faHeart}
-                    onClick={(e) => {
-                      e.preventDefault();
+                <Button
+                  aria-label="Support"
+                  onClick={() => {
+                    if (signUpProgressFunction)
+                      return signUpProgressFunction();
 
-                      if (signUpProgressFunction)
-                        return signUpProgressFunction();
-
-                      likeOrUnlikeVent(hasLiked, setHasLiked, user, vent);
-                      setVent((current) => {
-                        if (!current) return current;
-                        const likeCount = current.like_counter || 0;
-                        if (hasLiked)
-                          return {
-                            ...current,
-                            like_counter: Math.max(likeCount - 1, 0),
-                          };
-                        return { ...current, like_counter: likeCount + 1 };
-                      });
-                    }}
-                    title="Give Support :)"
-                  />
-                  <p className="text-muted">
-                    {Math.max(vent.like_counter || 0, 0)}
-                  </p>
-                </Container>
-
-                <SmartLink
-                  className="flex items-center gap-1"
-                  disablePostOnClick={disablePostOnClick}
-                  to={vent && vent.title && vent.id ? partialLink : ""}
+                    likeOrUnlikeVent(hasLiked, setHasLiked, user, vent);
+                    setVent((current) => {
+                      if (!current) return current;
+                      const likeCount = current.like_counter || 0;
+                      if (hasLiked)
+                        return {
+                          ...current,
+                          like_counter: Math.max(likeCount - 1, 0),
+                        };
+                      return { ...current, like_counter: likeCount + 1 };
+                    });
+                  }}
+                  type="text"
                 >
                   <FontAwesomeIcon
-                    className="cursor-pointer text-muted"
-                    icon={faComment}
-                    onClick={() => {
-                      if (disablePostOnClick) textInput.current.focus();
-                    }}
+                    className={hasLiked ? "text-danger" : "text-muted"}
+                    icon={hasLiked ? faHeartSolid : faHeart}
                   />
-                  <p className="text-muted">
+                  Support {Math.max(vent.like_counter || 0, 0)}
+                </Button>
+
+                {disablePostOnClick ? (
+                  <Button
+                    aria-label="Comment"
+                    onClick={() => textInput.current?.focus()}
+                    type="text"
+                  >
+                    <FontAwesomeIcon className="text-muted" icon={faComment} />
                     {vent.comment_counter ? vent.comment_counter : 0}
-                  </p>
-                </SmartLink>
+                  </Button>
+                ) : (
+                  <Link to={partialLink}>
+                    <FontAwesomeIcon className="text-muted mr-1" icon={faComment} />
+                    {vent.comment_counter ? vent.comment_counter : 0} Comments
+                  </Link>
+                )}
               </Container>
 
               {(!user || (user && user.uid !== vent.userID && author.id)) && (
@@ -436,67 +428,27 @@ function Vent({
               {vent.comment_counter > 0 && (
                 <Container className="border-b border-line [&.active]:border-accent px-4 py-4">
                   <Dropdown
-                    popupRender={() => (
-                      <Container className="flex-col bg-surface shadow-[var(--shadow)] p-2 rounded-lg">
-                        <p
-                          className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
-                          onClick={() => {
-                            setActiveSort("First");
-
-                            getVentComments(
-                              "First",
-                              [],
-                              isMounted,
-                              setCanLoadMoreComments,
-                              setComments,
-                              false,
-                              ventID ? ventID : vent.id
-                            );
-                          }}
-                        >
-                          First
-                        </p>
-                        <p
-                          className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
-                          onClick={() => {
-                            setActiveSort("Best");
-
-                            getVentComments(
-                              "Best",
-                              [],
-                              isMounted,
-                              setCanLoadMoreComments,
-                              setComments,
-                              false,
-                              ventID ? ventID : vent.id
-                            );
-                          }}
-                        >
-                          Best
-                        </p>
-                        <p
-                          className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent py-2"
-                          onClick={() => {
-                            setActiveSort("Last");
-
-                            getVentComments(
-                              "Last",
-                              [],
-                              isMounted,
-                              setCanLoadMoreComments,
-                              setComments,
-                              false,
-                              ventID ? ventID : vent.id
-                            );
-                          }}
-                        >
-                          Last
-                        </p>
-                      </Container>
-                    )}
+                    menu={{
+                      items: ["First", "Best", "Last"].map((sort) => ({
+                        key: sort,
+                        label: sort,
+                        onClick: () => {
+                          setActiveSort(sort);
+                          getVentComments(
+                            sort,
+                            [],
+                            isMounted,
+                            setCanLoadMoreComments,
+                            setComments,
+                            false,
+                            ventID ? ventID : vent.id
+                          );
+                        },
+                      })),
+                    }}
                     trigger={["click"]}
                   >
-                    <Button type="link">Sort By: {activeSort}</Button>
+                    <Button>Sort By: {activeSort}</Button>
                   </Dropdown>
                 </Container>
               )}
@@ -515,8 +467,7 @@ function Vent({
                     );
                   })}
                   {canLoadMoreComments && comments.length > 0 && (
-                    <button
-                      className="!text-accent !fill-accent underline"
+                    <Button
                       onClick={() => {
                         getVentComments(
                           activeSort,
@@ -528,17 +479,16 @@ function Vent({
                           vent.id
                         );
                       }}
-                      key={comments.length}
                     >
                       Load More Comments
-                    </button>
+                    </Button>
                   )}
                 </Container>
               )}
               {vent.comment_counter === 0 &&
                 (!comments || (comments && comments.length === 0)) && (
                   <EmptyState>
-                    There are no comments yet. Please help this person :)
+                    There are no comments yet.
                   </EmptyState>
                 )}
             </Container>
@@ -555,16 +505,18 @@ function Vent({
               style={{ bottom: 0 }}
             >
               {isUserAccountNewLocal && (
-                <Link to="/rules">
-                  <button className="!text-accent !fill-accent ml-2 mb-2" type="button">
-                    Read Our VWS Rules
-                  </button>
+                <Link className="ml-2 mb-2" to="/rules">
+                  Read Our VWS Rules
                 </Link>
               )}
               <Container className="flex-1 items-center gap-2">
                 <Container className="relative flex-col flex-1">
+                  <label className="sr-only" htmlFor="vent-comment">
+                    Comment
+                  </label>
                   <MentionsInput
                     className="mentions"
+                    id="vent-comment"
                     onChange={(e) => {
                       if (signUpProgressFunction)
                         return signUpProgressFunction();
@@ -576,7 +528,7 @@ function Vent({
 
                       setCommentString(e.target.value);
                     }}
-                    placeholder="Say something nice :)"
+                    placeholder="Write a comment"
                     inputRef={textInput}
                     value={commentString}
                   >

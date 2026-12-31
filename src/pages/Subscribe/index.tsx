@@ -110,7 +110,7 @@ const App = () => (
     description="Help Support Vent With Strangers"
     title="Subscribe"
   >
-    <Container className="flex-col relative min-w-[280px] w-[50vw] max-w-[1000px] items-center bg-surface p-8 rounded-lg">
+    <Container className="flex-col relative w-full min-w-0 max-w-[1000px] items-center bg-surface p-4 min-[940px]:p-8 min-[940px]:min-w-[280px] rounded-lg">
       <h1 className="text-secondary fill-secondary text-center mb-4">Subscribing will...</h1>
       <ul className="text-lg !text-primary mb-4">
         <li>All 'pay to use' future features</li>

@@ -1,13 +1,14 @@
-import React, { useContext, useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import React, { useContext } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import NewVentComponent from "../../components/NewVent";
 import Page from "../../components/containers/Page";
-import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { UserContext } from "../../context";
+import { readSearchParam } from "../../util";
 
 function NewVentPage() {
   const location = useLocation();
@@ -16,30 +17,27 @@ function NewVentPage() {
   const { user } = useContext(UserContext);
 
   const { search } = location;
-  const ventID = id || (search ? search.substring(1) : null);
-  const [starterModal, setStarterModal] = useState(false);
-
-  useEffect(() => {
-    if (!user) {
-      setStarterModal(true);
-    } else setStarterModal(false);
-  }, [setStarterModal, user]);
+  const ventID = id || readSearchParam(search, "id") || null;
 
   return (
     <Page className="p-4">
       <Container>
-        <Container className="flex-1">
+        <Container className="flex-1 flex-col gap-4">
+          {!user && (
+            <Container className="items-center justify-center bg-surface p-4 rounded-lg gap-2">
+              <p>Sign in to post a vent.</p>
+              <Link to="/login">
+                <Button>Login</Button>
+              </Link>
+              <Link to="/signup">
+                <Button type="primary">Sign Up</Button>
+              </Link>
+            </Container>
+          )}
           <NewVentComponent ventID={ventID} />
         </Container>
         <SubscribeColumn />
       </Container>
-
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
-        />
-      )}
     </Page>
   );
 }

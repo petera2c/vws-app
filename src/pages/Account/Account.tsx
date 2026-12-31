@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 import TextArea from "react-textarea-autosize";
-import { Button, message } from "antd";
+import { Button, Select, message } from "antd";
 import DatePicker from "./DatePicker";
 
 import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
@@ -82,19 +82,43 @@ function AccountSection() {
     <Page className="p-4">
       <Container>
         <Container className="flex-1 flex-col gap-4">
-          <form className="flex-1 flex-col bg-surface p-4 rounded-lg">
-            <h6 className="!text-accent !fill-accent font-bold mb-4">Personal Information</h6>
+          <form
+            className="flex-1 flex-col bg-surface p-4 rounded-lg"
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateUser(
+                bio,
+                birthDate,
+                confirmPassword,
+                displayName,
+                education,
+                email,
+                gender,
+                kids,
+                newPassword,
+                partying,
+                politics,
+                pronouns,
+                religion,
+                setUserBasicInfo,
+                user,
+                userInfo
+              );
+            }}
+          >
+            <h2 className="font-bold mb-4">Personal Information</h2>
             <Container className="flex shrink-0 flex-wrap">
               <Container
                 className={
                   "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb-2">Display Name</p>
+                <label className="mb-2" htmlFor="account-display-name">Display Name</label>
                 <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faMonument} />
                   <input
                     className="w-full rounded"
+                    id="account-display-name"
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Art Vandalay"
                     type="text"
@@ -107,15 +131,16 @@ function AccountSection() {
                   "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb-2">Email</p>
+                <label className="mb-2" htmlFor="account-email">Email</label>
                 <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faPaperPlane} />
                   <input
                     className="w-full rounded"
+                    id="account-email"
                     onChange={(e) => setEmail(e.target.value)}
                     name="email"
                     placeholder="artvandalay@gmail.com"
-                    type="text"
+                    type="email"
                     value={email}
                   />
                 </Container>
@@ -128,11 +153,12 @@ function AccountSection() {
                   "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb-2">Gender</p>
+                <label className="mb-2" htmlFor="account-gender">Gender</label>
                 <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
                   <input
                     className="w-full rounded"
+                    id="account-gender"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.error(
@@ -152,12 +178,13 @@ function AccountSection() {
                   "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb-2">Pronouns</p>
+                <label className="mb-2" htmlFor="account-pronouns">Pronouns</label>
                 <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
                   <input
                     autoComplete="off"
                     className="w-full rounded"
+                    id="account-pronouns"
                     onChange={(e) => {
                       if (e.target.value.length > 50)
                         return message.error(
@@ -175,18 +202,19 @@ function AccountSection() {
               </Container>
             </Container>
 
-            <p className="mb-2">Bio</p>
+            <label className="mb-2" htmlFor="account-bio">Bio</label>
             <TextArea
               className="w-full py-2 px-4 rounded"
+              id="account-bio"
               onChange={(event) => {
                 if (calculateKarma(userBasicInfo) < 20)
                   return message.error(
-                    "You need 20 karma points to interact with this :)"
+                    "You need 20 karma points to interact with this"
                   );
 
                 setBio(event.target.value);
               }}
-              placeholder="Let us know about you :)"
+              placeholder="Let us know about you"
               minRows={3}
               value={bio}
             />
@@ -194,12 +222,13 @@ function AccountSection() {
             <Container className="w-full flex shrink-0 flex-wrap">
               <Container className="flex-col pr-2 mb-4">
                 <Container className="items-center justify-start py-2">
-                  <p className="mr-2 mb-2">Birthday</p>
+                  <label className="mr-2 mb-2" htmlFor="account-birthday">Birthday</label>
                   <FontAwesomeIcon className="text-muted" icon={faCakeCandles} />
                 </Container>
 
                 <Container className="items-center">
                   <DatePicker
+                    id="account-birthday"
                     value={
                       birthDate
                         ? dayjs(birthDate.format("YYYY/MM/DD"), "YYYY/MM/DD")
@@ -213,7 +242,7 @@ function AccountSection() {
                       if (diffInYears > 11) setBirthDate(date);
                       else
                         message.error(
-                          "You are too young to use this application :'("
+                          "You are too young to use this application"
                         );
                     }}
                     size="large"
@@ -226,114 +255,80 @@ function AccountSection() {
                   shared with any 3rd party.
                 </p>
                 <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <p className="mr-2 mb-2">Partying</p>
-                  <Container className="gap-2 flex shrink-0 flex-wrap">
-                    {partyingList.map((str, index) => {
-                      return (
-                        <Button
-                          key={index}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (partying !== index) setPartying(index);
-                            else setPartying(undefined);
-                          }}
-                          type={partying === index ? "primary" : "default"}
-                        >
-                          {str}
-                        </Button>
-                      );
-                    })}
-                  </Container>
+                  <label className="mr-2 mb-2" htmlFor="account-partying">Partying</label>
+                  <Select
+                    allowClear
+                    className="w-full max-w-[320px]"
+                    id="account-partying"
+                    onChange={(value) => setPartying(value)}
+                    options={partyingList.map((str, index) => ({
+                      label: str,
+                      value: index,
+                    }))}
+                    value={typeof partying === "number" ? partying : undefined}
+                  />
                 </Container>
 
                 <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <p className="mr-2 mb-2">Political Beliefs</p>
-                  <Container className="gap-2 flex shrink-0 flex-wrap">
-                    {politicalBeliefsList.map((str, index) => {
-                      return (
-                        <Button
-                          key={index}
-                          onClick={(e) => {
-                            e.preventDefault();
-
-                            if (politics !== index) setPolitics(index);
-                            else setPolitics(undefined);
-                          }}
-                          type={politics === index ? "primary" : "default"}
-                        >
-                          {str}
-                        </Button>
-                      );
-                    })}
-                  </Container>
+                  <label className="mr-2 mb-2" htmlFor="account-politics">Political Beliefs</label>
+                  <Select
+                    allowClear
+                    className="w-full max-w-[320px]"
+                    id="account-politics"
+                    onChange={(value) => setPolitics(value)}
+                    options={politicalBeliefsList.map((str, index) => ({
+                      label: str,
+                      value: index,
+                    }))}
+                    value={typeof politics === "number" ? politics : undefined}
+                  />
                 </Container>
                 <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <p className="mr-2 mb-2">Religious Beliefs</p>
-                  <Container className="gap-2 flex shrink-0 flex-wrap">
-                    {religiousBeliefsList.map((str, index) => {
-                      return (
-                        <Button
-                          key={index}
-                          onClick={(e) => {
-                            e.preventDefault();
-
-                            if (religion !== str) setReligion(str);
-                            else setReligion(undefined);
-                          }}
-                          type={religion === str ? "primary" : "default"}
-                        >
-                          {str}
-                        </Button>
-                      );
-                    })}
-                  </Container>
+                  <label className="mr-2 mb-2" htmlFor="account-religion">Religious Beliefs</label>
+                  <Select
+                    allowClear
+                    className="w-full max-w-[320px]"
+                    id="account-religion"
+                    onChange={(value) => setReligion(value)}
+                    options={religiousBeliefsList.map((str) => ({
+                      label: str,
+                      value: str,
+                    }))}
+                    value={typeof religion === "string" ? religion : undefined}
+                  />
                 </Container>
                 <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <p className="mr-2 mb-2">Education</p>
-                  <Container className="gap-2 flex shrink-0 flex-wrap">
-                    {educationList.map((str, index) => {
-                      return (
-                        <Button
-                          key={index}
-                          onClick={(e) => {
-                            e.preventDefault();
-
-                            if (education !== index) setEducation(index);
-                            else setEducation(undefined);
-                          }}
-                          type={education === index ? "primary" : "default"}
-                        >
-                          {str}
-                        </Button>
-                      );
-                    })}
-                  </Container>
+                  <label className="mr-2 mb-2" htmlFor="account-education">Education</label>
+                  <Select
+                    allowClear
+                    className="w-full max-w-[320px]"
+                    id="account-education"
+                    onChange={(value) => setEducation(value)}
+                    options={educationList.map((str, index) => ({
+                      label: str,
+                      value: index,
+                    }))}
+                    value={typeof education === "number" ? education : undefined}
+                  />
                 </Container>
                 <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <p className="mb-2 mr-2">Do you have kids?</p>
-                  <Container className="gap-2 flex shrink-0 flex-wrap">
-                    {kidsList.map((str, index) => {
-                      return (
-                        <Button
-                          key={index}
-                          onClick={(e) => {
-                            e.preventDefault();
-
-                            if (kids !== index) setKids(index);
-                            else setKids(undefined);
-                          }}
-                          type={kids === index ? "primary" : "default"}
-                        >
-                          {str}
-                        </Button>
-                      );
-                    })}
-                  </Container>
+                  <label className="mb-2 mr-2" htmlFor="account-kids">Do you have kids?</label>
+                  <Select
+                    allowClear
+                    className="w-full max-w-[320px]"
+                    id="account-kids"
+                    onChange={(value) => setKids(value)}
+                    options={kidsList.map((str, index) => ({
+                      label: str,
+                      value: index,
+                    }))}
+                    value={typeof kids === "number" ? kids : undefined}
+                  />
                 </Container>
               </Container>
             </Container>
 
-            <h6 className="!text-accent !fill-accent font-bold mb-4">Change your Password</h6>
+            <h2 className="font-bold mb-4">Change your Password</h2>
 
             <Container className="flex shrink-0 flex-wrap">
               <Container
@@ -341,17 +336,17 @@ function AccountSection() {
                   "flex-col pr-2 mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb-2">New Password</p>
+                <label className="mb-2" htmlFor="account-new-password">New Password</label>
                 <Container className="items-center">
                   <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
 
                   <input
-                    autoComplete="off"
+                    autoComplete="new-password"
                     className="w-full rounded"
+                    id="account-new-password"
                     name="password-change"
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="*******"
-                    type={canSeePassword ? "" : "password"}
+                    type={canSeePassword ? "text" : "password"}
                     value={newPassword}
                   />
                 </Container>
@@ -361,80 +356,54 @@ function AccountSection() {
                   "flex-col mb-4 " + (isMobileOrTablet ? "w-full" : "w-1/2")
                 }
               >
-                <p className="mb-2">Confirm Password</p>
+                <label className="mb-2" htmlFor="account-confirm-password">Confirm Password</label>
                 <Container className="items-center">
                   <Container className="flex-1 items-center">
                     <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
                     <input
-                      autoComplete="off"
+                      autoComplete="new-password"
                       className="w-full rounded"
+                      id="account-confirm-password"
                       name="confirm-password-change"
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="*******"
-                      type={canSeePassword ? "" : "password"}
+                      type={canSeePassword ? "text" : "password"}
                       value={confirmPassword}
                     />
                   </Container>
-                  <FontAwesomeIcon
-                    className={
-                      "cursor-pointer ml-2 " + (canSeePassword ? "!text-accent !fill-accent active" : "")
-                    }
-                    icon={faEye}
+                  <Button
+                    aria-label={canSeePassword ? "Hide password" : "Show password"}
                     onClick={() => setCanSeePassword(!canSeePassword)}
-                  />
+                    type="text"
+                  >
+                    <FontAwesomeIcon icon={faEye} />
+                  </Button>
                 </Container>
               </Container>
             </Container>
+            <Container className="items-center justify-center p-4">
+              <Button
+                className="mx-1"
+                htmlType="button"
+                onClick={() => {
+                  setDisplayName(user.displayName);
+                  setEmail(user.email);
+                  setNewPassword("");
+                  setConfirmPassword("");
+                  setAccountInfo(userInfo);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button className="mx-1" htmlType="submit" type="primary">
+                Apply
+              </Button>
+            </Container>
           </form>
-          <Container className="items-center justify-center bg-surface p-4 rounded-lg">
-            <Button
-              className="mx-1"
-              onClick={() => {
-                setDisplayName(user.displayName);
-                setEmail(user.email);
-                setNewPassword("");
-                setConfirmPassword("");
-                setAccountInfo(userInfo);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              className="mx-1"
-              type="primary"
-              onClick={() =>
-                updateUser(
-                  bio,
-                  birthDate,
-                  confirmPassword,
-                  displayName,
-                  education,
-                  email,
-                  gender,
-                  kids,
-                  newPassword,
-                  partying,
-                  politics,
-                  pronouns,
-                  religion,
-                  setUserBasicInfo,
-                  user,
-                  userInfo
-                )
-              }
-            >
-              Apply
-            </Button>
-          </Container>
 
           <Container className="mt-4">
-            <button
-              className="cursor-pointer hover:underline text-secondary fill-secondary"
-              onClick={() => setDeleteAccountModal(true)}
-              type="button"
-            >
+            <Button danger onClick={() => setDeleteAccountModal(true)}>
               Delete Account and All Data
-            </button>
+            </Button>
           </Container>
         </Container>
         <SubscribeColumn />

@@ -232,7 +232,7 @@ function ChatWithStrangersPage() {
     };
     const onReported = () => {
       if (!isMounted()) return;
-      message.success("Report successful :)");
+      message.success("Report successful");
       closePeer();
       pendingSignalsRef.current = [];
       setCallStatus("partnerLeft");
@@ -369,25 +369,34 @@ function ChatWithStrangersPage() {
                     </p>
                   ))}
                 </Container>
-                <Container className="w-full gap-2">
+                <form
+                  className="w-full gap-2 flex"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const text = chatInput.trim();
+                    if (!text) return;
+                    sendVideoChat(text);
+                    setChatMessages((messages) => [
+                      ...messages,
+                      { fromSelf: true, text },
+                    ]);
+                    setChatInput("");
+                  }}
+                >
+                  <label className="sr-only" htmlFor="video-chat-message">
+                    Message
+                  </label>
                   <input
                     className="flex-1 border border-line rounded-lg px-3 py-2 bg-surface text-primary"
+                    id="video-chat-message"
                     onChange={(event) => setChatInput(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter") return;
-                      const text = chatInput.trim();
-                      if (!text) return;
-                      sendVideoChat(text);
-                      setChatMessages((messages) => [
-                        ...messages,
-                        { fromSelf: true, text },
-                      ]);
-                      setChatInput("");
-                    }}
                     placeholder="Type a message"
                     value={chatInput}
                   />
-                </Container>
+                  <Button htmlType="submit" type="primary">
+                    Send
+                  </Button>
+                </form>
               </Container>
             )}
           </Container>

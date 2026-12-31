@@ -116,7 +116,7 @@ export const reportComment = async (
     ventID,
   });
 
-  message.success("Report successful :)");
+  message.success("Report successful");
 };
 
 export const swapTags = (commentText?: string) => {

@@ -1,10 +1,10 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import Page from "../../components/containers/Page";
-import StarterModal from "../../components/modals/Starter";
 import UserComp from "../../components/User";
 
 import { UserContext } from "../../context";
@@ -18,7 +18,6 @@ function MakeFriendsPage() {
     getIsMobileOrTablet()
   );
   const [matches, setMatches] = useState([]);
-  const [starterModal, setStarterModal] = useState(!user);
   const [userInfo, setUserInfo] = useState({});
 
   useEffect(() => {
@@ -42,13 +41,13 @@ function MakeFriendsPage() {
         <Container
           className={
             "flex-col items-center justify-center bg-surface p-4 rounded-lg " +
-            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[50vw] max-w-[1000px] ")
+            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-full max-w-[1000px] ")
           }
         >
-          <h6 className="cursor-pointer text-center" onClick={() => setStarterModal(true)}>
-            Get matches with other awesome people on Vent With strangers!
-            <span className="!text-accent !fill-accent"> Get started now :) </span>
-          </h6>
+          <h1 className="text-center">Get matches with other people</h1>
+          <Link to="/login">
+            <Button type="primary">Get started</Button>
+          </Link>
         </Container>
       )}
 
@@ -56,15 +55,15 @@ function MakeFriendsPage() {
         <Container
           className={
             "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
-            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[50vw] max-w-[1000px] ")
+            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-full max-w-[1000px] ")
           }
         >
+          <p className="text-center">
+            Complete your profile interests so we can start making you
+            recommendations.
+          </p>
           <Link to="/account">
-            <h6 className="text-center">
-              Complete your
-              <span className="!text-accent !fill-accent"> Profile Interests </span>
-              so we can start making you recommendations :)
-            </h6>
+            <Button type="primary">Complete profile</Button>
           </Link>
         </Container>
       )}
@@ -72,12 +71,12 @@ function MakeFriendsPage() {
       <Container
         className={
           "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
-          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-[50vw] max-w-[1000px] ")
+          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-full max-w-[1000px] ")
         }
       >
         <h1 className="!text-primary text-center mb-4">Make Friends Online</h1>
         <h4 className="text-secondary fill-secondary text-center">
-          Making friends online has never been better! :) Tell us a little bit
+          Making friends online has never been better! Tell us a little bit
           about yourself and we can help you make friends!
         </h4>
       </Container>
@@ -222,12 +221,6 @@ function MakeFriendsPage() {
           </div>
         </Container>
       </Container>
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
-        />
-      )}
     </Page>
   );
 }

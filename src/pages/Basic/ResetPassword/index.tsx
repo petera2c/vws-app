@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Form, Space, message } from "antd";
+import { Button, Form, Input, Space, message } from "antd";
 
 import Page from "../../../components/containers/Page";
 
@@ -23,7 +23,7 @@ function ResetPassword() {
       <Space align="center" className="py-8" direction="vertical">
         <Space
           align="center"
-          className="relative min-w-[280px] w-[50vw] max-w-[1000px] bg-surface p-8 rounded-lg"
+          className="relative min-w-[280px] w-full max-w-[1000px] bg-surface p-8 rounded-lg"
           direction="vertical"
           size="small"
         >
@@ -44,24 +44,18 @@ function ResetPassword() {
             }}
           >
             <Form.Item
+              label="New password"
               name="password"
               rules={[{ required: true, message: "Required" }]}
             >
-              <input
-                className="py-2 px-4 mb-2 rounded"
-                type="password"
-                placeholder="New password"
-              />
+              <Input.Password autoComplete="new-password" />
             </Form.Item>
             <Form.Item
+              label="Confirm password"
               name="confirmPassword"
               rules={[{ required: true, message: "Required" }]}
             >
-              <input
-                className="py-2 px-4 mb-2 rounded"
-                type="password"
-                placeholder="Confirm password"
-              />
+              <Input.Password autoComplete="new-password" />
             </Form.Item>
             <Button htmlType="submit" size="large" type="primary">
               Save Password

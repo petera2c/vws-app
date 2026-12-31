@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
 import TextArea from "react-textarea-autosize";
-import { Button, Dropdown, Modal, Space, message } from "antd";
+import { Button, Dropdown, Modal, Radio, Space, message } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -56,6 +56,7 @@ import {
   getUserBasicInfo,
   hasUserBlockedUser,
   isUserKarmaSufficient,
+  readSearchParam,
   useIsMounted,
   userSignUpProgress,
 } from "../../util";
@@ -110,7 +111,7 @@ function ProfileSection() {
   const [comments, setComments] = useState<CommentType[]>([]);
   const [questions, setQuestions] = useState<QuestionType[]>([]);
 
-  if (search) search = search.substring(1);
+  search = readSearchParam(search, "id");
   if (!search && user) search = user.uid;
 
   useEffect(() => {
@@ -385,12 +386,12 @@ function ProfileSection() {
                   user &&
                   search !== user.uid && (
                     <Dropdown
-                      popupRender={() => (
-                        <Container className="flex-col w-full bg-surface border border-line [&.active]:border-accent px-4 py-2 rounded-lg">
-                          <Container
-                            className="cursor-pointer text-secondary hover:text-accent items-center"
-                            onClick={(e) => {
-                              e.preventDefault();
+                      menu={{
+                        items: [
+                          {
+                            key: "block",
+                            label: "Block Person",
+                            onClick: () => {
                               Modal.confirm({
                                 title: "Block User",
                                 content:
@@ -400,23 +401,19 @@ function ProfileSection() {
                                   blockUser(user.uid, search);
                                 },
                               });
-                            }}
-                          >
-                            <p className=" flex-1">Block Person</p>
-                            <FontAwesomeIcon
-                              className="ml-2"
-                              icon={faUserLock}
-                            />
-                          </Container>
-                        </Container>
-                      )}
+                            },
+                          },
+                        ],
+                      }}
                       placement="bottomRight"
                       trigger={["click"]}
                     >
-                      <FontAwesomeIcon
-                        className="cursor-pointer text-muted"
-                        icon={faEllipsisVertical}
-                      />
+                      <Button aria-label="Profile options" type="text">
+                        <FontAwesomeIcon
+                          className="text-muted"
+                          icon={faEllipsisVertical}
+                        />
+                      </Button>
                     </Dropdown>
                   )}
               </Container>
@@ -425,9 +422,10 @@ function ProfileSection() {
                 (user ? search !== user.uid : true) &&
                 !isBlocked && (
                   <Container className="flex-col w-full gap-2">
-                    <h6>Ask a question</h6>
+                    <label htmlFor="profile-question">Ask a question</label>
                     <TextArea
                       className="w-full py-2 px-4 rounded"
+                      id="profile-question"
                       minRows={2}
                       onChange={(event) => {
                         const userInteractionIssues = userSignUpProgress(user);
@@ -442,7 +440,7 @@ function ProfileSection() {
                           );
                         setQuestionString(event.target.value);
                       }}
-                      placeholder="Ask something :)"
+                      placeholder="Ask something"
                       value={questionString}
                     />
                     <Button
@@ -479,66 +477,22 @@ function ProfileSection() {
           <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
           {user && search === user.uid && (
             <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
-              <h6>Default when people visit</h6>
-              <Container className="gap-2 flex shrink-0 flex-wrap">
-                <Button
-                  className={
-                    "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                    (readProfileSection(userInfo.default_profile_section) ===
-                    "posts"
-                      ? "!text-accent !fill-accent active"
-                      : "")
-                  }
-                  onClick={async () => {
-                    await updateDefaultProfileSection("posts", user.uid);
-                    if (isMounted())
-                      setUserInfo((oldInfo) => ({
-                        ...oldInfo,
-                        default_profile_section: "posts",
-                      }));
-                  }}
-                >
-                  Posts
-                </Button>
-                <Button
-                  className={
-                    "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                    (readProfileSection(userInfo.default_profile_section) ===
-                    "comments"
-                      ? "!text-accent !fill-accent active"
-                      : "")
-                  }
-                  onClick={async () => {
-                    await updateDefaultProfileSection("comments", user.uid);
-                    if (isMounted())
-                      setUserInfo((oldInfo) => ({
-                        ...oldInfo,
-                        default_profile_section: "comments",
-                      }));
-                  }}
-                >
-                  Comments
-                </Button>
-                <Button
-                  className={
-                    "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
-                    (readProfileSection(userInfo.default_profile_section) ===
-                    "questions"
-                      ? "!text-accent !fill-accent active"
-                      : "")
-                  }
-                  onClick={async () => {
-                    await updateDefaultProfileSection("questions", user.uid);
-                    if (isMounted())
-                      setUserInfo((oldInfo) => ({
-                        ...oldInfo,
-                        default_profile_section: "questions",
-                      }));
-                  }}
-                >
-                  Questions
-                </Button>
-              </Container>
+              <p>Default when people visit</p>
+              <Radio.Group
+                onChange={async (event) => {
+                  await updateDefaultProfileSection(event.target.value, user.uid);
+                  if (isMounted())
+                    setUserInfo((oldInfo) => ({
+                      ...oldInfo,
+                      default_profile_section: event.target.value,
+                    }));
+                }}
+                value={readProfileSection(userInfo.default_profile_section)}
+              >
+                <Radio value="posts">Posts</Radio>
+                <Radio value="comments">Comments</Radio>
+                <Radio value="questions">Questions</Radio>
+              </Radio.Group>
             </Container>
           )}
           <Container className="overflow-hidden flex-col bg-surface rounded-lg">
@@ -558,7 +512,7 @@ function ProfileSection() {
               endMessage={
                 vents.length !== 0 ? (
                   <p className="!text-primary text-center mt-4">
-                    <b>Yay! You have seen it all</b>
+                    You have seen every post.
                   </p>
                 ) : (
                   <div />
@@ -605,15 +559,17 @@ function ProfileSection() {
                   {comments &&
                     comments.map((comment, index) => {
                       return (
-                        <Link key={index} to={"/vent/" + comment.ventID + "/"}>
+                        <Container className="flex-col" key={index}>
                           <Comment
                             arrayLength={comments.length}
                             commentID={comment.id}
                             commentIndex={index}
                             comment2={comment}
-                            key={index}
                           />
-                        </Link>
+                          <Link to={"/vent/" + comment.ventID + "/"}>
+                            View vent
+                          </Link>
+                        </Container>
                       );
                     })}
                 </Container>

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { doc, updateDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { useDocument } from "../../db/useDocument";
-import { Button, Checkbox, message } from "antd";
+import { Button, Checkbox, Radio, message } from "antd";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -54,7 +54,7 @@ function SettingsSection() {
       <Container
         className={
           "items-center relative flex-col px-4 " +
-          (isMobileOrTablet ? "min-w-[280px] w-screen max-w-[800px]" : "min-w-[280px] w-[50vw] max-w-[1000px]")
+          (isMobileOrTablet ? "min-w-[280px] w-full max-w-[800px]" : "min-w-[280px] w-full max-w-[1000px]")
         }
       >
         <LoadingHeart />
@@ -66,22 +66,26 @@ function SettingsSection() {
       <Container>
         <Container className="flex-col flex-1 bg-surface rounded-lg gap-4 p-4">
           <Container className="flex-col">
-            <h6 className="!text-accent !fill-accent font-bold">Appearance</h6>
-            <Container className="gap-2 flex shrink-0 flex-wrap mt-2">
-              {themePreferences.map((themePreference) => {
-                return (
-                  <Button
-                    key={themePreference.id}
-                    onClick={() => setPreference(themePreference.id)}
-                    type={
-                      preference === themePreference.id ? "primary" : "default"
-                    }
-                  >
-                    {themePreference.label}
-                  </Button>
-                );
-              })}
-            </Container>
+            <h2 className="font-bold">Appearance</h2>
+            <Radio.Group
+              className="mt-2"
+              onChange={(event) => {
+                const nextPreference = event.target.value;
+                if (
+                  nextPreference === "system" ||
+                  nextPreference === "light" ||
+                  nextPreference === "dark"
+                )
+                  setPreference(nextPreference);
+              }}
+              value={preference}
+            >
+              {themePreferences.map((themePreference) => (
+                <Radio key={themePreference.id} value={themePreference.id}>
+                  {themePreference.label}
+                </Radio>
+              ))}
+            </Radio.Group>
           </Container>
 
           {!settingsSnapshot && <LoadingHeart />}
@@ -89,7 +93,7 @@ function SettingsSection() {
           {settingsSnapshot && (
           <>
           <Container className="flex-col">
-            <h6 className="!text-accent !fill-accent font-bold">Master Notifications</h6>
+            <h2 className="font-bold">Master Notifications</h2>
             <Setting
               description="Recieve a notification I post a new vent"
               handleChange={handleChange}
@@ -142,7 +146,7 @@ function SettingsSection() {
           </Container>
 
           <Container className="flex-col pl-8">
-            <h6 className="!text-accent !fill-accent font-bold">Email Notifications</h6>
+            <h2 className="font-bold">Email Notifications</h2>
             <Setting
               description="Email me when I post a new vent"
               handleChange={handleChange}
@@ -193,11 +197,10 @@ function SettingsSection() {
             />
           </Container>
 
-          <h6 className="!text-accent !fill-accent font-bold">Privacy and Content Preferences</h6>
+          <h2 className="font-bold">Privacy and Content Preferences</h2>
 
           <Container className="flex-col items-start gap-4">
-            <button
-              className="cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent"
+            <Button
               onClick={() => {
                 if (blockedUsers && blockedUsers.length > 0) {
                   setBlockedUsers([]);
@@ -213,7 +216,7 @@ function SettingsSection() {
               }}
             >
               Blocked Users
-            </button>
+            </Button>
 
             {blockedUsers.map((blockedUserID) => (
               <UserDisplay
@@ -275,13 +278,10 @@ function UserDisplay({
   }, [blockedUserID, isMounted]);
 
   return (
-    <button
-      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent text-lg rounded gap-2 p-2"
-      onClick={() => unblockUser(blockedUserID, setBlockedUsers, userID)}
-    >
+    <Button onClick={() => unblockUser(blockedUserID, setBlockedUsers, userID)}>
       {userBasicInfo.displayName}
       <FontAwesomeIcon icon={faXmark} />
-    </button>
+    </Button>
   );
 }
 
@@ -305,22 +305,20 @@ function Setting({
   if (!setAll) main = setting;
 
   return (
-    <Container
-      className="cursor-pointer items-center py-2"
-      onClick={() => {
-        if (setAll) {
-          handleChange(master, !settingsSnapshot.data()?.[master]);
-          handleChange(email, !settingsSnapshot.data()?.[master], false);
-        } else handleChange(main, !settingsSnapshot.data()?.[main]);
-      }}
-    >
+    <label className="flex items-center py-2 cursor-pointer">
       <Checkbox
         checked={!!settingsSnapshot.data()?.[main]}
-        className="mr-2 pointer-events-none"
-      />
-
-      <p className="">{description}</p>
-    </Container>
+        className="mr-2"
+        onChange={() => {
+          if (setAll) {
+            handleChange(master, !settingsSnapshot.data()?.[master]);
+            handleChange(email, !settingsSnapshot.data()?.[master], false);
+          } else handleChange(main, !settingsSnapshot.data()?.[main]);
+        }}
+      >
+        {description}
+      </Checkbox>
+    </label>
   );
 }
 

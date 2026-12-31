@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
 import { sendEmailVerification } from "../../auth";
-import { Alert, Button, message, Space } from "antd";
+import { Alert, Button, Drawer, message, Space } from "antd";
 
 import { faChartLine } from "@fortawesome/free-solid-svg-icons";
 import { faBars } from "@fortawesome/free-solid-svg-icons";
@@ -30,7 +30,6 @@ import AnonymousSwitch from "./AnonymousSwitch";
 import Container from "../containers/Container";
 import HandleOutsideClick from "../containers/HandleOutsideClick";
 import DisplayName from "../views/DisplayName";
-import StarterModal from "../modals/Starter";
 
 import { ThemeContext, UserContext, OnlineUsersContext } from "../../context";
 
@@ -40,6 +39,8 @@ import {
   getUserAvatars,
   isPageActive,
   readErrorMessage,
+  readSearchParam,
+  searchHref,
   signOut2,
   useIsMounted,
 } from "../../util";
@@ -76,13 +77,10 @@ function Header() {
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(
     false
   );
-  const [starterModal, setStarterModal] = useState<boolean | string>(false);
   const [unreadConversationsCount, setUnreadConversationsCount] = useState<number>();
 
   const [ventSearchString, setVentSearchString] = useState(
-    pathname.substring(0, 7) === "/search"
-      ? search.substring(1, search.length)
-      : ""
+    pathname.substring(0, 7) === "/search" ? readSearchParam(search, "q") : ""
   );
 
   useEffect(() => {
@@ -160,7 +158,7 @@ function Header() {
       }}
       style={{ zIndex: 10 }}
     >
-      <Container className="w-full items-center justify-between border-b border-line [&.active]:border-accent py-2 px-4">
+      <Container className="w-full items-center gap-3 border-b border-line [&.active]:border-accent py-2 px-4">
         <Link to="/">
           <img
             alt="Go Home"
@@ -169,18 +167,41 @@ function Header() {
             src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
           />
         </Link>
-        <Container className="items-center min-w-[88px] justify-end">
-          {!authLoading && user && <AnonymousSwitch />}
+        <form
+          className="flex flex-1 items-center min-w-0 bg-surface-muted py-1 px-2 rounded gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (ventSearchString) navigate(searchHref(ventSearchString));
+            setMobileHeaderActive(false);
+          }}
+        >
+          <label className="sr-only" htmlFor="mobile-search">
+            Search
+          </label>
+          <FontAwesomeIcon className="text-muted" icon={faMagnifyingGlass} />
+          <input
+            autoFocus={pathname.substring(0, 7) === "/search"}
+            className="w-full min-w-0 !border-none outline-none bg-surface-muted rounded"
+            id="mobile-search"
+            onChange={(event) => setVentSearchString(event.target.value)}
+            placeholder="Search"
+            type="search"
+            value={ventSearchString}
+          />
+        </form>
+        <Container className="items-center shrink-0 gap-4">
           {!authLoading && user && (
-            <Link className="relative mr-4" to="/notifications">
+            <Link
+              aria-label="Notifications"
+              className="relative"
+              onClick={() => {
+                readNotifications(notifications);
+              }}
+              to="/notifications"
+            >
               <FontAwesomeIcon
-                className="cursor-pointer !text-accent !fill-accent text-xl"
+                className="!text-accent !fill-accent text-xl"
                 icon={faBell}
-                onClick={() => {
-                  setShowNotificationDropdown(!showNotificationDropdown);
-
-                  readNotifications(notifications);
-                }}
               />
               {notificationCounter > 0 && !showNotificationDropdown && (
                 <p
@@ -199,54 +220,42 @@ function Header() {
             </Link>
           )}
 
-          <FontAwesomeIcon
-            className="cursor-pointer !text-accent !fill-accent text-xl"
-            icon={faBars}
+          <Button
+            aria-label="Menu"
             onClick={() => {
               setMobileHeaderActive(!mobileHeaderActive);
               setAccountSectionActive(false);
             }}
-          />
+            type="text"
+          >
+            <FontAwesomeIcon className="!text-accent !fill-accent text-xl" icon={faBars} />
+          </Button>
         </Container>
       </Container>
-      {(mobileHeaderActive || pathname.substring(0, 7) === "/search") && (
-        <Space align="center" className="bg-surface-muted py-1 px-2 my-2 rounded">
-          <FontAwesomeIcon
-            className="text-muted mr-2"
-            icon={faMagnifyingGlass}
-            onClick={() => setMobileHeaderActive(false)}
-          />
-          <input
-            autoFocus={pathname.substring(0, 7) === "/search" ? true : false}
-            className="!border-none outline-none bg-surface-muted rounded"
-            onChange={(e) => {
-              setVentSearchString(e.target.value);
-              navigate("/search?" + e.target.value);
+      <Drawer
+        onClose={() => {
+          setAccountSectionActive(false);
+          setMobileHeaderActive(false);
+        }}
+        open={mobileHeaderActive}
+        placement="right"
+        title="Menu"
+      >
+        <nav
+          className="flex flex-col gap-1"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) {
+              setAccountSectionActive(false);
               setMobileHeaderActive(false);
-            }}
-            placeholder="Search"
-            type="text"
-            value={ventSearchString}
-          />
-        </Space>
-      )}
-      {mobileHeaderActive && (
-        <Space
-          align="start"
-          className="absolute top-full bg-surface left-0 right-0 overflow-auto shadow-[var(--shadow)] p-2"
-          direction="vertical"
-          onClick={() => setMobileHeaderActive(false)}
-          size={2}
-          style={{ maxHeight: "70vh" }}
+            }
+          }}
         >
           {!authLoading && user && (
             <Container className="w-full flex-col">
-              <Container
-                className="w-full items-center gap-2 px-3 py-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAccountSectionActive(!accountSectionActive);
-                }}
+              <Button
+                className="w-full"
+                onClick={() => setAccountSectionActive(!accountSectionActive)}
+                type="text"
               >
                 <DisplayName
                   displayName={user.displayName}
@@ -256,6 +265,14 @@ function Header() {
                   userBasicInfo={userBasicInfo}
                 />
                 <FontAwesomeIcon icon={faChevronDown} />
+              </Button>
+              <Container
+                className="w-full items-center px-3 py-2"
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+              >
+                <AnonymousSwitch />
               </Container>
               {accountSectionActive && (
                 <Space className="w-full pt-1" direction="vertical" size={2}>
@@ -266,7 +283,7 @@ function Header() {
                     to="/profile"
                   >
                     <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faCircleNodes} />
-                    <p className="!text-inherit !text-[15px] font-normal">Profile</p>
+                    <span className="!text-inherit !text-[15px] font-normal">Profile</span>
                   </Link>
 
                   <Link
@@ -276,7 +293,7 @@ function Header() {
                     to="/account"
                   >
                     <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faUser} />
-                    <p className="!text-inherit !text-[15px] font-normal">Account</p>
+                    <span className="!text-inherit !text-[15px] font-normal">Account</span>
                   </Link>
                   <Link
                     className={
@@ -285,7 +302,7 @@ function Header() {
                     to="/avatar"
                   >
                     <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faUserAstronaut} />
-                    <p className="!text-inherit !text-[15px] font-normal">Avatar</p>
+                    <span className="!text-inherit !text-[15px] font-normal">Avatar</span>
                   </Link>
 
                   <Link
@@ -295,18 +312,18 @@ function Header() {
                     to="/settings"
                   >
                     <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faGear} />
-                    <p className="!text-inherit !text-[15px] font-normal">Settings</p>
+                    <span className="!text-inherit !text-[15px] font-normal">Settings</span>
                   </Link>
-                  <button
-                    className={mobileLinkClassName}
+                  <Button
+                    className="w-full justify-start"
                     onClick={() => {
                       signOut2(user.uid);
                     }}
-                    type="button"
+                    type="text"
                   >
                     <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faRightFromBracket} />
-                    <p className="!text-inherit !text-[15px] font-normal">Sign Out</p>
-                  </button>
+                    Sign Out
+                  </Button>
                 </Space>
               )}
             </Container>
@@ -322,7 +339,7 @@ function Header() {
               to="/"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faHouse} />
-              <p className="!text-inherit !text-[15px] font-normal">Home</p>
+              <span className="!text-inherit !text-[15px] font-normal">Home</span>
             </Link>
             <Link
               className={
@@ -331,10 +348,10 @@ function Header() {
               to="/people-online"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faUserGroup} />
-              <p className="!text-inherit !text-[15px] font-normal">
+              <span className="!text-inherit !text-[15px] font-normal">
                 {totalOnlineUsers}{" "}
                 {totalOnlineUsers === 1 ? "Person" : "People"} Online
-              </p>
+              </span>
             </Link>
             <Link
               className={
@@ -343,7 +360,7 @@ function Header() {
               to="/vent-to-strangers"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faPenToSquare} />
-              <p className="!text-inherit !text-[15px] font-normal">Post a Vent</p>
+              <span className="!text-inherit !text-[15px] font-normal">Post a Vent</span>
             </Link>
             <Link
               className={
@@ -352,7 +369,7 @@ function Header() {
               to="/trending"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faChartLine} />
-              <p className="!text-inherit !text-[15px] font-normal">Trending</p>
+              <span className="!text-inherit !text-[15px] font-normal">Trending</span>
             </Link>
             <Link
               className={
@@ -361,7 +378,7 @@ function Header() {
               to="/recent"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faClock} />
-              <p className="!text-inherit !text-[15px] font-normal">Recent</p>
+              <span className="!text-inherit !text-[15px] font-normal">Recent</span>
             </Link>
             <Link
               className={
@@ -370,7 +387,7 @@ function Header() {
               to="/chat"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faComments} />
-              <p className="!text-inherit !text-[15px] font-normal flex-1">Inbox</p>
+              <span className="!text-inherit !text-[15px] font-normal flex-1">Inbox</span>
 
               {Boolean(unreadConversationsCount) && (
                 <p className="text-xs bg-danger text-on-accent fill-on-accent min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
@@ -386,9 +403,9 @@ function Header() {
               to="/chat-with-strangers"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faComments} />
-              <p className="!text-inherit !text-[15px] font-normal">
+              <span className="!text-inherit !text-[15px] font-normal">
                 {"Talk on Video" + (waitingCount > 0 ? ` (${waitingCount})` : "")}
-              </p>
+              </span>
             </Link>
             <Link
               className={
@@ -397,7 +414,7 @@ function Header() {
               to="/rewards"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faStar} />
-              <p className="!text-inherit !text-[15px] font-normal">Rewards</p>
+              <span className="!text-inherit !text-[15px] font-normal">Rewards</span>
             </Link>
             <Link
               className={
@@ -406,7 +423,7 @@ function Header() {
               to="/quote-contest"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faQuoteLeft} />
-              <p className="!text-inherit !text-[15px] font-normal">Feel Good Quote Contest</p>
+              <span className="!text-inherit !text-[15px] font-normal">Feel Good Quote Contest</span>
             </Link>
             <Link
               className={
@@ -415,7 +432,7 @@ function Header() {
               to="/feel-good-quotes-month"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faFaceSmile} />
-              <p className="!text-inherit !text-[15px] font-normal">Feel Good Quotes</p>
+              <span className="!text-inherit !text-[15px] font-normal">Feel Good Quotes</span>
             </Link>
             <Link
               className={
@@ -424,7 +441,7 @@ function Header() {
               to="/rules"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faHandsPraying} />
-              <p className="!text-inherit !text-[15px] font-normal">Rules</p>
+              <span className="!text-inherit !text-[15px] font-normal">Rules</span>
             </Link>
             <Link
               className={
@@ -433,20 +450,21 @@ function Header() {
               to="/site-info"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faInfo} />
-              <p className="!text-inherit !text-[15px] font-normal">About</p>
+              <span className="!text-inherit !text-[15px] font-normal">About</span>
             </Link>
           </Space>
           {!authLoading && !user && (
             <Space className="px-3 py-2">
-              <Button onClick={() => setStarterModal("login")}>Login</Button>
-
-              <Button onClick={() => setStarterModal("signUp")} type="primary">
-                Sign Up
-              </Button>
+              <Link to="/login">
+                <Button>Login</Button>
+              </Link>
+              <Link to="/signup">
+                <Button type="primary">Sign Up</Button>
+              </Link>
             </Space>
           )}
-        </Space>
-      )}
+        </nav>
+      </Drawer>
       {user && !user.emailVerified && (
         <Alert
           action={
@@ -456,7 +474,7 @@ function Header() {
                 user.reload();
                 sendEmailVerification(user)
                   .then(() => {
-                    message.success("Verification email sent! :)");
+                    message.success("Verification email sent!");
                   })
                   .catch((error) => {
                     message.error(readErrorMessage(error));
@@ -469,12 +487,6 @@ function Header() {
           title="Please verify your email address!"
           showIcon
           type="warning"
-        />
-      )}
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
         />
       )}
     </HandleOutsideClick>

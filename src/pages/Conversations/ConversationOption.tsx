@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { Dropdown, message, Modal } from "antd";
+import { Button, Dropdown, message, Modal } from "antd";
 
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -20,6 +20,7 @@ import type { Conversation, UserBasicInfo } from "../../types";
 import {
   blockUser,
   capitolizeFirstChar,
+  chatHref,
   getIsUserOnline,
   getUserBasicInfo,
   useIsMounted,
@@ -116,15 +117,18 @@ function ConversationOption({
   return (
     <Container
       className={
-        "w-full relative items-center justify-between cursor-pointer p-2 rounded " +
+        "w-full relative items-center justify-between p-2 rounded " +
         (isActive ? "bg-accent-soft" : "")
       }
-      onClick={() => {
-        setActiveChatUserBasicInfos(userBasicInfoArray);
-        setActiveConversation(conversation);
-        navigate("/chat?" + conversation.id);
-      }}
     >
+      <Link
+        className="flex-1 flex-col overflow-hidden"
+        onClick={() => {
+          setActiveChatUserBasicInfos(userBasicInfoArray);
+          setActiveConversation(conversation);
+        }}
+        to={chatHref(conversation.id)}
+      >
       <Container className="flex-1 flex-col overflow-hidden">
         <Container className="items-center flex-1 gap-1 mr-4">
           <Container className="items-center">
@@ -180,31 +184,24 @@ function ConversationOption({
           <p>{dayjs(conversation.last_updated).fromNow()}</p>
         )}
       </Container>
+      </Link>
 
       <Dropdown
-        popupRender={() => (
-          <Container className="flex-col w-full bg-surface border border-line [&.active]:border-accent px-4 py-2 rounded-lg">
-            <Container
-              className="cursor-pointer text-secondary hover:text-accent items-center"
-              onClick={() => {
+        menu={{
+          items: [
+            {
+              key: "mute",
+              label: (isMuted ? "Unmute " : "Mute ") + "Chat",
+              onClick: () => {
                 setIsMuted(!isMuted);
                 muteChat(conversation.id, userID, !isMuted);
-                message.success(
-                  "Chat is " + (isMuted ? "unmuted" : "muted") + " :)"
-                );
-              }}
-            >
-              <p className="flex-1 !text-inherit">
-                {isMuted ? "Unmute " : "Mute "}Chat
-              </p>
-              <FontAwesomeIcon
-                className="ml-2"
-                icon={isMuted ? faVolumeHigh : faVolumeXmark}
-              />
-            </Container>
-            <Container
-              className="cursor-pointer text-secondary hover:text-accent items-center"
-              onClick={() => {
+                message.success("Chat is " + (isMuted ? "unmuted" : "muted"));
+              },
+            },
+            {
+              key: "block",
+              label: "Block User",
+              onClick: () => {
                 Modal.confirm({
                   title: "Block User",
                   content:
@@ -220,18 +217,17 @@ function ConversationOption({
                     );
                   },
                 });
-              }}
-            >
-              <p className="!text-inherit font-normal flex-1">Block User</p>
-              <FontAwesomeIcon className="ml-2" icon={faUserLock} />
-            </Container>
-            <Container
-              className="cursor-pointer text-secondary hover:border-danger hover:text-danger items-center"
-              onClick={() => {
+              },
+            },
+            {
+              key: "leave",
+              danger: true,
+              label: "Leave Chat",
+              onClick: () => {
                 Modal.confirm({
-                  title: "Delete Conversation",
+                  title: "Leave Chat",
                   content:
-                    "Deleting this conversation will be permanent. Are you sure you would like to delete this conversation?",
+                    "Leaving this conversation will be permanent. Are you sure you would like to leave this chat?",
                   centered: true,
                   onOk: () => {
                     if (unsubFromConversationUpdates.current)
@@ -246,19 +242,16 @@ function ConversationOption({
                     );
                   },
                 });
-              }}
-            >
-              <p className="flex-1 !text-inherit">Leave Chat</p>
-              <FontAwesomeIcon className="ml-2" icon={faTrash} />
-            </Container>
-          </Container>
-        )}
+              },
+            },
+          ],
+        }}
         placement="bottomRight"
         trigger={["click"]}
       >
-        <div className="cursor-pointer px-2">
+        <Button aria-label="Conversation options" type="text">
           <FontAwesomeIcon className="text-muted" icon={faEllipsisVertical} />
-        </div>
+        </Button>
       </Dropdown>
     </Container>
   );

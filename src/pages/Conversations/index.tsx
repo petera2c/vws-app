@@ -43,7 +43,7 @@ function Conversations() {
   const [groupChatEditting, setGroupChatEditting] = useState<unknown>();
   const [isCreateGroupModalVisible, setIsCreateGroupModalVisible] =
     useState<boolean>();
-  const [starterModal, setStarterModal] = useState(!user);
+  const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
     let newMessageListenerUnsubscribe: (() => void) | undefined;
@@ -80,7 +80,7 @@ function Conversations() {
   return (
     <Page className="bg-page overflow-hidden">
       <Container className="flex-1 w-full gap-4 overflow-hidden p-4">
-        <Container className="relative min-w-[320px] w-[20vw] max-w-[500px] flex-col overflow-auto bg-surface rounded-lg p-4">
+        <Container className="relative min-w-[320px] w-[320px] max-w-[500px] flex-col overflow-auto bg-surface rounded-lg p-4">
           {user && user.emailVerified && (
             <Button
               className="mb-2"
@@ -126,8 +126,8 @@ function Conversations() {
               );
             })}
           {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
-            <button
-              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent p-2 my-2 rounded"
+            <Button
+              className="my-2"
               onClick={() => {
                 getConversations(
                   conversations,
@@ -148,7 +148,7 @@ function Conversations() {
               }}
             >
               Load More Conversations
-            </button>
+            </Button>
           )}
         </Container>
 
@@ -167,9 +167,9 @@ function Conversations() {
           {!user && (
             <EmptyState
               action={
-                <Button type="primary" onClick={() => setStarterModal(true)}>
-                  Get started
-                </Button>
+                <Link to="/login">
+                  <Button type="primary">Get started</Button>
+                </Link>
               }
             >
               Check your messages from friends on Vent With Strangers

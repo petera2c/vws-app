@@ -158,7 +158,7 @@ function VentsPage() {
                   <EmptyState>No vents found.</EmptyState>
                 ) : (
                   <p className="!text-primary text-center mt-4">
-                    <b>Yay! You have seen it all</b>
+                    You have seen every vent.
                   </p>
                 )
               }

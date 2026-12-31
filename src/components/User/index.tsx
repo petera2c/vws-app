@@ -30,6 +30,7 @@ import {
 import {
   calculateKarma,
   getUserBasicInfo,
+  profileHref,
   useIsMounted,
   userSignUpProgress,
 } from "../../util";
@@ -79,10 +80,11 @@ function UserComponent({
   }, [isMounted, userID]);
 
   return (
-    <Link
-      className="cursor-pointer border border-transparent hover:border-accent hover:text-accent hover:[&_h3]:border-accent hover:[&_h3]:text-accent flex flex-col relative box-border min-w-[min(280px,100%)] w-[20vw] max-w-full overflow-hidden bg-surface rounded-lg p-4"
-      to={"/profile?" + userID}
-    >
+    <Container className="flex flex-col relative box-border min-w-[min(280px,100%)] w-[280px] max-w-full overflow-hidden bg-surface rounded-lg p-4">
+      <Link
+        className="flex flex-col"
+        to={profileHref(userID || "")}
+      >
       <Container className="flex-col w-full flex-1 gap-2">
         <Container className="w-full items-center justify-center">
           <MakeAvatar
@@ -100,6 +102,7 @@ function UserComponent({
               isLink={false}
               isUserOnline={isUserOnline}
               noAvatar
+              noBadgeOnClick
               userBasicInfo={userInfo}
             />
           </Container>
@@ -111,23 +114,23 @@ function UserComponent({
               dayjs().year() - dayjs(userInfo.birth_date).year()
             ) && (
               <Container className="flex-col">
-                <h6 className="font-normal">Age</h6>
-                <h6 className="text-secondary fill-secondary font-normal">
+                <p className="font-normal">Age</p>
+                <p className="text-secondary fill-secondary font-normal">
                   {dayjs().year() - dayjs(userInfo.birth_date).year()}
-                </h6>
+                </p>
               </Container>
             )}
 
             {userInfo.gender && (
               <Container className="flex-col">
-                <h6 className="font-normal">Gender</h6>
-                <h6 className="text-secondary fill-secondary font-normal">{userInfo.gender}</h6>
+                <p className="font-normal">Gender</p>
+                <p className="text-secondary fill-secondary font-normal">{userInfo.gender}</p>
               </Container>
             )}
             {userInfo.pronouns && (
               <Container className="flex-col">
-                <h6 className="font-normal">Pronouns</h6>
-                <h6 className="text-secondary fill-secondary font-normal">{userInfo.pronouns}</h6>
+                <p className="font-normal">Pronouns</p>
+                <p className="text-secondary fill-secondary font-normal">{userInfo.pronouns}</p>
               </Container>
             )}
           </Container>
@@ -177,15 +180,15 @@ function UserComponent({
             )}
           </Space>
         )}
+      </Container>
+      </Link>
 
         {showMessageUser && (
           <Container className="flex-col flex-1 justify-end gap-2">
             {(!user || (user && user.uid !== userID)) && (
               <Button
                 className="w-full"
-                onClick={(e) => {
-                  e.preventDefault();
-
+                onClick={() => {
                   const userInteractionIssues = userSignUpProgress(user);
 
                   if (userInteractionIssues) {
@@ -207,14 +210,13 @@ function UserComponent({
             )}
           </Container>
         )}
-      </Container>
       {starterModal && (
         <StarterModal
           activeModal={starterModal}
           setActiveModal={setStarterModal}
         />
       )}
-    </Link>
+    </Container>
   );
 }
 

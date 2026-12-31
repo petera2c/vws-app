@@ -70,13 +70,13 @@ export const checks = (
 
 export const checkVentTitle = (title: string) => {
   if (title.length > TITLE_LENGTH_MAXIMUM) {
-    message.error("Title is too long! :(");
+    message.error("Title is too long!");
     return false;
   } else if (title.length < TITLE_LENGTH_MINIMUM) {
-    message.error("Your title is too short! :(");
+    message.error("Your title is too short!");
     return false;
   } else if (!title.trim()) {
-    message.error("Your title needs more than just white space :(");
+    message.error("Your title needs more than just white space");
     return false;
   }
 
@@ -228,7 +228,7 @@ export const updateTags = (
       oldTags &&
       oldTags.findIndex((oldTag) => oldTag.objectID === tag.objectID) >= 0
     ) {
-      message.error("Tag is already added :)");
+      message.error("Tag is already added");
       return oldTags;
     } else {
       return [tag, ...oldTags].sort((a, b) => {

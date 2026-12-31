@@ -5,7 +5,7 @@ import Container from "../../containers/Container";
 import KarmaBadge from "../../views/KarmaBadge";
 import MakeAvatar from "../../views/MakeAvatar";
 
-import { capitolizeFirstChar } from "../../../util";
+import { capitolizeFirstChar, profileHref } from "../../../util";
 import type { UserBasicInfo } from "../../../types";
 
 type DisplayNameProps = {
@@ -51,7 +51,7 @@ function DisplayName({
           onClick={(e) => {
             e.stopPropagation();
           }}
-          to={"/profile?" + userID}
+          to={profileHref(userID)}
         >
           <MakeAvatar
             displayName={userBasicInfo.displayName}

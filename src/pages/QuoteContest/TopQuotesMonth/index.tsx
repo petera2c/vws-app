@@ -9,6 +9,7 @@ import Page from "../../../components/containers/Page";
 import {
   capitolizeFirstChar,
   getUserBasicInfo,
+  profileHref,
   useIsMounted,
 } from "../../../util";
 import type { Quote } from "../../../types";
@@ -27,12 +28,15 @@ function QuoteWinnersPage() {
     <Page className="items-center gap-8 p-4">
       <Container className="flex-col w-full items-center gap-2 pt-8">
         <h1 className="text-center leading-none">Feel Good Quotes</h1>
-        <p className="text-center">Some of our favourites :)</p>
+        <p className="text-center">Some of our favourites</p>
       </Container>
 
       <Container className="flex-col w-full gap-8">
         {getQuoteRows(quotes).map((quoteRow) => (
-          <Container className="w-full items-start gap-8" key={quoteRow[0].id}>
+          <Container
+            className="w-full flex-col items-start gap-8 min-[940px]:flex-row"
+            key={quoteRow[0].id}
+          >
             {quoteRow.map((quote) => (
               <QuoteDisplay key={quote.id} quote={quote} />
             ))}
@@ -59,13 +63,13 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   }, [isMounted, quote, setUserBasicInfo]);
 
   return (
-    <Container className="flex-col flex-1 min-w-0 bg-surface rounded-lg gap-4 p-8">
+    <Container className="flex-col flex-1 min-w-0 bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
       <p className="italic !text-primary text-xl text-center leading-relaxed break-words">
         "{capitolizeFirstChar(quote.value)}"
       </p>
-      <Container className="w-full min-w-0 items-center justify-between gap-4">
+      <Container className="w-full min-w-0 flex-col items-start gap-2 min-[940px]:flex-row min-[940px]:items-center min-[940px]:justify-between min-[940px]:gap-4">
         {quote.userID ? (
-          <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0" to={"/profile?" + quote.userID}>
+          <Link className="cursor-pointer text-secondary hover:text-accent text-xl min-w-0" to={profileHref(quote.userID)}>
             - {capitolizeFirstChar(userBasicInfo.displayName)}
           </Link>
         ) : (

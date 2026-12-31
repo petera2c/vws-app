@@ -1,27 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Button, Space } from "antd";
+import { Space } from "antd";
 
 import Container from "../../components/containers/Container";
+import Tabs from "../../components/Tabs";
 import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import User from "../../components/User";
 import Vent from "../../components/Vent";
 
-import { capitolizeFirstChar, getIsMobileOrTablet } from "../../util";
+import { capitolizeFirstChar, getIsMobileOrTablet, readSearchParam } from "../../util";
 import { searchUsers, searchVents } from "./util";
 
 function SearchPage() {
   const location = useLocation();
-  let search = "";
-  if (location.search) {
-    try {
-      search = decodeURI(location.search.substring(1, location.search.length));
-    } catch {
-      search = location.search.substring(1, location.search.length);
-    }
-  }
+  const search = readSearchParam(location.search, "q");
 
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
@@ -42,29 +36,23 @@ function SearchPage() {
 
   return (
     <Page className="items-center bg-page p-4" title={search ? search : "Search"}>
-      <Container className="gap-4">
-        <Button
-          className="mb-4"
-          onClick={() => setIsUsers(true)}
-          type={isUsers ? "primary" : "default"}
-        >
-          Users
-        </Button>
-        <Button
-          className="mb-4"
-          onClick={() => setIsUsers(false)}
-          type={isUsers ? "default" : "primary"}
-        >
-          Vents
-        </Button>
+      <Container className="w-full max-w-[1000px] mb-4 bg-surface rounded-lg">
+        <Tabs
+          activeKey={isUsers ? "users" : "vents"}
+          items={[
+            { key: "users", label: "Users" },
+            { key: "vents", label: "Vents" },
+          ]}
+          onChange={(key) => setIsUsers(key === "users")}
+        />
       </Container>
       {isUsers && (
         <Container
           className={
             "flex shrink-0 flex-wrap items-center justify-center gap-4 " +
             (isMobileOrTablet
-              ? "relative min-w-[280px] w-screen max-w-[800px]"
-              : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
+              ? "relative min-w-[280px] w-full max-w-[800px]"
+              : "relative min-w-[280px] w-full max-w-[1000px]")
           }
         >
           {users &&
@@ -94,8 +82,8 @@ function SearchPage() {
           className={
             "flex-col items-center " +
             (isMobileOrTablet
-              ? "relative min-w-[280px] w-screen max-w-[800px]"
-              : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
+              ? "relative min-w-[280px] w-full max-w-[800px]"
+              : "relative min-w-[280px] w-full max-w-[1000px]")
           }
         >
           {vents && (

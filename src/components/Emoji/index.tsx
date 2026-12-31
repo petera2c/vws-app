@@ -7,6 +7,8 @@ import { ThemeContext } from "../../context";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
 
+import { Button } from "antd";
+
 import HandleOutsideClick from "../containers/HandleOutsideClick";
 
 type EmojiProps = {
@@ -39,9 +41,13 @@ function Emoji({ handleChange, top }: EmojiProps) {
       className="flex-col relative p-2 mx-2"
       close={setDisplayEmojiDropdown}
     >
-      <button onClick={() => setDisplayEmojiDropdown(!displayEmojiDropdown)}>
+      <Button
+        aria-label="Emoji"
+        onClick={() => setDisplayEmojiDropdown(!displayEmojiDropdown)}
+        type="text"
+      >
         <FontAwesomeIcon className="text-muted" icon={faFaceSmile} />
-      </button>
+      </Button>
       <div style={style}>
         <Picker
           data={data}

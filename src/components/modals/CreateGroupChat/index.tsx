@@ -14,7 +14,7 @@ import { UserContext } from "../../../context";
 import type { Dispatch, SetStateAction } from "react";
 import type { UserBasicInfo } from "../../../types";
 
-import { getIsUserOnline, getUserBasicInfo, useIsMounted } from "../../../util";
+import { getIsUserOnline, getUserBasicInfo, profileHref, useIsMounted } from "../../../util";
 import { searchUsers } from "../../../pages/Search/util";
 import { saveGroup } from "./util";
 
@@ -125,21 +125,23 @@ function GroupChatCreateModal({
           {isNewGroupChatOrOwner && (
             <Container className="flex-col gap-4">
               <h4>Change Chat Name or Add Users</h4>
+              <label htmlFor="group-chat-name">Chat Name</label>
               <input
                 className="rounded p-2"
+                id="group-chat-name"
                 onChange={(e) => {
                   setChatNameString(e.target.value);
                 }}
-                placeholder="Chat Name"
                 value={chatNameString}
               />
+              <label htmlFor="group-chat-search">Search for people</label>
               <input
                 className="rounded p-2"
+                id="group-chat-search"
                 onChange={(e) => {
                   setUserSearchString(e.target.value);
                   searchUsers(e.target.value, setHits);
                 }}
-                placeholder="Search for people to add by name or their ID"
                 value={userSearchString}
               />
               {hits.length > 0 && (
@@ -179,8 +181,7 @@ function GroupChatCreateModal({
                   >
                     {users.map((user) => {
                       return (
-                        <button
-                          className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent rounded gap-2 p-2"
+                        <Button
                           key={user.id}
                           onClick={() => {
                             if (user.id === userBasicInfo.id) {
@@ -218,7 +219,7 @@ function GroupChatCreateModal({
                             userBasicInfo={user}
                           />
                           <FontAwesomeIcon icon={faXmark} />
-                        </button>
+                        </Button>
                       );
                     })}
                   </Container>
@@ -253,8 +254,7 @@ function HitDisplay({
   }, [hit, isMounted, setUserBasicInfo]);
 
   return (
-    <Container
-      className="cursor-pointer text-secondary hover:text-accent items-center gap-2"
+    <Button
       onClick={() => {
         setUsers((users: UserBasicInfo[]) => {
           if (existingUsers.length + users.length >= GROUP_MAX) {
@@ -285,7 +285,7 @@ function HitDisplay({
           userBasicInfo={userBasicInfo}
         />
       )}
-    </Container>
+    </Button>
   );
 }
 
@@ -333,7 +333,7 @@ function DisplayExistingUser({
         />
         <Link
           className="items-center justify-center flex-1 overflow-hidden !text-inherit gap-1"
-          to={"/profile?" + user.id}
+          to={profileHref(user.id)}
         >
           <h5 className="cursor-pointer hover:underline truncate text-secondary">{user.displayName}</h5>
         </Link>
@@ -341,9 +341,8 @@ function DisplayExistingUser({
       </Container>
       <KarmaBadge noOnClick={true} noTooltip={true} userBasicInfo={user} />
       {groupChatEditting && groupChatEditting.group_owner === userBasicInfo.id && (
-        <FontAwesomeIcon
-          className="cursor-pointer text-secondary hover:border-danger hover:text-danger"
-          icon={faXmark}
+        <Button
+          aria-label="Remove user"
           onClick={() => {
             if (user.id === userBasicInfo.id) {
               return message.error("You can not remove yourself.");
@@ -357,7 +356,9 @@ function DisplayExistingUser({
               return [...users];
             });
           }}
-        />
+        >
+          <FontAwesomeIcon icon={faXmark} />
+        </Button>
       )}
     </Container>
   );

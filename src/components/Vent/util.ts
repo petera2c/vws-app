@@ -19,6 +19,7 @@ import { message } from "antd";
 
 import { trackEvent } from "../../analytics";
 import {
+  chatHref,
   getEndAtValueTimestamp,
   getEndAtValueTimestampAsc,
   userSignUpProgress,
@@ -327,7 +328,7 @@ export const reportVent = async (
     ventID,
   });
 
-  message.success("Report successful :)");
+  message.success("Report successful");
 };
 
 export const tagUser = (
@@ -378,7 +379,7 @@ export const startConversation = async (
   );
 
   const goToPage = (conversationID: string) => {
-    navigate("/chat?" + conversationID);
+    navigate(chatHref(conversationID));
   };
 
   let found: string | undefined;

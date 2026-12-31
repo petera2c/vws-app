@@ -34,11 +34,11 @@ function VerifiedEmail() {
   let resultSubTitle = "Loading";
   if (errorMessage) {
     resultStatus = "error";
-    resultTitle = "Please try again :'(";
+    resultTitle = "Please try again";
     resultSubTitle = errorMessage;
   } else if (verifiedSuccessfully) {
     resultStatus = "success";
-    resultTitle = "Email Verified successfully :)";
+    resultTitle = "Email Verified successfully";
     resultSubTitle = "Click continue' to go home!";
   }
 
@@ -47,7 +47,7 @@ function VerifiedEmail() {
       <Space align="center" className="py-8" direction="vertical">
         <Space
           align="center"
-          className="relative min-w-[280px] w-[50vw] max-w-[1000px] bg-surface p-8 rounded-lg"
+          className="relative w-full min-w-0 max-w-[1000px] bg-surface p-4 min-[940px]:p-8 min-[940px]:min-w-[280px] rounded-lg"
           direction="vertical"
           size="small"
         >

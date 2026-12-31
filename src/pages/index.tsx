@@ -53,6 +53,7 @@ const TagsIndividualPage = React.lazy(() => import("./tags/Individual"));
 const TagsPage = React.lazy(() => import("./tags/All"));
 
 const SearchPage = React.lazy(() => import("./Search"));
+const LoginPage = React.lazy(() => import("./Login"));
 const SignUpPage = React.lazy(() => import("./SignUp"));
 const SubscribePage = React.lazy(() => import("./Subscribe"));
 const SubSuccessPage = React.lazy(() => import("./Subscribe/Success"));
@@ -279,6 +280,12 @@ function RoutesComp() {
                     <Route path="rewards" element={<RewardsPage />} />
                     <Route path="rules" element={<RulesPage />} />
                     <Route path="search" element={<SearchPage />} />
+                    <Route path="login" element={<LoginPage mode="login" />} />
+                    <Route path="signup" element={<LoginPage mode="signUp" />} />
+                    <Route
+                      path="forgot-password"
+                      element={<LoginPage mode="forgotPassword" />}
+                    />
                     <Route path="site-info" element={<SiteInfoPage />} />
                     <Route path="subscribe" element={<SubscribePage />} />
                     <Route

@@ -1,32 +1,28 @@
-import React, { useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
+import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import Page from "../../components/containers/Page";
-import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 function SignUpPage() {
-  const [starterModal, setStarterModal] = useState(true);
-
   return (
     <Page className="p-4" title="Sign Up">
       <Container>
-        <Container className="flex-1 items-center justify-center bg-surface p-4 rounded-lg">
-          <h1
-            className="text-secondary fill-secondary cursor-pointer text-center"
-            onClick={() => setStarterModal(true)}
-          >
-            Please <span className="!text-accent !fill-accent">sign in</span> to view your profile :)
-          </h1>
+        <Container className="flex-1 flex-col items-center justify-center bg-surface p-4 rounded-lg gap-4">
+          <h1 className="text-center">Please sign in to view your profile</h1>
+          <Container className="gap-2">
+            <Link to="/login">
+              <Button>Login</Button>
+            </Link>
+            <Link to="/signup">
+              <Button type="primary">Sign Up</Button>
+            </Link>
+          </Container>
         </Container>
         <SubscribeColumn />
       </Container>
-      {starterModal && (
-        <StarterModal
-          activeModal={starterModal}
-          setActiveModal={setStarterModal}
-        />
-      )}
     </Page>
   );
 }

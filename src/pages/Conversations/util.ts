@@ -11,6 +11,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  setDoc,
   startAfter,
   Timestamp,
   updateDoc,
@@ -32,6 +33,7 @@ import { trackEvent } from "../../analytics";
 import {
   getEndAtValueTimestamp,
   getEndAtValueTimestampFirst,
+  readSearchParam,
 } from "../../util";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
@@ -96,7 +98,7 @@ export const deleteConversation = async (
   setActiveConversation(false);
   navigate("/chat");
 
-  message.success("Success :)!");
+  message.success("Success!");
 };
 
 export const deleteMessage = async (
@@ -116,6 +118,22 @@ export const deleteMessage = async (
     return [...messages];
   });
   message.success("Message deleted!");
+};
+
+export const reportMessage = async (
+  conversationID: string,
+  messageID: string,
+  option: number,
+  userID: string
+) => {
+  await setDoc(doc(db, "message_reports", messageID + "|||" + userID), {
+    conversationID,
+    messageID,
+    option,
+    userID,
+  });
+
+  message.success("Report successful");
 };
 
 export const getConversationPartnerUserID = (
@@ -435,20 +453,20 @@ export const setInitialConversationsAndActiveConversation = async (
 ) => {
   if (!isMounted()) return;
 
-  const search = window.location.search;
+  const search = readSearchParam(window.location.search, "id");
 
   if (isMounted()) setCanLoadMore(newConversations.length >= 5);
 
   if (search) {
     const foundConversation = newConversations.find(
-      (conversation) => conversation.id === search.substring(1)
+      (conversation) => conversation.id === search
     );
 
     if (foundConversation) setActiveConversation(foundConversation);
     else {
       try {
         const conversationDoc = await getDoc(
-          doc(db, "conversations", search.substring(1))
+          doc(db, "conversations", search)
         );
 
         if (conversationDoc.exists())

@@ -67,8 +67,7 @@ function Question({ question, setQuestions }: QuestionProps) {
           userID={question.userID}
         />
         {canDelete && (
-          <button
-            className="cursor-pointer text-secondary hover:text-accent"
+          <Button
             onClick={() => {
               Modal.confirm({
                 title: "Delete Question",
@@ -79,10 +78,9 @@ function Question({ question, setQuestions }: QuestionProps) {
                 },
               });
             }}
-            type="button"
           >
             Delete
-          </button>
+          </Button>
         )}
       </Container>
       <p className="break-all overflow-hidden">{question.question}</p>
@@ -94,15 +92,19 @@ function Question({ question, setQuestions }: QuestionProps) {
       )}
       {!question.answered && isProfileOwner && (
         <Container className="flex-col gap-2">
+          <label className="sr-only" htmlFor="question-answer">
+            Answer
+          </label>
           <TextArea
             className="w-full py-2 px-4 rounded"
+            id="question-answer"
             minRows={2}
             onChange={(event) => {
               if (event.target.value.length > 500)
                 return message.error("Answer has a maximum of 500 characters");
               setAnswerString(event.target.value);
             }}
-            placeholder="Write an answer :)"
+            placeholder="Write an answer"
             value={answerString}
           />
           <Button

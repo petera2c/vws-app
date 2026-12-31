@@ -16,6 +16,7 @@ import {
   capitolizeFirstChar,
   getIsMobileOrTablet,
   getUserBasicInfo,
+  profileHref,
   useIsMounted,
 } from "../../util";
 import {
@@ -164,44 +165,75 @@ function Chat({
   return (
     <Container className="flex-col flex-1 w-full items-center justify-center overflow-hidden rounded-lg">
       <Container className="justify-between w-full border-b border-line [&.active]:border-accent p-4">
-        <Container
-          className={
-            "items-center gap-1 " +
-            (activeConversation.is_group ? "cursor-pointer" : "")
-          }
-          onClick={() => {
-            if (!activeConversation.is_group) return;
-            setGroupChatEditting(activeConversation);
-            setIsCreateGroupModalVisible(true);
-          }}
-        >
-          <Container className="items-end">
-            {activeChatUserBasicInfos &&
-              activeChatUserBasicInfos.map((userBasicInfo, index) => (
-                <Container
-                  className="relative"
-                  key={userBasicInfo.id}
-                  style={{
-                    marginLeft: index === 0 ? 0 : -8,
-                  }}
-                >
-                  <MakeAvatar
-                    displayName={userBasicInfo.displayName}
-                    userBasicInfo={userBasicInfo}
-                    size="small"
-                  />
-                </Container>
-              ))}
-          </Container>
-
-          {!activeConversation.is_group &&
-            activeChatUserBasicInfos &&
-            activeChatUserBasicInfos[0] && (
+        {activeConversation.is_group ? (
+          <Button
+            onClick={() => {
+              setGroupChatEditting(activeConversation);
+              setIsCreateGroupModalVisible(true);
+            }}
+            type="text"
+          >
+            <Container className="items-center gap-1">
+              <Container className="items-end">
+                {activeChatUserBasicInfos &&
+                  activeChatUserBasicInfos.map((userBasicInfo, index) => (
+                    <Container
+                      className="relative"
+                      key={userBasicInfo.id}
+                      style={{
+                        marginLeft: index === 0 ? 0 : -8,
+                      }}
+                    >
+                      <MakeAvatar
+                        displayName={userBasicInfo.displayName}
+                        userBasicInfo={userBasicInfo}
+                        size="small"
+                      />
+                    </Container>
+                  ))}
+              </Container>
+              <h5
+                className="hover:underline"
+                style={{
+                  transform:
+                    activeChatUserBasicInfos &&
+                    activeChatUserBasicInfos.length > 1
+                      ? "translateX(-" +
+                        (activeChatUserBasicInfos.length - 1) * 28 +
+                        "px)"
+                      : "",
+                }}
+              >
+                {activeConversation.chat_name}
+              </h5>
+            </Container>
+          </Button>
+        ) : (
+          <Container className="items-center gap-1">
+            <Container className="items-end">
+              {activeChatUserBasicInfos &&
+                activeChatUserBasicInfos.map((userBasicInfo, index) => (
+                  <Container
+                    className="relative"
+                    key={userBasicInfo.id}
+                    style={{
+                      marginLeft: index === 0 ? 0 : -8,
+                    }}
+                  >
+                    <MakeAvatar
+                      displayName={userBasicInfo.displayName}
+                      userBasicInfo={userBasicInfo}
+                      size="small"
+                    />
+                  </Container>
+                ))}
+            </Container>
+            {activeChatUserBasicInfos && activeChatUserBasicInfos[0] && (
               <Link
                 className="flex"
-                to={"/profile?" + activeChatUserBasicInfos[0].id}
+                to={profileHref(activeChatUserBasicInfos[0].id || "")}
               >
-                <h5 className="cursor-pointer hover:underline mr-2">
+                <h5 className="hover:underline mr-2">
                   {capitolizeFirstChar(activeChatUserBasicInfos[0].displayName)}
                 </h5>
 
@@ -211,23 +243,8 @@ function Chat({
                 />
               </Link>
             )}
-          {activeConversation.is_group && (
-            <h5
-              className="cursor-pointer hover:underline"
-              style={{
-                transform:
-                  activeChatUserBasicInfos &&
-                  activeChatUserBasicInfos.length > 1
-                    ? "translateX(-" +
-                      (activeChatUserBasicInfos.length - 1) * 28 +
-                      "px)"
-                    : "",
-              }}
-            >
-              {activeConversation.chat_name}
-            </h5>
-          )}
-        </Container>
+          </Container>
+        )}
 
         {isMobileOrTablet && (
           <Button
@@ -253,8 +270,8 @@ function Chat({
             </EmptyState>
           )}
           {canLoadMore && messages.length > 0 && (
-            <button
-              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent p-2 mb-2 rounded"
+            <Button
+              className="mb-2"
               onClick={() =>
                 getMessages(
                   activeConversation.id,
@@ -268,7 +285,7 @@ function Chat({
               }
             >
               Load More Messages
-            </button>
+            </Button>
           )}
           {messages.map((message, index) => {
             let shouldShowDisplayName = false;
@@ -340,9 +357,13 @@ function Chat({
             (isMobileOrTablet ? "" : "items-center pr-4")
           }
         >
+          <label className="sr-only" htmlFor="chat-message">
+            Message
+          </label>
           <textarea
             autoFocus
-            className="grow overflow-auto h-full outline-none resize-none border-none rounded-b-lg py-2 px-4 light-scrollbar"
+            className="grow overflow-auto h-full resize-none rounded-b-lg py-2 px-4 light-scrollbar"
+            id="chat-message"
             onChange={(event) => {
               if (event.target.value === "\n") return;
               setMessageString(event.target.value);
@@ -365,7 +386,8 @@ function Chat({
               }
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
                 if (!messageString) return;
                 setConversationIsTyping(activeConversation.id, true, userID);
                 setAllowToSetIsUserTypingToDB(true);

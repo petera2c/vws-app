@@ -26,7 +26,7 @@ function NotificationList({
             key={index}
             to={notification.link}
           >
-            <h6>{notification.message}</h6>
+            <p>{notification.message}</p>
             <p className="text-secondary fill-secondary !text-inherit">
               {dayjs(notification.server_timestamp).fromNow()}
             </p>

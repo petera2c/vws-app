@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "antd";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons/faInstagram";
@@ -54,43 +55,35 @@ function AboutUsPage() {
           <Container className="flex-col">
             <h4 className="text-center">With Great Power Comes Great Responsibility</h4>
             <Container className="flex-col gap-2">
-              <p className="text-center">Click on a badge to learn more :)</p>
+              <p className="text-center">Click on a badge to learn more</p>
               <Container className="w-full items-center justify-center flex shrink-0 flex-wrap gap-4">
-                <KarmaBadge
-                  onClick={() => setActiveBadge(0)}
-                  userBasicInfo={{ karma: 50 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(1)}
-                  userBasicInfo={{ karma: 100 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(2)}
-                  userBasicInfo={{ karma: 250 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(3)}
-                  userBasicInfo={{ karma: 500 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(4)}
-                  userBasicInfo={{ karma: 1000 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(5)}
-                  userBasicInfo={{ karma: 2500 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(6)}
-                  userBasicInfo={{ karma: 5000 }}
-                />
-                <KarmaBadge
-                  onClick={() => setActiveBadge(7)}
-                  userBasicInfo={{ karma: 10000 }}
-                />
+                <Button aria-label="Basic Orange Badge" onClick={() => setActiveBadge(0)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 50 }} />
+                </Button>
+                <Button aria-label="Basic Red Badge" onClick={() => setActiveBadge(1)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 100 }} />
+                </Button>
+                <Button aria-label="Basic Green Badge" onClick={() => setActiveBadge(2)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 250 }} />
+                </Button>
+                <Button aria-label="Basic Blue Badge" onClick={() => setActiveBadge(3)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 500 }} />
+                </Button>
+                <Button aria-label="Super Orange Badge" onClick={() => setActiveBadge(4)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 1000 }} />
+                </Button>
+                <Button aria-label="Super Red Badge" onClick={() => setActiveBadge(5)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 2500 }} />
+                </Button>
+                <Button aria-label="Super Green Badge" onClick={() => setActiveBadge(6)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 5000 }} />
+                </Button>
+                <Button aria-label="Super Blue Badge" onClick={() => setActiveBadge(7)} type="text">
+                  <KarmaBadge noOnClick userBasicInfo={{ karma: 10000 }} />
+                </Button>
               </Container>
               <Container className="flex-col w-full items-center justify-center pb-4">
-                <h6>{badgeDescriptions[activeBadge].title}</h6>
+                <h2>{badgeDescriptions[activeBadge].title}</h2>
                 <ul>
                   {badgeDescriptions[activeBadge].benefits.map(
                     (benefit, index) => (
@@ -175,6 +168,7 @@ function AboutUsPage() {
               VWS Blog
             </a>
             <a
+              aria-label="Instagram"
               href="https://www.instagram.com/ventwithstrangers/"
               rel="noopener noreferrer"
               target="_blank"
@@ -188,6 +182,7 @@ function AboutUsPage() {
               />
             </a>
             <a
+              aria-label="Facebook"
               href="https://www.facebook.com/ventwithstrangers"
               rel="noopener noreferrer"
               target="_blank"
@@ -201,6 +196,7 @@ function AboutUsPage() {
               />
             </a>
             <a
+              aria-label="LinkedIn"
               href="https://www.linkedin.com/company/vent-with-strangers/"
               rel="noopener noreferrer"
               target="_blank"

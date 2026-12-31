@@ -61,7 +61,7 @@ function NotificationsPage() {
       <Container
         className={
           "flex-col flex-1 overflow-visible gap-4 " +
-          (isMobileOrTablet ? "" : "relative min-w-[280px] w-[50vw] max-w-[1000px]")
+          (isMobileOrTablet ? "" : "relative min-w-[280px] w-full max-w-[1000px]")
         }
       >
         <Container className="items-center justify-center bg-surface overflow-hidden rounded-lg p-8">

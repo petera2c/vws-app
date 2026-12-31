@@ -26,13 +26,13 @@ function UniqueShareLink({ user }: { user?: User }) {
         <p className="text-center">
           Share our site! No one will know your profile or username from your
           unique link. Upon a user signing up from your link you will receive
-          100 karma points :)
+          100 karma points
         </p>
         <Button
           onClick={() => {
             navigator.clipboard.writeText(createShareLink(secondUID));
             trackEvent("share_site");
-            message.success("Copied Successfully :)");
+            message.success("Copied Successfully");
           }}
           size="large"
           type="primary"

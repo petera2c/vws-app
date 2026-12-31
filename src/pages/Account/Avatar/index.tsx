@@ -76,124 +76,91 @@ function AvatarSection() {
     <Page className="p-4">
       <Container className="w-full flex-1">
         <Container className="flex-col flex-1">
-          <Container
-            className="overflow-hidden gap-4"
-            style={{ maxHeight: "calc(70vh - 80px)" }}
-          >
-            <Container className="flex-col bg-surface overflow-auto p-4 rounded-lg">
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 0 ? "!text-accent !fill-accent" : "")
-                }
+          <Container className="overflow-hidden gap-4 flex-col min-[940px]:flex-row min-[940px]:max-h-[calc(70vh-80px)]">
+            <Container className="flex-row flex-wrap bg-surface overflow-auto p-4 rounded-lg gap-2 min-[940px]:flex-col min-[940px]:flex-nowrap min-[940px]:gap-0">
+              <Button
                 onClick={() => setActiveSection(0)}
+                type={activeSection === 0 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faHatCowboy} />
                 Hair
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 1 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(1)}
+                type={activeSection === 1 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faGlasses} />
                 Accessories
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 2 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(2)}
+                type={activeSection === 2 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faPalette} />
                 Hair Color
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 3 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(3)}
+                type={activeSection === 3 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faScissors} />
                 Facial Hair
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 4 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(4)}
+                type={activeSection === 4 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faUserTie} />
                 Clothes
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 5 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(5)}
+                type={activeSection === 5 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faEye} />
                 Eyes
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 6 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(6)}
+                type={activeSection === 6 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faPencil} />
                 Eyebrows
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 mb-4 " +
-                  (activeSection === 7 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(7)}
+                type={activeSection === 7 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faFaceSmile} />
                 Mouth
-              </button>
-              <button
-                className={
-                  "flex items-center text-secondary fill-secondary gap-2 " +
-                  (activeSection === 8 ? "!text-accent !fill-accent" : "")
-                }
+              </Button>
+              <Button
                 onClick={() => setActiveSection(8)}
+                type={activeSection === 8 ? "primary" : "text"}
               >
                 <FontAwesomeIcon icon={faPalette} />
                 Skin
-              </button>
+              </Button>
             </Container>
             <Container className="flex-1 flex-col overflow-auto bg-surface rounded-lg">
               {sectionsArray[activeSection].map((obj, index) => (
                 <Container key={index}>
-                  <button
-                    className={
-                      "flex-1 text-secondary fill-secondary py-4 px-4 " +
-                      (index !== sectionsArray[activeSection].length - 1
-                        ? "border-b border-line [&.active]:border-accent "
-                        : " ") +
-                      (obj.value ===
-                      avatar[getActiveSection(activeSection) || "topType"]
-                        ? "!text-accent !fill-accent"
-                        : "")
-                    }
+                  <Button
+                    block
                     onClick={() => {
                       const field = getActiveSection(activeSection);
                       if (!field) return;
                       setAvatar({ ...avatar, [field]: obj.value });
                     }}
+                    type={
+                      obj.value ===
+                      avatar[getActiveSection(activeSection) || "topType"]
+                        ? "primary"
+                        : "text"
+                    }
                   >
                     {obj.name}
-                  </button>
+                  </Button>
                 </Container>
               ))}
             </Container>

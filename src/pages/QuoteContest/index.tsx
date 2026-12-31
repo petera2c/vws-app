@@ -27,6 +27,7 @@ import {
   getIsMobileOrTablet,
   getUserBasicInfo,
   hasUserBlockedUser,
+  profileHref,
   useIsMounted,
   userSignUpProgress,
 } from "../../util";
@@ -137,8 +138,12 @@ function QuoteContestPage() {
                 (isMobileOrTablet ? "flex-col" : "items-center")
               }
             >
+              <label className="sr-only" htmlFor="quote-contest-entry">
+                Quote
+              </label>
               <TextArea
                 className="flex-1 py-2 px-4 rounded"
+                id="quote-contest-entry"
                 onChange={(event) => {
                   const userInteractionIssues = userSignUpProgress(user);
 
@@ -150,13 +155,13 @@ function QuoteContestPage() {
 
                   if (calculateKarma(userBasicInfo) < 20)
                     return message.error(
-                      "You need 20 karma points to interact with this :)"
+                      "You need 20 karma points to interact with this"
                     );
 
                   if (!event.target.value && quoteID) setQuoteID(null);
                   setMyQuote(event.target.value);
                 }}
-                placeholder="Change someone's day :)"
+                placeholder="Change someone's day"
                 minRows={1}
                 value={myQuote}
               />
@@ -276,7 +281,7 @@ function Quote({
       <Container className="flex-col w-full items-center gap-1 px-8">
         <p className="italic !text-primary text-center">"{quote.value}"</p>
         {quote.userID ? (
-          <Link to={"/profile?" + quote.userID}>
+          <Link to={profileHref(quote.userID)}>
             <p className="cursor-pointer text-secondary hover:text-accent text-xl text-center">
               - {capitolizeFirstChar(author.displayName)}
             </p>
@@ -324,6 +329,7 @@ function Quote({
           />
         )}
         <Button
+          aria-label="Like"
           icon={<FontAwesomeIcon icon={faChevronUp} />}
           onClick={async () => {
             const userInteractionIssues = userSignUpProgress(user);

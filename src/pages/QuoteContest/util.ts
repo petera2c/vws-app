@@ -185,7 +185,7 @@ export const reportQuote = (
     userID,
   });
 
-  message.success("Report successful :)");
+  message.success("Report successful");
 };
 
 export const saveQuote = async (
@@ -215,7 +215,7 @@ export const saveQuote = async (
       setMyQuote("");
     }
     trackEvent("edit_quote");
-    message.success("Updated successfully! :)");
+    message.success("Updated successfully!");
   } else if (canUserCreateQuote) {
     const newQuote = await addDoc(collection(db, "quotes"), {
       userID,

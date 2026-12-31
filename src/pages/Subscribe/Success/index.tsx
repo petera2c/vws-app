@@ -22,7 +22,7 @@ function SubscriptionSuccessPage() {
 
   return (
     <Page className="bg-page items-center p-4" title="Success">
-      <Space className="flex-col relative min-w-[280px] w-[50vw] max-w-[1000px] items-center justify-center bg-surface p-8 rounded-lg">
+      <Space className="flex-col relative w-full min-w-0 max-w-[1000px] items-center justify-center bg-surface p-4 min-[940px]:p-8 min-[940px]:min-w-[280px] rounded-lg">
         <Result
           extra={
             <Link to="/">
@@ -32,7 +32,7 @@ function SubscriptionSuccessPage() {
             </Link>
           }
           status="success"
-          subTitle="We are so thankful that you joined a paid plan :)"
+          subTitle="We are so thankful that you joined a paid plan"
           title="Subscription Successful!"
         />
       </Space>

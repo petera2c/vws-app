@@ -22,6 +22,7 @@ import {
   countdown,
   getIsMobileOrTablet,
   isUserKarmaSufficient,
+  profileHref,
   useIsMounted,
   viewTagFunction,
 } from "../../util";
@@ -161,9 +162,9 @@ function NewVentComponent({
           <Container className="flex-col flex-1 items-center">
             {quote && (
               <>
-                <h1 className="text-[22px] italic text-center">"{quote.value}"</h1>
+                <p className="text-[22px] italic text-center">"{quote.value}"</p>
                 {quote.userID ? (
-                  <Link to={"/profile?" + quote.userID}>
+                  <Link to={profileHref(quote.userID)}>
                     <p className="cursor-pointer text-secondary hover:text-accent text-center leading-none">
                       - {capitolizeFirstChar(quote.displayName)}
                     </p>
@@ -198,8 +199,12 @@ function NewVentComponent({
               />
             </Link>
           )}
+          <label className="sr-only" htmlFor="vent-description">
+            Vent
+          </label>
           <TextArea
             className="w-full py-2 px-4 rounded"
+            id="vent-description"
             onChange={(event) => {
               if (postingDisableFunction) return postingDisableFunction();
 
@@ -229,9 +234,12 @@ function NewVentComponent({
         </Container>
         {!isMinified && (
           <Space className="w-full" direction="vertical">
-            <h5 className="font-normal">Title</h5>
+            <label className="font-normal" htmlFor="vent-title">
+              Title
+            </label>
             <input
               className="w-full py-2 px-4 rounded"
+              id="vent-title"
               onChange={(e) => {
                 if (postingDisableFunction) return postingDisableFunction();
 
@@ -239,14 +247,14 @@ function NewVentComponent({
                   return message.error(
                     "Vent titles can't have more than " +
                       TITLE_LENGTH_MAXIMUM +
-                      " characters :("
+                      " characters"
                   );
                 }
 
                 setTitle(e.target.value);
                 setSaving(false);
               }}
-              placeholder="Our community is listening :)"
+              placeholder="Our community is listening"
               type="text"
               value={title}
             />
@@ -259,10 +267,13 @@ function NewVentComponent({
         )}
         {!isMinified && (
           <Space className="w-full" direction="vertical">
-            <h5 className="font-normal">Tag this vent</h5>
+            <label className="font-normal" htmlFor="vent-tags">
+              Tag this vent
+            </label>
 
             <input
               className="w-full py-2 px-4 rounded"
+              id="vent-tags"
               onChange={(e) => {
                 if (postingDisableFunction) return postingDisableFunction();
 
@@ -318,7 +329,7 @@ function NewVentComponent({
                   if (postingDisableFunction) return postingDisableFunction();
 
                   if (!description) {
-                    return message.error("You need to enter a description :)");
+                    return message.error("You need to enter a description");
                   }
                   if (!checkVentTitle(title)) {
                     return;
@@ -361,16 +372,16 @@ function NewVentComponent({
             {quote && (
               <>
                 <Container className="flex-col flex-1 items-center">
-                  <h1
+                  <p
                     className={
                       "text-lg !font-normal text-secondary fill-secondary italic text-center " +
                       (getIsMobileOrTablet() ? "flex-1" : "relative min-w-0 w-full basis-auto")
                     }
                   >
                     {quote.value}
-                  </h1>
+                  </p>
                   {quote.userID ? (
-                    <Link to={"/profile?" + quote.userID}>
+                    <Link to={profileHref(quote.userID)}>
                       <p className="!text-accent !fill-accent text-center leading-none">
                         - {capitolizeFirstChar(quote.displayName)}
                       </p>
@@ -383,7 +394,7 @@ function NewVentComponent({
                 </Container>
                 <Tooltip
                   placement="bottom"
-                  title="Win the Feel Good Quote Contest to have your quote featured here :)"
+                  title="Win the Feel Good Quote Contest to have your quote featured here"
                 >
                   <Link to="/quote-contest">
                     <FontAwesomeIcon icon={faCircleQuestion} />
@@ -449,8 +460,7 @@ function SelectedTag({
   tags: VentTag[];
 }) {
   return (
-    <Container
-      className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent rounded gap-2 p-2"
+    <Button
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 
@@ -459,10 +469,9 @@ function SelectedTag({
         setTags(temp);
       }}
     >
-      <p className="!text-inherit flex-1">{viewTagFunction(tag.id || tag.objectID)}</p>
-
+      {viewTagFunction(tag.id || tag.objectID)}
       <FontAwesomeIcon icon={faXmark} />
-    </Container>
+    </Button>
   );
 }
 
@@ -478,8 +487,7 @@ function Tag({
   tags: VentTag[];
 }) {
   return (
-    <button
-      className="cursor-pointer text-secondary bg-transparent border border-line hover:text-accent hover:border-accent rounded px-2 py-1"
+    <Button
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 
@@ -490,7 +498,7 @@ function Tag({
       }}
     >
       {viewTagFunction(tagHit.id)}
-    </button>
+    </Button>
   );
 }
 

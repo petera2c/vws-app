@@ -14,8 +14,9 @@ function AnonymousSwitch() {
 
   return (
     <Container className="items-center gap-2">
-      <p className="!text-secondary">Anonymous</p>
+      <label htmlFor="anonymous-switch">Anonymous</label>
       <Switch
+        id="anonymous-switch"
         checked={anonymous}
         onChange={async (checked) => {
           setAnonymous(checked);

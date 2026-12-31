@@ -1,17 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Modal } from "antd";
+import { Button, Dropdown, Modal } from "antd";
 import dayjs from "dayjs";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
-import { faTrash } from "@fortawesome/free-solid-svg-icons";
-
 import Container from "../../components/containers/Container";
+import ReportModal from "../../components/modals/Report";
 
 import type { Dispatch, SetStateAction } from "react";
 import type { ChatMessage, UserBasicInfo } from "../../types";
 import { urlify } from "../../util";
-import { deleteMessage } from "./util";
+import { deleteMessage, reportMessage } from "./util";
 
 function Message({
   activeChatUserBasicInfos,
@@ -29,7 +26,6 @@ function Message({
   userID?: string;
 }) {
   const [displayName, setDisplayName] = useState("");
-  const [messageOptions, setMessageOptions] = useState(false);
   const [reportModal, setReportModal] = useState(false);
 
   useEffect(() => {
@@ -60,6 +56,7 @@ function Message({
     );
   else
     return (
+      <>
       <Container className="w-full">
         <Container
           className={
@@ -87,33 +84,15 @@ function Message({
               })}
             </div>
           </Container>
-          <Container className="relative rounded">
-            <Container
-              className="cursor-pointer items-end pr-0.5"
-              onClick={() => {
-                setMessageOptions(!messageOptions);
-              }}
-              onMouseLeave={() => setMessageOptions(false)}
-            >
-              <p
-                className={
-                  "text-xs " + (message.userID === userID ? "text-on-accent fill-on-accent" : "text-secondary fill-secondary")
-                }
-              >
-                {dayjs(message.server_timestamp).format("h:mm A")}
-              </p>
-            </Container>
-            {messageOptions && (
-              <div
-                className="absolute top-full left-0 pt-1"
-                style={{ zIndex: 1 }}
-              >
-                <Container className="flex-col w-full bg-surface border border-line [&.active]:border-accent px-4 py-2 rounded-lg">
-                  <Container
-                    className="cursor-pointer text-secondary hover:text-accent items-center"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (message.userID === userID) {
+          <Dropdown
+            menu={{
+              items: [
+                message.userID === userID
+                  ? {
+                      key: "delete",
+                      danger: true,
+                      label: "Delete Message",
+                      onClick: () => {
                         Modal.confirm({
                           title: "Delete Message",
                           content:
@@ -126,32 +105,37 @@ function Message({
                               setMessages
                             ),
                         });
-                        setMessageOptions(false);
-                      } else {
-                        setReportModal(!reportModal);
-                      }
-                    }}
-                  >
-                    <p className="flex-1">
-                      {message.userID === userID
-                        ? "Delete Message"
-                        : "Report Message"}
-                    </p>
-                    <FontAwesomeIcon
-                      className="ml-2"
-                      icon={
-                        message.userID === userID
-                          ? faTrash
-                          : faTriangleExclamation
-                      }
-                    />
-                  </Container>
-                </Container>
-              </div>
-            )}
-          </Container>
+                      },
+                    }
+                  : {
+                      key: "report",
+                      label: "Report Message",
+                      onClick: () => setReportModal(true),
+                    },
+              ],
+            }}
+            trigger={["click"]}
+          >
+            <Button
+              aria-label="Message options"
+              size="small"
+              type="text"
+            >
+              {dayjs(message.server_timestamp).format("h:mm A")}
+            </Button>
+          </Dropdown>
         </Container>
       </Container>
+      {reportModal && (
+        <ReportModal
+          close={() => setReportModal(false)}
+          submit={(option) => {
+            if (option !== undefined && userID && message.id && activeConversationID)
+              reportMessage(activeConversationID, message.id, option, userID);
+          }}
+        />
+      )}
+      </>
     );
 }
 

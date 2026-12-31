@@ -91,7 +91,7 @@ export const displayNameErrors = (displayName: string) => {
         getInvalidCharacters(displayName)
     );
   } else if (displayName.length > 15)
-    return message.error("Display name is too long :'(");
+    return message.error("Display name is too long");
   else return false;
 };
 
@@ -316,7 +316,7 @@ export const signOut2 = (userID?: string) => {
 
       signOut(getAuth()).then(() => {
         trackEvent("sign_out");
-        message.success("Sign out successful :)");
+        message.success("Sign out successful");
       });
     });
   }, 200);
@@ -366,7 +366,7 @@ export const userSignUpProgress = (user?: User | null, noAlert?: boolean) => {
           Modal.info({
             title: "Verify Email",
             centered: true,
-            content: "We have re-sent you a verification email :)",
+            content: "We have re-sent you a verification email",
           });
         })
         .catch((err) => {
@@ -394,7 +394,7 @@ export const userSignUpProgressFunction = (
           return Modal.info({
             title: "Verify Email",
             centered: true,
-            content: "We have re-sent you a verification email :)",
+            content: "We have re-sent you a verification email",
           });
         })
         .catch((err) => {
@@ -411,3 +411,32 @@ export const viewTagFunction = (tag?: string) => {
   if (!tag) return;
   else return capitolizeFirstLetterOfEachWord(tag.replace(/_/g, " "));
 };
+
+export const readSearchParam = (search: string, key: string) => {
+  if (!search) return "";
+  const raw = search.charAt(0) === "?" ? search.slice(1) : search;
+  if (!raw) return "";
+  const params = new URLSearchParams(raw);
+  const named = params.get(key);
+  if (named) return named;
+  if (!raw.includes("=")) {
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+  return "";
+};
+
+export const searchHref = (query: string) =>
+  "/search?q=" + encodeURIComponent(query);
+
+export const profileHref = (userID: string) =>
+  "/profile?id=" + encodeURIComponent(userID);
+
+export const chatHref = (conversationID: string) =>
+  "/chat?id=" + encodeURIComponent(conversationID);
+
+export const ventEditHref = (ventID: string) =>
+  "/vent-to-strangers?id=" + encodeURIComponent(ventID);

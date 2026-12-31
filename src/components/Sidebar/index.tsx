@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Space } from "antd";
 
+import { faChartLine } from "@fortawesome/free-solid-svg-icons";
+import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
 import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
@@ -58,11 +60,24 @@ function Sidebar() {
   }, [isMounted, setFirstOnlineUsers, setTotalOnlineUsers]);
 
   return (
+    <nav>
     <Space
-      className="relative min-w-[280px] w-[20vw] max-w-[320px] box-border flex-col overflow-x-hidden overflow-y-auto bg-surface py-3 px-2"
+      className="relative min-w-[280px] w-[280px] max-w-[320px] box-border flex-col overflow-x-hidden overflow-y-auto bg-surface py-3 px-2"
       direction="vertical"
       size={2}
     >
+      <SideBarLink
+        icon={faClock}
+        link="/recent"
+        pathname={pathname}
+        text="Recent"
+      />
+      <SideBarLink
+        icon={faChartLine}
+        link="/trending"
+        pathname={pathname}
+        text="Trending"
+      />
       <SideBarLink
         icon={faUserGroup}
         link="/people-online"
@@ -113,6 +128,7 @@ function Sidebar() {
         text="About"
       />
     </Space>
+    </nav>
   );
 }
 
@@ -142,7 +158,7 @@ function SideBarLink({
         to={link}
       >
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0 truncate">{text}</p>
+        <span className="!text-inherit !text-[15px] font-normal flex-1 min-w-0 truncate">{text}</span>
         {hasOnlineAvatars && (
           <Container className="items-center justify-end">
             {firstOnlineUsers.map((userBasicInfo, index) => (
@@ -167,10 +183,10 @@ function SideBarLink({
 
   if (onClick)
     return (
-      <Container className={sidebarLinkClassName} onClick={onClick}>
+      <button className={sidebarLinkClassName} onClick={onClick} type="button">
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0">{text}</p>
-      </Container>
+        <span className="!text-inherit !text-[15px] font-normal flex-1 min-w-0">{text}</span>
+      </button>
     );
 }
 

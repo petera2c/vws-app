@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { MentionsInput, Mention } from "react-mentions";
+import { Button } from "antd";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -170,8 +171,12 @@ function Comment({
       {editingComment && (
         <Container className="flex-col w-full items-end rounded-lg">
           <Container className="relative w-full">
+            <label className="sr-only" htmlFor="edit-comment">
+              Edit comment
+            </label>
             <MentionsInput
               className="mentions"
+              id="edit-comment"
               onChange={(e) => {
                 setCommentString(e.target.value);
               }}
@@ -215,31 +220,26 @@ function Comment({
             </MentionsInput>
           </Container>
           <Container className="mt-2">
-            <button
-              className="bg-surface text-secondary border border-line hover:border-secondary px-8 py-2 mr-2 rounded"
-              onClick={() => setEditingComment(false)}
-            >
+            <Button className="mr-2" onClick={() => setEditingComment(false)}>
               Cancel
-            </button>
-            <button
-              className="flex items-center justify-center cursor-pointer text-accent border border-accent bg-surface hover:text-on-accent hover:bg-accent [&.active]:text-on-accent [&.active]:bg-accent px-8 py-2 rounded"
+            </Button>
+            <Button
               onClick={() => {
                 editComment(comment.id, commentString, setComments);
 
                 setEditingComment(false);
               }}
+              type="primary"
             >
               Save
-            </button>
+            </Button>
           </Container>
         </Container>
       )}
       <Container className="items-center justify-between flex shrink-0 flex-wrap gap-2 py-4">
-        <Container
-          className="cursor-pointer items-center"
-          onClick={async (e) => {
-            e.preventDefault();
-
+        <Button
+          aria-label="Support"
+          onClick={async () => {
             const userInteractionIssues = userSignUpProgress(user);
 
             if (userInteractionIssues) {
@@ -260,17 +260,16 @@ function Comment({
             });
             await likeOrUnlikeComment(comment, hasLiked, user);
           }}
+          type="text"
         >
           <FontAwesomeIcon
-            className={`hover:text-danger ${hasLiked ? "text-danger" : "text-muted"} mr-1`}
+            className={hasLiked ? "text-danger mr-1" : "text-muted mr-1"}
             icon={hasLiked ? faHeart2 : faHeart}
           />
-          <p className="text-muted">
-            {Math.max(comment.like_counter || 0, 0)}
-          </p>
-        </Container>
+          Support {Math.max(comment.like_counter || 0, 0)}
+        </Button>
         <Container className="items-center">
-          <FontAwesomeIcon className="cursor-pointer text-muted mr-2" icon={faClock} />
+          <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
           <p className="text-muted text-base">
             {dayjs(comment.server_timestamp).fromNow()}
           </p>

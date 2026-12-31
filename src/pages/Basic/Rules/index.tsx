@@ -45,7 +45,7 @@ function RulesPage() {
                 behavior, or sexual talk.
               </li>
 
-              <li>Have fun! :)</li>
+              <li>Have fun!</li>
             </Space>
           </ol>
         </Space>
