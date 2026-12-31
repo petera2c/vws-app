@@ -72,61 +72,67 @@ function Sidebar() {
         pathname={pathname}
         text="Recent"
       />
-      <SideBarLink
-        icon={faUserGroup}
-        link="/people-online"
-        pathname={pathname}
-        firstOnlineUsers={firstOnlineUsers}
-        text={
-          (totalOnlineUsers ? totalOnlineUsers : "0") +
-          (totalOnlineUsers === 1 ? " Person" : " People") +
-          " Online"
-        }
-      />
-      <SideBarLink
-        icon={faComments}
-        link="/chat-with-strangers"
-        pathname={pathname}
-        text={
-          "Talk on Video" + (waitingCount > 0 ? ` (${waitingCount})` : "")
-        }
-      />
-      <SideBarLink
-        icon={faQuoteLeft}
-        link="/quote-contest"
-        pathname={pathname}
-        text="Feel Good Quote Contest"
-      />
-      <SideBarLink
-        icon={faStar}
-        link="/rewards"
-        pathname={pathname}
-        text="Rewards"
-      />
-      <SideBarLink
-        icon={faFaceSmile}
-        link="/feel-good-quotes-month"
-        pathname={pathname}
-        text="Feel Good Quotes"
-      />
-      <SideBarLink
-        icon={faHandsPraying}
-        link="/rules"
-        pathname={pathname}
-        text="Rules"
-      />
-      <SideBarLink
-        icon={faInfo}
-        link="/site-info"
-        pathname={pathname}
-        text="About"
-      />
-      <SideBarLink
-        icon={faBookOpen}
-        link="/venting-websites"
-        pathname={pathname}
-        text="Venting websites"
-      />
+      <Container className="w-full flex-col pt-2">
+        <SideBarLink
+          icon={faUserGroup}
+          link="/people-online"
+          pathname={pathname}
+          firstOnlineUsers={firstOnlineUsers}
+          text={
+            (totalOnlineUsers ? totalOnlineUsers : "0") +
+            (totalOnlineUsers === 1 ? " Person" : " People") +
+            " Online"
+          }
+        />
+        <SideBarLink
+          icon={faComments}
+          link="/chat-with-strangers"
+          pathname={pathname}
+          text={
+            "Talk on Video" + (waitingCount > 0 ? ` (${waitingCount})` : "")
+          }
+        />
+      </Container>
+      <Container className="w-full flex-col pt-2">
+        <SideBarLink
+          icon={faQuoteLeft}
+          link="/quote-contest"
+          pathname={pathname}
+          text="Quote Contest"
+        />
+        <SideBarLink
+          icon={faFaceSmile}
+          link="/feel-good-quotes-month"
+          pathname={pathname}
+          text="Feel Good Quotes"
+        />
+        <SideBarLink
+          icon={faStar}
+          link="/rewards"
+          pathname={pathname}
+          text="Rewards"
+        />
+      </Container>
+      <Container className="w-full flex-col pt-2">
+        <SideBarLink
+          icon={faHandsPraying}
+          link="/rules"
+          pathname={pathname}
+          text="Rules"
+        />
+        <SideBarLink
+          icon={faInfo}
+          link="/site-info"
+          pathname={pathname}
+          text="About"
+        />
+        <SideBarLink
+          icon={faBookOpen}
+          link="/venting-websites"
+          pathname={pathname}
+          text="Venting websites"
+        />
+      </Container>
     </Space>
     </nav>
   );

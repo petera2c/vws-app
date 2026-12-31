@@ -400,21 +400,12 @@ function Header() {
             </Link>
             <Link
               className={
-                mobileLinkClassName + isPageActive("/rewards", pathname)
-              }
-              to="/rewards"
-            >
-              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faStar} />
-              <span className="!text-inherit !text-[15px] font-normal">Rewards</span>
-            </Link>
-            <Link
-              className={
                 mobileLinkClassName + isPageActive("/quote-contest", pathname)
               }
               to="/quote-contest"
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faQuoteLeft} />
-              <span className="!text-inherit !text-[15px] font-normal">Feel Good Quote Contest</span>
+              <span className="!text-inherit !text-[15px] font-normal">Quote Contest</span>
             </Link>
             <Link
               className={
@@ -424,6 +415,15 @@ function Header() {
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faFaceSmile} />
               <span className="!text-inherit !text-[15px] font-normal">Feel Good Quotes</span>
+            </Link>
+            <Link
+              className={
+                mobileLinkClassName + isPageActive("/rewards", pathname)
+              }
+              to="/rewards"
+            >
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faStar} />
+              <span className="!text-inherit !text-[15px] font-normal">Rewards</span>
             </Link>
             <Link
               className={

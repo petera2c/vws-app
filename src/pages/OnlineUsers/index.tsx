@@ -3,6 +3,7 @@ import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import UserComp from "../../components/User";
 
@@ -16,6 +17,7 @@ function OnlineUsers() {
   const isMounted = useIsMounted();
 
   const [canLoadMoreUsers, setCanLoadMoreUsers] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [onlineUsers, setOnlineUsers] = useState<
     { lastOnline?: number; userID?: string }[]
   >([]);
@@ -32,7 +34,8 @@ function OnlineUsers() {
           isMounted,
           setCanLoadMoreUsers,
           setOnlineUsers,
-          userLoadCount
+          userLoadCount,
+          setIsLoading
         );
         setTotalOnlineUsers(totalOnlineUsers);
         getUserAvatars(isMounted, setFirstOnlineUsers);
@@ -61,7 +64,8 @@ function OnlineUsers() {
           );
         })}
       </Container>
-      {onlineUsers.length === 0 && !canLoadMoreUsers && (
+      {isLoading && <LoadingHeart />}
+      {!isLoading && onlineUsers.length === 0 && !canLoadMoreUsers && (
         <EmptyState>No one is online right now.</EmptyState>
       )}
       {canLoadMoreUsers && onlineUsers.length > 0 && (

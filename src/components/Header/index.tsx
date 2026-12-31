@@ -113,7 +113,7 @@ function Header() {
   return (
     <header className="flex flex-col w-full">
       <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
-        <Container className="grid grid-cols-[auto_minmax(0,1fr)_auto] w-full items-center gap-4 px-6 py-2">
+        <Container className="w-full items-center gap-4 px-6 py-2">
           <Container className="items-center justify-center">
             <Link to="/">
               <img
@@ -124,67 +124,69 @@ function Header() {
             </Link>
           </Container>
 
-          <Container className="flex-1 items-center justify-center flex min-w-0 gap-4">
-            <nav className="flex shrink-0 gap-4">
-              <Link
-                className={
-                  "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
-                  isPageActive("/", pathname) +
-                  isPageActive("/my-feed", pathname.substring(0, 8)) +
-                  isPageActive("/recent", pathname.substring(0, 7))
-                }
-                to="/"
-              >
-                <FontAwesomeIcon icon={faHouse} />
-                <span>Home</span>
-              </Link>
-
-              <Link
-                className={
-                  "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
-                  isPageActive("/chat", pathname.substring(0, 14))
-                }
-                to="/chat"
-              >
-                <FontAwesomeIcon icon={faComments} />
-                <span>Inbox</span>
-
-                {Boolean(unreadConversationsCount) && (
-                  <p className="text-xs bg-danger text-on-accent fill-on-accent ml-1 min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
-                    {unreadConversationsCount}
-                  </p>
-                )}
-              </Link>
-            </nav>
-            <form
-              className="flex items-center min-w-0 bg-surface-muted py-1 px-2 rounded gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (ventSearchString) navigate(searchHref(ventSearchString));
-              }}
+          <nav className="flex shrink-0 gap-4">
+            <Link
+              className={
+                "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
+                isPageActive("/", pathname) +
+                isPageActive("/my-feed", pathname.substring(0, 8))
+              }
+              to="/"
             >
-              <label className="sr-only" htmlFor="header-search">
-                Search
-              </label>
-              <FontAwesomeIcon className="text-muted" icon={faMagnifyingGlass} />
-              <input
-                autoFocus={pathname.substring(0, 7) === "/search"}
-                className="w-full min-w-0 bg-surface-muted rounded"
-                id="header-search"
-                onChange={(event) => setVentSearchString(event.target.value)}
-                placeholder="Search"
-                type="search"
-                value={ventSearchString}
-              />
-              <Button htmlType="submit">Search</Button>
-            </form>
-            <Link to="/vent-to-strangers">
-              <Button type="primary">
-                Post a Vent
-              </Button>
+              <FontAwesomeIcon icon={faHouse} />
+              <span>Home</span>
             </Link>
-          </Container>
-          <Container className="items-center justify-end flex shrink-0">
+
+            <Link
+              className={
+                "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
+                isPageActive("/chat", pathname.substring(0, 14))
+              }
+              to="/chat"
+            >
+              <FontAwesomeIcon icon={faComments} />
+              <span>Inbox</span>
+
+              {Boolean(unreadConversationsCount) && (
+                <p className="text-xs bg-danger text-on-accent fill-on-accent ml-1 min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
+                  {unreadConversationsCount}
+                </p>
+              )}
+            </Link>
+          </nav>
+          <form
+            className="flex flex-1 items-center min-w-0 max-w-sm bg-surface-muted py-1 px-2 rounded gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (ventSearchString) navigate(searchHref(ventSearchString));
+            }}
+          >
+            <label className="sr-only" htmlFor="header-search">
+              Search
+            </label>
+            <button
+              aria-label="Search"
+              className="text-muted bg-transparent border-0 p-0"
+              type="submit"
+            >
+              <FontAwesomeIcon icon={faMagnifyingGlass} />
+            </button>
+            <input
+              autoFocus={pathname.substring(0, 7) === "/search"}
+              className="w-full min-w-0 bg-surface-muted rounded !border-0"
+              id="header-search"
+              onChange={(event) => setVentSearchString(event.target.value)}
+              placeholder="Search"
+              type="search"
+              value={ventSearchString}
+            />
+          </form>
+          <Link to="/vent-to-strangers">
+            <Button type="primary">
+              Post a Vent
+            </Button>
+          </Link>
+          <Container className="ml-auto items-center justify-end flex shrink-0">
             {!authLoading && !user && (
               <Link className="mx-4" to="/login">
                 <Button>Login</Button>

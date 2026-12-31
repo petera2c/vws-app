@@ -8,7 +8,8 @@ export const getOnlineUsers = (
   isMounted: IsMounted,
   setCanLoadMoreUsers: Dispatch<SetStateAction<boolean>>,
   setOnlineUsers: Dispatch<SetStateAction<OnlineUser[]>>,
-  fetchUsersCount: number
+  fetchUsersCount: number,
+  setIsLoading: Dispatch<SetStateAction<boolean>>
 ) => {
   if (fetchUsersCount > 0)
     get(
@@ -32,6 +33,7 @@ export const getOnlineUsers = (
         if (usersArray.length <= fetchUsersCount) setCanLoadMoreUsers(false);
         else setCanLoadMoreUsers(true);
         setOnlineUsers(usersArray.slice(0, fetchUsersCount));
+        setIsLoading(false);
       }
     });
 };
