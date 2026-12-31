@@ -218,6 +218,23 @@ export const onValue = (
       return;
     }
     if (
+      "value" in payload &&
+      payload.path.startsWith(reference.path + "/")
+    ) {
+      if (readLocalPath(reference.path) === undefined) {
+        load();
+        return;
+      }
+      rememberPath(payload.path, payload.value);
+      callback(
+        makeSnapshot(
+          reference.path,
+          overlayPendingPath(reference.path, readLocalPath(reference.path))
+        )
+      );
+      return;
+    }
+    if (
       payload.path === reference.path ||
       reference.path.startsWith(payload.path) ||
       payload.path.startsWith(reference.path)

@@ -1,4 +1,4 @@
-import { equalTo, get, orderByChild, query, ref } from "../../db/database";
+import { onValue, ref } from "../../db/database";
 import { isRecentlyOnline } from "../../util";
 import { db2 } from "../../config/db_init";
 import type { Dispatch, SetStateAction } from "react";
@@ -11,29 +11,28 @@ export const getOnlineUsers = (
   fetchUsersCount: number,
   setIsLoading: Dispatch<SetStateAction<boolean>>
 ) => {
-  if (fetchUsersCount > 0)
-    get(
-      query(ref(db2, "status"), orderByChild("state"), equalTo("online"))
-    ).then((snapshot) => {
-      let usersArray: OnlineUser[] = [];
+  if (fetchUsersCount <= 0) return () => {};
 
-      snapshot.forEach((data) => {
-        const value = data.val();
-        if (isRecentlyOnline(value) && value && typeof value === "object" && "index" in value && typeof value.index === "number") {
-          usersArray.push({
-            lastOnline: value.index,
-            userID: data.key || undefined,
-          });
-        }
-      });
+  return onValue(ref(db2, "status"), (snapshot) => {
+    let usersArray: OnlineUser[] = [];
 
-      usersArray.sort((a, b) => (b.lastOnline || 0) - (a.lastOnline || 0));
-
-      if (isMounted()) {
-        if (usersArray.length <= fetchUsersCount) setCanLoadMoreUsers(false);
-        else setCanLoadMoreUsers(true);
-        setOnlineUsers(usersArray.slice(0, fetchUsersCount));
-        setIsLoading(false);
+    snapshot.forEach((data) => {
+      const value = data.val();
+      if (isRecentlyOnline(value) && value && typeof value === "object" && "index" in value && typeof value.index === "number") {
+        usersArray.push({
+          lastOnline: value.index,
+          userID: data.key || undefined,
+        });
       }
     });
+
+    usersArray.sort((a, b) => (b.lastOnline || 0) - (a.lastOnline || 0));
+
+    if (isMounted()) {
+      if (usersArray.length <= fetchUsersCount) setCanLoadMoreUsers(false);
+      else setCanLoadMoreUsers(true);
+      setOnlineUsers(usersArray.slice(0, fetchUsersCount));
+      setIsLoading(false);
+    }
+  });
 };

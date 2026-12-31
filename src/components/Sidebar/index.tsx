@@ -55,14 +55,14 @@ function Sidebar() {
       if (isMounted()) setWaitingCount(count);
     });
 
-    getTotalOnlineUsers((totalOnlineUsers) => {
-      if (isMounted()) {
-        setTotalOnlineUsers(totalOnlineUsers);
-        getUserAvatars(isMounted, setFirstOnlineUsers);
-      }
+    const unsubscribeTotalOnlineUsers = getTotalOnlineUsers((totalOnlineUsers) => {
+      if (isMounted()) setTotalOnlineUsers(totalOnlineUsers);
     });
+    const unsubscribeUserAvatars = getUserAvatars(isMounted, setFirstOnlineUsers);
     return () => {
       unsubscribeWaiting();
+      unsubscribeTotalOnlineUsers();
+      unsubscribeUserAvatars();
     };
   }, [isMounted, setFirstOnlineUsers, setTotalOnlineUsers]);
 

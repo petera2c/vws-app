@@ -137,19 +137,6 @@ function RoutesComp() {
     if (user && user.uid) {
       import("./util").then(async (functions) => {
         await functions.setUserOnlineStatus("online", user.uid);
-        import("../util").then(async (functions) => {
-          functions.getTotalOnlineUsers((totalOnlineUsers) => {
-            if (isMounted.current) {
-              setTotalOnlineUsers(totalOnlineUsers);
-              functions.getUserAvatars(
-                () => isMounted.current,
-                (firstOnlineUsers) => {
-                  if (isMounted.current) setFirstOnlineUsers(firstOnlineUsers);
-                }
-              );
-            }
-          });
-        });
       });
     }
   };

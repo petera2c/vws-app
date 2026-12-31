@@ -97,12 +97,10 @@ function Header() {
     const unsubscribeWaiting = videoWaitingListener((count) => {
       if (isMounted()) setWaitingCount(count);
     });
-    getTotalOnlineUsers((totalOnlineUsers) => {
-      if (isMounted()) {
-        setTotalOnlineUsers(totalOnlineUsers);
-        getUserAvatars(isMounted, setFirstOnlineUsers);
-      }
+    const unsubscribeTotalOnlineUsers = getTotalOnlineUsers((totalOnlineUsers) => {
+      if (isMounted()) setTotalOnlineUsers(totalOnlineUsers);
     });
+    const unsubscribeUserAvatars = getUserAvatars(isMounted, setFirstOnlineUsers);
 
     if (user) {
       if (pathname === "/chat")
@@ -140,6 +138,8 @@ function Header() {
     return () => {
       cleanup();
       unsubscribeWaiting();
+      unsubscribeTotalOnlineUsers();
+      unsubscribeUserAvatars();
       if (newNotificationsListenerUnsubscribe)
         newNotificationsListenerUnsubscribe();
       if (newConversationsListenerUnsubscribe)

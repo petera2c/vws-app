@@ -36,7 +36,7 @@ export const emitPath = async (path: string, value: unknown) => {
   const parts = path.split("/").filter(Boolean);
   for (let i = parts.length - 1; i > 0; i--) {
     const parent = parts.slice(0, i).join("/");
-    io.to(`path:${parent}`).emit("path", { path: parent });
+    io.to(`path:${parent}`).emit("path", { path, value });
   }
 };
 

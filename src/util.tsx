@@ -1,14 +1,6 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import { doc, getDoc } from "./db/firestore";
-import {
-  equalTo,
-  get,
-  onValue,
-  orderByChild,
-  query as query2,
-  ref,
-  set,
-} from "./db/database";
+import { get, onValue, ref, set } from "./db/database";
 import { getAuth, sendEmailVerification, signOut } from "./auth";
 import { trackEvent } from "./analytics";
 import { db, db2 } from "./config/db_init";
@@ -213,17 +205,13 @@ export const getIsUserOnline = (
 };
 
 export const getTotalOnlineUsers = (callback: (totalOnlineUsers: number) => void) => {
-  get(query2(ref(db2, "status"), orderByChild("state"), equalTo("online"))).then(
-    (snapshot) => {
-      let totalOnlineUsers = 0;
-      snapshot.forEach((data) => {
-        if (isRecentlyOnline(data.val())) totalOnlineUsers += 1;
-      });
-      callback(totalOnlineUsers);
-    }
-  );
-
-  return;
+  return onValue(ref(db2, "status"), (snapshot) => {
+    let totalOnlineUsers = 0;
+    snapshot.forEach((data) => {
+      if (isRecentlyOnline(data.val())) totalOnlineUsers += 1;
+    });
+    callback(totalOnlineUsers);
+  });
 };
 
 export const getUserBasicInfo = async (
@@ -241,9 +229,11 @@ export const getUserAvatars = (
   isMounted: IsMounted,
   setFirstOnlineUsers: Dispatch<SetStateAction<UserBasicInfo[]>>
 ) => {
-  get(
-    query2(ref(db2, "status"), orderByChild("state"), equalTo("online"))
-  ).then(async (snapshot) => {
+  let usersLoadCount = 0;
+
+  return onValue(ref(db2, "status"), async (snapshot) => {
+    usersLoadCount += 1;
+    const thisUsersLoadCount = usersLoadCount;
     let usersOnline: OnlineUser[] = [];
 
     snapshot.forEach((data) => {
@@ -272,6 +262,7 @@ export const getUserAvatars = (
         });
     }
 
+    if (thisUsersLoadCount !== usersLoadCount) return;
     if (isMounted()) setFirstOnlineUsers(onlineUsersAvatars);
   });
 };

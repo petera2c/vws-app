@@ -28,19 +28,23 @@ function OnlineUsers() {
   );
 
   useEffect(() => {
-    getTotalOnlineUsers((totalOnlineUsers) => {
-      if (isMounted()) {
-        getOnlineUsers(
-          isMounted,
-          setCanLoadMoreUsers,
-          setOnlineUsers,
-          userLoadCount,
-          setIsLoading
-        );
-        setTotalOnlineUsers(totalOnlineUsers);
-        getUserAvatars(isMounted, setFirstOnlineUsers);
-      }
+    const unsubscribeTotalOnlineUsers = getTotalOnlineUsers((totalOnlineUsers) => {
+      if (isMounted()) setTotalOnlineUsers(totalOnlineUsers);
     });
+    const unsubscribeOnlineUsers = getOnlineUsers(
+      isMounted,
+      setCanLoadMoreUsers,
+      setOnlineUsers,
+      userLoadCount,
+      setIsLoading
+    );
+    const unsubscribeUserAvatars = getUserAvatars(isMounted, setFirstOnlineUsers);
+
+    return () => {
+      unsubscribeTotalOnlineUsers();
+      unsubscribeOnlineUsers();
+      unsubscribeUserAvatars();
+    };
   }, [
     isMounted,
     setFirstOnlineUsers,
