@@ -157,17 +157,27 @@ function ChatWithStrangersLayout({
               </Container>
               {callStatus === "inCall" && (
                 <Container className="w-full flex-1 min-w-0 flex-col gap-2">
-                  <Container className="w-full flex-1 flex-col bg-page rounded-lg p-3 min-h-[240px] overflow-auto">
-                    {chatMessages.map((chatMessage, index) => (
-                      <p
-                        className={
-                          chatMessage.fromSelf ? "text-accent" : "text-primary"
-                        }
-                        key={index}
-                      >
-                        {chatMessage.text}
-                      </p>
-                    ))}
+                  <Container className="w-full flex-1 flex-col gap-2 bg-page rounded-lg p-3 min-h-[240px] overflow-auto">
+                    {chatMessages.map((chatMessage, index) => {
+                      let rowClassName = "w-full justify-start";
+                      let bubbleClassName =
+                        "rounded px-4 py-2 bg-accent-soft text-primary";
+                      if (chatMessage.fromSelf) {
+                        rowClassName = "w-full justify-end";
+                        bubbleClassName =
+                          "rounded px-4 py-2 bg-accent text-on-accent";
+                      }
+                      return (
+                        <Container className={rowClassName} key={index}>
+                          <p
+                            className={bubbleClassName}
+                            style={{ maxWidth: "80%" }}
+                          >
+                            {chatMessage.text}
+                          </p>
+                        </Container>
+                      );
+                    })}
                   </Container>
                   <form
                     className="w-full gap-2 flex"
