@@ -17,7 +17,7 @@ import type { Vent as VentType } from "../../../types";
 function VentPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { pathname } = location;
+  const { pathname, search } = location;
 
   const [title, setTitle] = useState("");
   const [noindex, setNoindex] = useState(false);
@@ -54,7 +54,7 @@ function VentPage() {
       }
       const canonical = ventPath(vent.id || ventID, vent.title);
       if (pathname !== canonical) {
-        navigate(canonical, { replace: true });
+        navigate(canonical + search, { replace: true });
         return;
       }
       setTitle(vent.title || "");
@@ -62,7 +62,7 @@ function VentPage() {
         !isIndexableVent(vent.title, vent.description, vent.new_tags)
       );
     }, ventID);
-  }, [navigate, pathname, ventID]);
+  }, [navigate, pathname, search, ventID]);
 
   return (
     <PageWithSidebar

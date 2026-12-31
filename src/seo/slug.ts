@@ -20,6 +20,15 @@ export const ventPath = (id: string, title?: string) => {
   return slug ? "/vent/" + id + "/" + slug : "/vent/" + id;
 };
 
+export const commentPath = (ventID: string, commentID: string, title?: string) =>
+  ventPath(ventID, title) + "?comment=" + encodeURIComponent(commentID);
+
+export const quotePath = (quoteID: string) =>
+  "/quote-contest?quote=" + encodeURIComponent(quoteID);
+
+export const featuredQuotePath = (quoteID: string) =>
+  "/feel-good-quotes-month?quote=" + encodeURIComponent(quoteID);
+
 export const parseVentPath = (pathname: string) => {
   if (!pathname.startsWith("/vent/")) return null;
   const rest = pathname.slice(6);

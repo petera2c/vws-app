@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
 
 import { Button, Dropdown } from "antd";
@@ -21,6 +21,7 @@ import MentionsField from "../MentionsField";
 import MessageUserButton from "../views/MessageUserButton";
 import Options from "../Options";
 import RelativeTime from "../views/RelativeTime";
+import ShareButton from "../views/ShareButton";
 import StarterModal from "../modals/Starter";
 import TagChip from "../views/TagChip";
 
@@ -28,10 +29,12 @@ import { UserContext } from "../../context";
 import { useAuthor } from "../../hooks/useAuthor";
 import { useIsBlocked } from "../../hooks/useIsBlocked";
 import type { Comment as CommentType, StarterModalState, Vent as VentType } from "../../types";
+import { getComment } from "../Comment/util";
 import {
   getIsUserOnline,
   isUserAccountNew,
   isUserKarmaSufficient,
+  readSearchParam,
   useIsMounted,
   userSignUpProgressFunction,
   ventEditHref,
@@ -101,8 +104,11 @@ function Vent({
   ventInit,
 }: VentProps) {
   const isMounted = useIsMounted();
+  const location = useLocation();
   const navigate = useNavigate();
   const textInput = useRef(null);
+  const scrolledCommentID = useRef("");
+  const sharedCommentID = readSearchParam(location.search, "comment");
 
   const { user, userBasicInfo } = useContext(UserContext);
 
@@ -226,6 +232,27 @@ function Vent({
     ventInit,
     ventID,
   ]);
+
+  useEffect(() => {
+    if (!sharedCommentID || !comments) return;
+    const currentVentID = ventID || vent?.id;
+    if (!comments.some((comment) => comment.id === sharedCommentID)) {
+      getComment(sharedCommentID).then((comment) => {
+        if (!isMounted() || !comment || comment.ventID !== currentVentID) return;
+        setComments((current) => {
+          if (!current) return [comment];
+          if (current.some((item) => item.id === comment.id)) return current;
+          return [...current, comment];
+        });
+      });
+      return;
+    }
+    if (scrolledCommentID.current === sharedCommentID) return;
+    const node = document.getElementById("comment-" + sharedCommentID);
+    if (!node) return;
+    scrolledCommentID.current = sharedCommentID;
+    node.scrollIntoView({ block: "center" });
+  }, [comments, isMounted, sharedCommentID, vent?.id, ventID]);
 
   if ((!vent || (vent && !vent.server_timestamp)) && isOnSingleVentPage)
     return (
@@ -366,6 +393,7 @@ function Vent({
                     to={partialLink}
                   />
                 )}
+                {partialLink && <ShareButton path={partialLink} />}
               </Container>
 
               {(!user || (user && user.uid !== vent.userID && author.id)) && (

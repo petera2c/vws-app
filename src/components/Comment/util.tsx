@@ -52,6 +52,15 @@ export const editComment = async (
   });
 };
 
+export const getComment = async (commentID: string) => {
+  const snapshot = await getDoc(doc(db, "comments", commentID));
+  if (!snapshot.exists()) return null;
+  return {
+    id: snapshot.id,
+    ...snapshot.data(),
+  };
+};
+
 export const listenToComment = (
   commentID: string | undefined,
   isMounted: IsMounted,

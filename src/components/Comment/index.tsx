@@ -8,6 +8,7 @@ import LikeButton from "../views/LikeButton";
 import MentionsField from "../MentionsField";
 import Options from "../Options";
 import RelativeTime from "../views/RelativeTime";
+import ShareButton from "../views/ShareButton";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
@@ -19,6 +20,7 @@ import type {
 } from "../../types";
 import type { Dispatch, SetStateAction } from "react";
 
+import { commentPath } from "../../seo/slug";
 import {
   getIsUserOnline,
   useIsMounted,
@@ -100,6 +102,7 @@ function Comment({
   return (
     <Container
       className="w-full flex-col bg-surface mt-px"
+      id={comment.id ? "comment-" + comment.id : undefined}
       style={{
         borderTopLeftRadius: commentIndex === 0 ? "8px" : "",
         borderTopRightRadius: commentIndex === 0 ? "8px" : "",
@@ -170,26 +173,31 @@ function Comment({
         </Container>
       )}
       <Container className="items-center justify-between flex shrink-0 flex-wrap gap-2 py-4">
-        <LikeButton
-          count={comment.like_counter}
-          liked={hasLiked}
-          onClick={async () => {
-            if (signUpProgressFunction) return signUpProgressFunction();
+        <Container className="items-center gap-4">
+          <LikeButton
+            count={comment.like_counter}
+            liked={hasLiked}
+            onClick={async () => {
+              if (signUpProgressFunction) return signUpProgressFunction();
 
-            setHasLiked(!hasLiked);
-            setComment((current) => {
-              if (!current) return current;
-              const likeCount = current.like_counter || 0;
-              if (hasLiked)
-                return {
-                  ...current,
-                  like_counter: Math.max(likeCount - 1, 0),
-                };
-              return { ...current, like_counter: likeCount + 1 };
-            });
-            await likeOrUnlikeComment(comment, hasLiked, user);
-          }}
-        />
+              setHasLiked(!hasLiked);
+              setComment((current) => {
+                if (!current) return current;
+                const likeCount = current.like_counter || 0;
+                if (hasLiked)
+                  return {
+                    ...current,
+                    like_counter: Math.max(likeCount - 1, 0),
+                  };
+                return { ...current, like_counter: likeCount + 1 };
+              });
+              await likeOrUnlikeComment(comment, hasLiked, user);
+            }}
+          />
+          {comment.ventID && comment.id && (
+            <ShareButton path={commentPath(comment.ventID, comment.id)} />
+          )}
+        </Container>
         <RelativeTime clock timestamp={comment.server_timestamp} />
       </Container>
 

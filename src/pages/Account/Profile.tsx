@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
@@ -40,8 +40,10 @@ import type {
 
 import {
   askQuestion,
+  getQuestion,
   selectQuestionPlaceholder,
 } from "../../components/Question/util";
+import { commentPath } from "../../seo/slug";
 import { startConversation } from "../../components/Vent/util";
 import {
   blockUser,
@@ -131,6 +133,8 @@ function ProfileSection() {
   const [vents, setVents] = useState<VentType[]>();
   const [comments, setComments] = useState<CommentType[]>();
   const [questions, setQuestions] = useState<QuestionType[]>();
+  const scrolledQuestionID = useRef("");
+  const sharedQuestionID = readSearchParam(location.search, "question");
 
   search = readSearchParam(search, "id");
   if (!search && user) search = user.uid;
@@ -205,6 +209,27 @@ function ProfileSection() {
     const sectionFromSearch = readProfileSectionFromSearch(location.search);
     if (sectionFromSearch) setActivitySection(sectionFromSearch);
   }, [location.search]);
+
+  useEffect(() => {
+    if (!sharedQuestionID || !questions) return;
+    if (!questions.some((question) => question.id === sharedQuestionID)) {
+      getQuestion(sharedQuestionID).then((question) => {
+        if (!isMounted() || !question || question.profileUserID !== search)
+          return;
+        setQuestions((current) => {
+          if (!current) return [question];
+          if (current.some((item) => item.id === question.id)) return current;
+          return [...current, question];
+        });
+      });
+      return;
+    }
+    if (scrolledQuestionID.current === sharedQuestionID) return;
+    const node = document.getElementById("question-" + sharedQuestionID);
+    if (!node) return;
+    scrolledQuestionID.current = sharedQuestionID;
+    node.scrollIntoView({ block: "center" });
+  }, [isMounted, questions, search, sharedQuestionID]);
 
   const showActivitySection = useCallback(
     (section: string) => {
@@ -557,7 +582,13 @@ function ProfileSection() {
                             commentIndex={index}
                             comment2={comment}
                           />
-                          <Link to={"/vent/" + comment.ventID + "/"}>
+                          <Link
+                            to={
+                              comment.ventID && comment.id
+                                ? commentPath(comment.ventID, comment.id)
+                                : "/vent/" + comment.ventID + "/"
+                            }
+                          >
                             View vent
                           </Link>
                         </Container>

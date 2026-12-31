@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 
 import Container from "../../../components/containers/Container";
@@ -9,17 +10,32 @@ import Page from "../../../components/containers/Page";
 import { useAuthor } from "../../../hooks/useAuthor";
 import { capitolizeFirstChar, useIsMounted } from "../../../util";
 import QuoteAttribution from "../../../components/views/QuoteAttribution";
+import ShareButton from "../../../components/views/ShareButton";
 import type { Quote } from "../../../types";
+import { featuredQuotePath } from "../../../seo/slug";
+import { readSearchParam } from "../../../util";
 import { getQuotes } from "./util";
 
 function QuoteWinnersPage() {
   const isMounted = useIsMounted();
+  const location = useLocation();
+  const scrolledQuoteID = useRef("");
+  const sharedQuoteID = readSearchParam(location.search, "quote");
 
   const [quotes, setQuotes] = useState<Quote[]>();
 
   useEffect(() => {
     getQuotes(isMounted, setQuotes);
   }, [isMounted, setQuotes]);
+
+  useEffect(() => {
+    if (!sharedQuoteID || !quotes) return;
+    if (scrolledQuoteID.current === sharedQuoteID) return;
+    const node = document.getElementById("quote-" + sharedQuoteID);
+    if (!node) return;
+    scrolledQuoteID.current = sharedQuoteID;
+    node.scrollIntoView({ block: "center" });
+  }, [quotes, sharedQuoteID]);
 
   return (
     <Page className="items-center gap-8 p-4">
@@ -50,7 +66,10 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   const userBasicInfo = useAuthor(quote.userID, quote.author);
 
   return (
-    <Container className="flex-col flex-1 min-w-0 bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
+    <Container
+      className="flex-col flex-1 min-w-0 bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8"
+      id={quote.id ? "quote-" + quote.id : undefined}
+    >
       <p className="italic !text-primary text-xl text-center leading-relaxed break-words">
         "{capitolizeFirstChar(quote.value)}"
       </p>
@@ -60,9 +79,12 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
           displayName={userBasicInfo.displayName}
           userID={quote.userID}
         />
-        <p className="shrink-0 whitespace-nowrap">
-          {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
-        </p>
+        <Container className="items-center gap-2">
+          {quote.id && <ShareButton path={featuredQuotePath(quote.id)} />}
+          <p className="shrink-0 whitespace-nowrap">
+            {dayjs(quote.server_timestamp).format("MMMM DD, YYYY")}
+          </p>
+        </Container>
       </Container>
     </Container>
   );

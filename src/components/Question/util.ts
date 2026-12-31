@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   newDocId,
   setDoc,
   Timestamp,
@@ -100,6 +101,15 @@ export const askQuestion = async (
   });
   trackEvent("ask_question");
   message.success("Question sent!");
+};
+
+export const getQuestion = async (questionID: string) => {
+  const snapshot = await getDoc(doc(db, "questions", questionID));
+  if (!snapshot.exists()) return null;
+  return {
+    id: snapshot.id,
+    ...snapshot.data(),
+  };
 };
 
 export const deleteQuestion = async (

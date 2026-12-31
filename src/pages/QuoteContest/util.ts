@@ -98,6 +98,15 @@ export const getHasUserLikedQuote = async (
   setHasLiked(Boolean(value));
 };
 
+export const getQuote = async (quoteID: string) => {
+  const snapshot = await getDoc(doc(db, "quotes", quoteID));
+  if (!snapshot.exists()) return null;
+  return {
+    id: snapshot.id,
+    ...snapshot.data(),
+  };
+};
+
 export const listenToQuote = (
   quoteID: string,
   onQuote: (quote: Quote) => void

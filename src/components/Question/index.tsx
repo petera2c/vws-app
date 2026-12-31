@@ -6,6 +6,7 @@ import AutoTextArea from "../views/AutoTextArea";
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
 import RelativeTime from "../views/RelativeTime";
+import ShareButton from "../views/ShareButton";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
@@ -19,6 +20,7 @@ import { useAuthor } from "../../hooks/useAuthor";
 
 import {
   isUserKarmaSufficient,
+  questionHref,
   useIsMounted,
   userSignUpProgressFunction,
 } from "../../util";
@@ -62,7 +64,10 @@ function Question({ question, setQuestions }: QuestionProps) {
   );
 
   return (
-    <Container className="w-full flex-col bg-surface rounded-lg p-4 gap-2">
+    <Container
+      className="w-full flex-col bg-surface rounded-lg p-4 gap-2"
+      id={question.id ? "question-" + question.id : undefined}
+    >
       <Container className="justify-between">
         <DisplayName
           displayName={askerBasicInfo.displayName}
@@ -135,7 +140,14 @@ function Question({ question, setQuestions }: QuestionProps) {
       {!question.answered && !isProfileOwner && (
         <p className="text-muted">Waiting for an answer</p>
       )}
-      <RelativeTime clock timestamp={questionTime(question)} />
+      <Container className="items-center justify-between">
+        {question.profileUserID && question.id && (
+          <ShareButton
+            path={questionHref(question.profileUserID, question.id)}
+          />
+        )}
+        <RelativeTime clock timestamp={questionTime(question)} />
+      </Container>
       {starterModal && (
         <StarterModal
           activeModal={starterModal}

@@ -1,4 +1,5 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 import { Button } from "antd";
 import { message } from "../../antdMessage";
@@ -14,6 +15,7 @@ import LoadingHeart from "../../components/views/loaders/Heart";
 import Options from "../../components/Options";
 import PageWithSidebar from "../../components/containers/PageWithSidebar";
 import QuoteAttribution from "../../components/views/QuoteAttribution";
+import ShareButton from "../../components/views/ShareButton";
 import StarterModal from "../../components/modals/Starter";
 
 import { UserContext } from "../../context";
@@ -28,13 +30,16 @@ import {
   countdown,
   formatSeconds,
   getIsMobileOrTablet,
+  readSearchParam,
   useIsMounted,
   userSignUpProgressFunction,
 } from "../../util";
+import { quotePath } from "../../seo/slug";
 import {
   deleteQuote,
   getCanUserCreateQuote,
   getHasUserLikedQuote,
+  getQuote,
   getQuotes,
   likeOrUnlikeQuote,
   listenToQuote,
@@ -45,7 +50,10 @@ import {
 
 function QuoteContestPage() {
   const isMounted = useIsMounted();
+  const location = useLocation();
   const { user, userBasicInfo } = useContext(UserContext);
+  const scrolledQuoteID = useRef("");
+  const sharedQuoteID = readSearchParam(location.search, "quote");
 
   const [canLoadMoreQuotes, setCanLoadMoreQuotes] = useState(false);
   const [canUserCreateQuote, setCanUserCreateQuote] = useState(true);
@@ -84,6 +92,26 @@ function QuoteContestPage() {
       clearInterval(interval);
     };
   }, [isMounted, user]);
+
+  useEffect(() => {
+    if (!sharedQuoteID || !quotes) return;
+    if (!quotes.some((quote) => quote.id === sharedQuoteID)) {
+      getQuote(sharedQuoteID).then((quote) => {
+        if (!isMounted() || !quote) return;
+        setQuotes((current) => {
+          if (!current) return [quote];
+          if (current.some((item) => item.id === quote.id)) return current;
+          return [...current, quote];
+        });
+      });
+      return;
+    }
+    if (scrolledQuoteID.current === sharedQuoteID) return;
+    const node = document.getElementById("quote-" + sharedQuoteID);
+    if (!node) return;
+    scrolledQuoteID.current = sharedQuoteID;
+    node.scrollIntoView({ block: "center" });
+  }, [isMounted, quotes, sharedQuoteID]);
 
   return (
     <PageWithSidebar
@@ -262,6 +290,7 @@ function Quote({
         "relative items-center justify-center py-4 " +
         (isLast ? "" : "border-b border-line [&.active]:border-accent")
       }
+      id={quote.id ? "quote-" + quote.id : undefined}
     >
       <Container className="flex-col w-full items-center gap-1 px-4 min-[940px]:px-8">
         <p className="italic !text-primary text-center">"{quote.value}"</p>
@@ -295,6 +324,7 @@ function Quote({
             userID={user.uid}
           />
         )}
+        {quote.id && <ShareButton path={quotePath(quote.id)} />}
         <Button
           aria-label="Like"
           icon={<FontAwesomeIcon icon={faChevronUp} />}

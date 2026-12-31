@@ -16,7 +16,7 @@ function LikeButton({ count, liked, onClick }: LikeButtonProps) {
     <CountAction
       active={liked}
       ariaLabel="Support"
-      count={count}
+      count={count ?? 0}
       icon={liked ? faHeartSolid : faHeart}
       onClick={onClick}
     />

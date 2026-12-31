@@ -27,7 +27,8 @@ function CountAction({
       icon={icon}
     />
   );
-  const countNode = Math.max(count || 0, 0);
+  const countNode =
+    count === undefined ? null : Math.max(count || 0, 0);
 
   if (to)
     return (

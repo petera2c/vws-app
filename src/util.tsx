@@ -534,6 +534,11 @@ export const searchHref = (query: string) =>
 export const profileHref = (userID: string) =>
   "/profile?id=" + encodeURIComponent(userID);
 
+export const questionHref = (userID: string, questionID: string) =>
+  profileHref(userID) +
+  "&section=questions&question=" +
+  encodeURIComponent(questionID);
+
 export const chatHref = (conversationID: string) =>
   "/chat?id=" + encodeURIComponent(conversationID);
 
