@@ -294,15 +294,28 @@ function ProfileSection() {
             );
           if (!questionString.trim()) return;
           const nextQuestion = questionString.trim();
-          if (isMounted()) setQuestionString("");
-          await askQuestion(
-            search,
-            nextQuestion,
-            user,
-            setQuestions,
-            wantsAsk || anonymous
-          );
-          if (isMounted()) showActivitySection("questions");
+          const sendQuestion = async () => {
+            if (isMounted()) setQuestionString("");
+            await askQuestion(
+              search,
+              nextQuestion,
+              user,
+              setQuestions,
+              wantsAsk || anonymous
+            );
+            if (isMounted()) showActivitySection("questions");
+          };
+          if (!wantsAsk && !anonymous) {
+            modal.confirm({
+              title: "Ask with your name",
+              content:
+                "Anonymous is off, so they will see your name. Are you sure you would like to ask this question?",
+              centered: true,
+              onOk: sendQuestion,
+            });
+            return;
+          }
+          await sendQuestion();
         }}
         size="large"
         type="primary"
