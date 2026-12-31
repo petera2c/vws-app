@@ -43,6 +43,10 @@ function OmegleAlternativePage() {
               Post a vent
             </Link>
             {" · "}
+            <Link className="!text-accent !fill-accent" to="/vent-chat">
+              Vent chat online
+            </Link>
+            {" · "}
             <Link className="!text-accent !fill-accent" to="/rules">
               Read the rules
             </Link>

@@ -6,6 +6,7 @@ import { faChartLine } from "@fortawesome/free-solid-svg-icons";
 import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
+import { faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
@@ -126,6 +127,12 @@ function Sidebar() {
         link="/site-info"
         pathname={pathname}
         text="About"
+      />
+      <SideBarLink
+        icon={faBookOpen}
+        link="/venting-websites"
+        pathname={pathname}
+        text="Venting websites"
       />
     </Space>
     </nav>

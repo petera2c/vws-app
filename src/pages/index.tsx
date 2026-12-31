@@ -39,6 +39,9 @@ const NewVentPage = React.lazy(() => import("./NewVent"));
 
 const ChatWithStrangersPage = React.lazy(() => import("./ChatWithStrangers"));
 const OmegleAlternativePage = React.lazy(() => import("./OmegleAlternative"));
+const VentChatPage = React.lazy(() => import("./VentChat"));
+const VentAnonymouslyPage = React.lazy(() => import("./VentAnonymously"));
+const VentingWebsitesPage = React.lazy(() => import("./VentingWebsites"));
 const ConversationsPage = React.lazy(() => import("./Conversations"));
 const MakeFriendsPage = React.lazy(() => import("./MakeFriends"));
 const OnlineUsersPage = React.lazy(() => import("./OnlineUsers"));
@@ -304,6 +307,15 @@ function RoutesComp() {
                     <Route
                       path="vent-to-strangers/:id"
                       element={<NewVentPage />}
+                    />
+                    <Route path="vent-chat" element={<VentChatPage />} />
+                    <Route
+                      path="vent-anonymously"
+                      element={<VentAnonymouslyPage />}
+                    />
+                    <Route
+                      path="venting-websites"
+                      element={<VentingWebsitesPage />}
                     />
                     <Route path="vent/:id" element={<IndividualVentPage />} />
                     <Route

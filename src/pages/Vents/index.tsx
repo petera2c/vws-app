@@ -10,10 +10,13 @@ import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import NewVentComponent from "../../components/NewVent";
 import Page from "../../components/containers/Page";
+import CrisisNote from "../../components/CrisisNote";
+import SeoFaq from "../../components/SeoFaq";
 import SubscribeColumn from "../../components/SubscribeColumn";
 import Vent from "../../components/Vent";
 
 import { UserContext } from "../../context";
+import { homepageFaqs } from "../../seo/landings";
 
 import { useIsMounted } from "../../util";
 import { getVents, getWhatPage, newVentListener } from "./util";
@@ -76,29 +79,43 @@ function VentsPage() {
       <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 gap-4">
           {pathname === "/" && (
-            <Container className="flex-col bg-surface rounded-lg gap-2 p-4">
-              <h1>Vent With Strangers</h1>
+            <Container className="flex-col bg-surface rounded-lg gap-3 p-4">
+              <h1>Vent to Strangers</h1>
               <p>
-                An anonymous place to vent, get support, and talk with people
-                who will listen. If you feel lonely and want a conversation,
-                adults 18 and older can talk on video. This is not an adult
-                site.
+                Sometimes the easiest person to tell is someone who does not
+                know you. Vent to strangers here by posting what you are going
+                through, reading other people's vents, and leaving a supportive
+                comment when you can.
               </p>
               <p>
-                <Link
-                  className="!text-accent !fill-accent"
-                  to="/chat-with-strangers"
-                >
-                  Talk with strangers on video
+                You can read without an account. To post or comment, sign in
+                and verify your email. Turn on Anonymous if you do not want
+                your username shown. Adults 18 and older can also talk on video
+                if they want a live conversation. This is not an adult site.
+              </p>
+              <p>
+                <Link className="!text-accent !fill-accent" to="/vent-to-strangers">
+                  Post a vent
                 </Link>
                 {" · "}
-                <Link
-                  className="!text-accent !fill-accent"
-                  to="/omegle-alternative"
-                >
-                  Omegle alternative for conversation
+                <Link className="!text-accent !fill-accent" to="/recent">
+                  Read recent vents
+                </Link>
+                {" · "}
+                <Link className="!text-accent !fill-accent" to="/vent-chat">
+                  Vent chat online
+                </Link>
+                {" · "}
+                <Link className="!text-accent !fill-accent" to="/vent-anonymously">
+                  Vent anonymously
+                </Link>
+                {" · "}
+                <Link className="!text-accent !fill-accent" to="/venting-websites">
+                  Venting websites guide
                 </Link>
               </p>
+              <SeoFaq faqs={homepageFaqs} />
+              <CrisisNote />
             </Container>
           )}
           <NewVentComponent miniVersion />

@@ -1,20 +1,38 @@
+import { getLanding, postVentFaqs } from "./landings";
 import {
   canonicalUrl,
   crawlNavHtml,
   defaultImage,
   escapeHtml,
+  normalizePath,
   siteName,
   siteOrigin,
   type PageSeo,
 } from "./pages";
+import {
+  faqHtml,
+  faqJsonLd,
+  homepageIntroHtml,
+  postVentIntroHtml,
+  renderLandingHtml,
+} from "./renderLanding";
 
-const seoArticle = (seo: PageSeo, pathname: string) => {
+const defaultMainHtml = (seo: PageSeo, pathname: string) => {
+  const page = normalizePath(seo.canonicalPath || pathname);
+  const landing = getLanding(page);
+  if (landing) return renderLandingHtml(landing);
+  if (page === "/") return homepageIntroHtml(seo.heading, seo.body);
+  if (page === "/vent-to-strangers")
+    return postVentIntroHtml(seo.heading, seo.body, seo.faqs || postVentFaqs);
   const paragraphs = seo.body
     .map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>")
     .join("");
-  const main =
-    seo.contentHtml ||
-    "<h1>" + escapeHtml(seo.heading) + "</h1>" + paragraphs;
+  const faqs = seo.faqs && seo.faqs.length > 0 ? faqHtml(seo.faqs) : "";
+  return "<h1>" + escapeHtml(seo.heading) + "</h1>" + paragraphs + faqs;
+};
+
+const seoArticle = (seo: PageSeo, pathname: string) => {
+  const main = seo.contentHtml || defaultMainHtml(seo, pathname);
   return (
     '<div id="seo-content"><article>' +
     main +
@@ -55,7 +73,12 @@ const defaultJsonLd = (seo: PageSeo, pathname: string) => {
 };
 
 const jsonLdScripts = (seo: PageSeo, pathname: string) => {
-  const blocks = seo.jsonLd && seo.jsonLd.length > 0 ? seo.jsonLd : defaultJsonLd(seo, pathname);
+  const blocks = [
+    ...(seo.jsonLd && seo.jsonLd.length > 0
+      ? seo.jsonLd
+      : defaultJsonLd(seo, pathname)),
+  ];
+  if (seo.faqs && seo.faqs.length > 0) blocks.push(faqJsonLd(seo.faqs));
   return blocks
     .map(
       (block) =>

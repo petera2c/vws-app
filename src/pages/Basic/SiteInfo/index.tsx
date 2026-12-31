@@ -113,6 +113,21 @@ function AboutUsPage() {
                     Create vents anonymously
                   </Link>
                 </li>
+                <li>
+                  <Link className="!font-normal" to="/vent-chat">
+                    Use the vent chat
+                  </Link>
+                </li>
+                <li>
+                  <Link className="!font-normal" to="/vent-anonymously">
+                    Learn how anonymous venting works
+                  </Link>
+                </li>
+                <li>
+                  <Link className="!font-normal" to="/venting-websites">
+                    Compare ways to vent online
+                  </Link>
+                </li>
                 <li>Comment on vents anonymously</li>
                 <li>
                   Tag someone in a post or comment by placing @ before their

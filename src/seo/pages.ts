@@ -1,3 +1,11 @@
+import {
+  getLanding,
+  homepageFaqs,
+  landingPages,
+  postVentFaqs,
+  type FaqItem,
+} from "./landings";
+
 export const siteOrigin = "https://www.ventwithstrangers.com";
 export const siteName = "Vent With Strangers";
 export const defaultImage =
@@ -8,6 +16,7 @@ export type PageSeo = {
   canonicalPath?: string;
   contentHtml?: string;
   description: string;
+  faqs?: FaqItem[];
   heading: string;
   jsonLd?: unknown[];
   noindex?: boolean;
@@ -15,15 +24,29 @@ export type PageSeo = {
   title: string;
 };
 
+const landingSeo = Object.fromEntries(
+  landingPages.map((landing) => [
+    landing.path,
+    {
+      title: landing.title,
+      description: landing.description,
+      heading: landing.heading,
+      body: landing.intro,
+      faqs: landing.faqs,
+    } satisfies PageSeo,
+  ])
+);
+
 const pageSeoByPath: Record<string, PageSeo> = {
   "/": {
-    title: "Vent to Strangers | Anonymous Vent Chat",
+    title: "Vent to Strangers Online | Vent With Strangers",
     description:
-      "Vent to strangers anonymously, get support, and join an anonymous vent chat. Vent With Strangers is a community for people who need someone to listen.",
+      "Vent to strangers online, read other people's vents, and get supportive comments. Vent With Strangers is a community for people who need someone to listen.",
     heading: "Vent to Strangers",
+    faqs: homepageFaqs,
     body: [
-      "Vent With Strangers is an anonymous venting community. Post what you are going through, read other people's vents, and get supportive comments.",
-      "If you feel lonely and want to talk, adults 18 and older can start an anonymous vent chat on video. This is not an adult site. Nudity and sexual behavior are banned.",
+      "Sometimes the easiest person to tell is someone who does not know you. Vent to strangers here by posting what you are going through, reading other people's vents, and leaving a supportive comment when you can.",
+      "You can read without an account. To post or comment, sign in and verify your email. Turn on Anonymous if you do not want your username shown. Adults 18 and older can also talk on video if they want a live conversation. This is not an adult site.",
     ],
   },
   "/chat-with-strangers": {
@@ -85,12 +108,14 @@ const pageSeoByPath: Record<string, PageSeo> = {
     ],
   },
   "/vent-to-strangers": {
-    title: "Vent To Strangers | Vent With Strangers",
+    title: "Post a Vent | Vent With Strangers",
     description:
-      "Post an anonymous vent. People on Vent With Strangers are here to listen and leave supportive comments.",
-    heading: "Vent To Strangers",
+      "Write a vent and share it with people who are here to listen. Post anonymously if you want, then come back for supportive comments.",
+    heading: "Post a Vent",
+    faqs: postVentFaqs,
     body: [
-      "If you are feeling down, post an anonymous vent. There is a community of people who want to listen and help.",
+      "This is the page for writing. If you want to vent to strangers, put it in your own words, add a title if you like, and choose up to three tags. People on the home feed can read it and leave supportive comments.",
+      "You need an account with a verified email to post. Turn on Anonymous in the header if you do not want your username on the vent. You can edit or delete the post later from the vent menu.",
     ],
   },
   "/privacy-policy": {
@@ -159,6 +184,7 @@ const pageSeoByPath: Record<string, PageSeo> = {
     heading: "Co-founder",
     body: ["Co-founder of Vent With Strangers."],
   },
+  ...landingSeo,
 };
 
 const privatePaths = new Set([
@@ -216,7 +242,9 @@ export const getPageSeo = (pathname: string): PageSeo | null => {
     };
   }
 
-  if (page.startsWith("/vent-to-strangers")) return pageSeoByPath["/vent-to-strangers"];
+  if (page.startsWith("/vent-to-strangers"))
+    return pageSeoByPath["/vent-to-strangers"];
+  if (getLanding(page)) return pageSeoByPath[page];
   if (page.startsWith("/chat/")) return privateSeo("Chat");
   if (privatePaths.has(page)) {
     if (page === "/account") return privateSeo("Account");
@@ -242,6 +270,9 @@ export const publicSitemapPaths = [
   "/rules",
   "/site-info",
   "/vent-to-strangers",
+  "/vent-chat",
+  "/vent-anonymously",
+  "/venting-websites",
   "/feel-good-quotes-month",
   "/quote-contest",
   "/privacy-policy",
@@ -274,7 +305,10 @@ export const crawlNavHtml = () =>
     ["/trending/this-week", "Trending this week"],
     ["/trending/this-month", "Trending this month"],
     ["/tags", "Vent tags"],
-    ["/vent-to-strangers", "Vent to strangers"],
+    ["/vent-to-strangers", "Post a vent"],
+    ["/vent-chat", "Vent chat online"],
+    ["/vent-anonymously", "Vent anonymously"],
+    ["/venting-websites", "Venting websites"],
     ["/chat-with-strangers", "Talk with strangers on video"],
     ["/omegle-alternative", "Omegle alternative for conversation"],
     ["/rules", "Rules"],

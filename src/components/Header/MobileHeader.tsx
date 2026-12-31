@@ -14,6 +14,7 @@ import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
 import { faHouse } from "@fortawesome/free-solid-svg-icons";
+import { faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
 import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
@@ -451,6 +452,15 @@ function Header() {
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faInfo} />
               <span className="!text-inherit !text-[15px] font-normal">About</span>
+            </Link>
+            <Link
+              className={
+                mobileLinkClassName + isPageActive("/venting-websites", pathname)
+              }
+              to="/venting-websites"
+            >
+              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faBookOpen} />
+              <span className="!text-inherit !text-[15px] font-normal">Venting websites</span>
             </Link>
           </Space>
           {!authLoading && !user && (

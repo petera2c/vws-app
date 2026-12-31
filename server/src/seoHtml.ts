@@ -11,6 +11,7 @@ import {
 } from "../../src/seo/pages";
 import { notFoundSeo, renderIndexHtml } from "../../src/seo/html";
 import { isIndexableVent, isTestVent } from "../../src/seo/quality";
+import { homepageIntroHtml } from "../../src/seo/renderLanding";
 import { parseVentPath, ventPath } from "../../src/seo/slug";
 
 export { renderIndexHtml };
@@ -77,7 +78,7 @@ const authorName = async (userID: unknown, anonymous: unknown) => {
 
 const ventHref = (vent: VentDoc) => ventPath(String(vent.id || ""), asString(vent.title));
 
-const ventListHtml = (vents: VentDoc[], heading: string, intro: string) => {
+const ventItemsHtml = (vents: VentDoc[]) => {
   const items = vents
     .filter((vent) => vent.id && !isTestVent(asString(vent.title), asString(vent.description)))
     .map((vent) => {
@@ -106,13 +107,17 @@ const ventListHtml = (vents: VentDoc[], heading: string, intro: string) => {
       );
     })
     .join("");
+  return items ? "<ol>" + items + "</ol>" : "<p>No vents found.</p>";
+};
+
+const ventListHtml = (vents: VentDoc[], heading: string, intro: string) => {
   return (
     "<h1>" +
     escapeHtml(heading) +
     "</h1><p>" +
     escapeHtml(intro) +
     "</p>" +
-    (items ? "<ol>" + items + "</ol>" : "<p>No vents found.</p>")
+    ventItemsHtml(vents)
   );
 };
 
@@ -235,9 +240,16 @@ const feedSeo = async (pathname: string, base: PageSeo): Promise<PageSeo> => {
       },
     });
   }
+  const listHtml = ventItemsHtml(vents);
+  const contentHtml =
+    pathname === "/"
+      ? homepageIntroHtml(base.heading, base.body) +
+        "<h2>Recent vents</h2>" +
+        listHtml
+      : ventListHtml(vents, base.heading, base.body[0] || base.description);
   return {
     ...base,
-    contentHtml: ventListHtml(vents, base.heading, base.body[0] || base.description),
+    contentHtml,
     jsonLd,
   };
 };
