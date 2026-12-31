@@ -70,12 +70,10 @@ function NewVentComponent({
   const [saving, setSaving] = useState(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
   const [tags, setTags] = useState<VentTag[]>([]);
-  const [tagText, setTagText] = useState("");
   const [title, setTitle] = useState("");
   const [userVentTimeOut, setUserVentTimeOut] = useState<number | false>(false);
   const [userVentTimeOutFormatted, setUserVentTimeOutFormatted] = useState("");
   const [ventTags, setVentTags] = useState<VentTag[]>([]);
-  const [searchedVentTags, setSearchedVentTags] = useState<VentTag[]>([]);
 
   const [hasStartedToWriteVent, setHasStartedToWriteVent] = useState(false);
   const [placeholderText, setPlaceholderText] = useState("");
@@ -95,7 +93,6 @@ function NewVentComponent({
 
     getTags().then((nextTags) => {
       if (!isMounted()) return;
-      setSearchedVentTags(nextTags);
       setVentTags(nextTags);
     });
 
@@ -291,50 +288,25 @@ function NewVentComponent({
             ))}
           </Container>
         )}
-        {!isMinified && (
-          <Container className="w-full flex-col gap-2">
-            <label className="sr-only" htmlFor="vent-tags">
-              Tag this vent
-            </label>
-
-            <input
-              className="w-full py-2 px-4 rounded"
-              id="vent-tags"
-              onChange={(e) => {
-                if (postingDisableFunction) return postingDisableFunction();
-
-                setSearchedVentTags(
-                  searchStringInArray(e.target.value, ventTags)
-                );
-
-                setTagText(e.target.value);
-              }}
-              placeholder="Search tags"
-              type="text"
-              value={tagText}
-            />
-            {searchedVentTags && searchedVentTags.length > 0 && (
-              <Container className="flex shrink-0 flex-wrap gap-2">
-                {searchedVentTags
-                  .filter(
-                    (tagHit) =>
-                      tags.findIndex(
-                        (tag) =>
-                          (tag.objectID || tag.id) ===
-                          (tagHit.objectID || tagHit.id)
-                      ) < 0
-                  )
-                  .map((tagHit) => (
-                    <Tag
-                      key={tagHit.id}
-                      postingDisableFunction={postingDisableFunction}
-                      setTags={setTags}
-                      tagHit={tagHit}
-                      tags={tags}
-                    />
-                  ))}
-              </Container>
-            )}
+        {!isMinified && ventTags.length > 0 && (
+          <Container className="w-full flex shrink-0 flex-wrap gap-2">
+            {ventTags
+              .filter(
+                (tagHit) =>
+                  tags.findIndex(
+                    (tag) =>
+                      (tag.objectID || tag.id) === (tagHit.objectID || tagHit.id)
+                  ) < 0
+              )
+              .map((tagHit) => (
+                <Tag
+                  key={tagHit.id}
+                  postingDisableFunction={postingDisableFunction}
+                  setTags={setTags}
+                  tagHit={tagHit}
+                  tags={tags}
+                />
+              ))}
           </Container>
         )}
 
@@ -353,7 +325,6 @@ function NewVentComponent({
                     return;
                   }
 
-                  setTagText("");
                   setSaving(true);
 
                   const vent = await saveVent(
@@ -429,15 +400,6 @@ const ventPlaceholder = (
     return "You can vent again in " + userVentTimeOutFormatted;
   return placeholderText;
 };
-
-function searchStringInArray(str: string, strArray: VentTag[]) {
-  const temp: VentTag[] = [];
-  for (let j = 0; j < strArray.length; j++) {
-    const tagId = strArray[j].id || strArray[j].objectID || "";
-    if (tagId.match(str)) temp.push(strArray[j]);
-  }
-  return temp;
-}
 
 function SelectedTag({
   index,
