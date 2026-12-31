@@ -332,7 +332,7 @@ function ProfileSection() {
       title={
         userBasicInfo && userBasicInfo.displayName
           ? capitolizeFirstChar(userBasicInfo.displayName) +
-            "'s Profile and Recent Activity"
+            "'s Profile | Vent With Strangers"
           : null
       }
     >

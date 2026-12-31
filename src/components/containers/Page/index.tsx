@@ -60,6 +60,7 @@ function Page({
   const { pathname, search } = useLocation();
 
   const [description2, setDescription2] = React.useState("");
+  const [image2, setImage2] = React.useState(defaultImage);
   const [keywords2, setkeywords2] = React.useState("");
   const [noindex2, setNoindex] = React.useState(false);
   const [title2, settitle2] = React.useState("");
@@ -70,6 +71,7 @@ function Page({
     import("./util").then((functions) => {
       const meta = functions.getMetaData(pathname, search);
       if (meta.description) setDescription2(meta.description);
+      if (meta.image) setImage2(meta.image);
       if (meta.keywords) setkeywords2(meta.keywords);
       if (meta.title) settitle2(meta.title);
       setNoindex(meta.noindex);
@@ -134,13 +136,17 @@ function Page({
     });
     upsertMeta('meta[property="og:image"]', {
       property: "og:image",
-      content: defaultImage,
+      content: image2,
     });
     upsertMeta('meta[name="twitter:card"]', {
       name: "twitter:card",
       content: "summary_large_image",
     });
-  }, [canonical, keywords, keywords2, pageDescription, pageTitle, robots]);
+    upsertMeta('meta[name="twitter:image"]', {
+      name: "twitter:image",
+      content: image2,
+    });
+  }, [canonical, image2, keywords, keywords2, pageDescription, pageTitle, robots]);
 
   return (
     <Container

@@ -68,7 +68,7 @@ function VentPage() {
     <PageWithSidebar
       containerClassName="flex-1"
       noindex={noindex || ventFound === false}
-      title={title}
+      title={title ? title + " | Vent With Strangers" : title}
     >
         {ventFound === false && (
           <EmptyState

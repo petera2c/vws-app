@@ -7,9 +7,12 @@ import {
 
 export const siteOrigin = "https://www.ventwithstrangers.com";
 export const siteName = "Vent With Strangers";
-export const defaultImage =
-  "https://res.cloudinary.com/dnc1t9z9o/image/upload/v1580431332/VENT.jpg";
+export const ventPreviewImage = siteOrigin + "/vent-preview.jpg";
+export const chatPreviewImage = siteOrigin + "/chat-preview.jpg";
+export const friendsPreviewImage = siteOrigin + "/friends-preview.jpg";
+export const quotesPreviewImage = siteOrigin + "/quotes-preview.jpg";
 export const askPreviewImage = siteOrigin + "/ask-preview.jpg";
+export const defaultImage = ventPreviewImage;
 
 export type PageSeo = {
   body: string[];
@@ -25,6 +28,11 @@ export type PageSeo = {
   title: string;
 };
 
+const landingImage = (path: string) => {
+  if (path === "/omegle-alternative") return chatPreviewImage;
+  return ventPreviewImage;
+};
+
 const landingSeo = Object.fromEntries(
   landingPages.map((landing) => [
     landing.path,
@@ -34,6 +42,7 @@ const landingSeo = Object.fromEntries(
       heading: landing.heading,
       body: landing.intro,
       faqs: landing.faqs,
+      image: landingImage(landing.path),
     } satisfies PageSeo,
   ])
 );
@@ -51,6 +60,7 @@ const pageSeoByPath: Record<string, PageSeo> = {
     description:
       "18+ video chat for lonely people who want to talk. Meet a stranger, have a conversation, and tap Next if you want someone new. Nudity and sexual behavior are banned.",
     heading: "Talk With Strangers on Video",
+    image: chatPreviewImage,
     body: [
       "This video chat is for adults 18 and older who want a real conversation. People come here because they feel lonely, bored, or just want to talk to someone new.",
       "Sign in, add your birthday, and press Start. You will be matched with another adult for a video conversation. You can type as well as talk. Press Next to meet someone else, or Stop to leave.",
@@ -62,15 +72,17 @@ const pageSeoByPath: Record<string, PageSeo> = {
     description:
       "Make friends online after filling out your profile. Vent With Strangers matches you with people who share your interests.",
     heading: "Make Friends Online",
+    image: friendsPreviewImage,
     body: [
       "Making friends online can help when you feel lonely. Fill out your profile and Vent With Strangers can match you with people who share your interests.",
     ],
   },
   "/people-online": {
-    title: "People Online | Vent With Strangers",
+    title: "People Online Now | Meet Someone to Talk To",
     description:
-      "See people online right now on Vent With Strangers and start a conversation.",
+      "See who is online right now on Vent With Strangers. Start a conversation, send a message, or meet someone new.",
     heading: "People Online",
+    image: friendsPreviewImage,
     body: [
       "These are people online right now on Vent With Strangers. Start a conversation with someone who is here to listen.",
     ],
@@ -113,8 +125,9 @@ const pageSeoByPath: Record<string, PageSeo> = {
   "/feel-good-quotes-month": {
     title: "Feel Good Quotes | Vent With Strangers",
     description:
-      "Feel good quotes from contest winners on Vent With Strangers.",
+      "Read feel good quotes from contest winners, collected to make your day a little better.",
     heading: "Feel Good Quotes",
+    image: quotesPreviewImage,
     body: [
       "Quotes from contest winners on Vent With Strangers, collected to make your day a little better.",
     ],
@@ -122,8 +135,9 @@ const pageSeoByPath: Record<string, PageSeo> = {
   "/quote-contest": {
     title: "Feel Good Quote Contest | Vent With Strangers",
     description:
-      "Monthly contest for the best feel good quote on Vent With Strangers.",
+      "Submit a feel good quote. Each month the community votes, and the winner is featured on the site.",
     heading: "Feel Good Quote Contest",
+    image: quotesPreviewImage,
     body: [
       "Submit a feel good quote. Each month the community votes, and the winner is featured on the site.",
     ],
@@ -144,10 +158,32 @@ const pageSeoByPath: Record<string, PageSeo> = {
     ],
   },
   "/co-founder": {
-    title: "Co-founder | Vent With Strangers",
-    description: "Co-founder of Vent With Strangers.",
+    title: "Peter Young, Co-founder | Vent With Strangers",
+    description: "Peter Young is a co-founder of Vent With Strangers.",
     heading: "Co-founder",
-    body: ["Co-founder of Vent With Strangers."],
+    body: ["Peter Young is a co-founder of Vent With Strangers."],
+  },
+  "/login": {
+    title: "Sign In | Vent With Strangers",
+    description: "Sign in to post a vent, comment, or talk with someone on Vent With Strangers.",
+    heading: "Sign In",
+    body: [],
+    noindex: true,
+  },
+  "/signup": {
+    title: "Create an Account | Vent With Strangers",
+    description:
+      "Create an account to post vents, leave supportive comments, and talk with people on Vent With Strangers.",
+    heading: "Create an Account",
+    body: [],
+    noindex: true,
+  },
+  "/forgot-password": {
+    title: "Password Reset | Vent With Strangers",
+    description: "Reset your Vent With Strangers password.",
+    heading: "Password Reset",
+    body: [],
+    noindex: true,
   },
   ...landingSeo,
 };
@@ -171,9 +207,9 @@ const privatePaths = new Set([
   "/verified-email",
 ]);
 
-const privateSeo = (title: string): PageSeo => ({
-  title,
-  description: "Vent With Strangers account page.",
+const privateSeo = (title: string, description: string): PageSeo => ({
+  title: title + " | Vent With Strangers",
+  description,
   heading: title,
   body: [],
   noindex: true,
@@ -206,25 +242,70 @@ export const getPageSeo = (pathname: string): PageSeo | null => {
           tagID +
           ". People here come to listen and offer support.",
       ],
+      image: ventPreviewImage,
     };
   }
 
   if (page.startsWith("/vent-to-strangers"))
     return pageSeoByPath["/vent-to-strangers"];
   if (getLanding(page)) return pageSeoByPath[page];
-  if (page.startsWith("/chat/")) return privateSeo("Chat");
+  if (page.startsWith("/chat/"))
+    return privateSeo("Chat", "Chat with someone on Vent With Strangers.");
   if (privatePaths.has(page)) {
-    if (page === "/unban-request") return privateSeo("Request an Unban");
-    if (page === "/account") return privateSeo("Account");
-    if (page === "/admin") return privateSeo("Review");
-    if (page === "/avatar") return privateSeo("Avatar");
-    if (page === "/settings") return privateSeo("Notification Settings");
-    if (page === "/chat") return privateSeo("Chat");
-    if (page === "/rewards") return privateSeo("Your Rewards");
-    if (page === "/search") return privateSeo("Search");
-    if (page === "/profile") return privateSeo("Profile");
-    if (page === "/my-feed") return privateSeo("My Feed");
-    return privateSeo("Vent With Strangers");
+    if (page === "/unban-request")
+      return privateSeo(
+        "Request an Unban",
+        "Request an unban on Vent With Strangers."
+      );
+    if (page === "/account")
+      return privateSeo("Account", "Manage your Vent With Strangers account.");
+    if (page === "/admin")
+      return privateSeo("Review", "Review reports on Vent With Strangers.");
+    if (page === "/avatar")
+      return privateSeo("Avatar", "Choose your Vent With Strangers avatar.");
+    if (page === "/settings")
+      return privateSeo(
+        "Notification Settings",
+        "Choose which Vent With Strangers notifications you get."
+      );
+    if (page === "/chat")
+      return privateSeo("Chat", "Chat with someone on Vent With Strangers.");
+    if (page === "/rewards")
+      return privateSeo("Your Rewards", "See your Vent With Strangers rewards.");
+    if (page === "/search")
+      return privateSeo(
+        "Search",
+        "Search vents and people on Vent With Strangers."
+      );
+    if (page === "/profile")
+      return privateSeo(
+        "Profile",
+        "See this person's profile on Vent With Strangers."
+      );
+    if (page === "/my-feed")
+      return privateSeo("My Feed", "See vents from people you follow.");
+    if (page === "/notifications")
+      return privateSeo(
+        "Notifications",
+        "See your Vent With Strangers notifications."
+      );
+    if (page === "/subscribe")
+      return privateSeo("Subscribe", "Subscribe to Vent With Strangers.");
+    if (page === "/subscription-successful")
+      return privateSeo(
+        "Subscription Successful",
+        "Your Vent With Strangers subscription is active."
+      );
+    if (page === "/verified-email")
+      return privateSeo("Email Verified", "Your Vent With Strangers email is verified.");
+    if (page === "/reset-password")
+      return privateSeo("Reset Password", "Reset your Vent With Strangers password.");
+    if (page === "/birthday-post")
+      return privateSeo("Happy Birthday", "A birthday note from Vent With Strangers.");
+    return privateSeo(
+      "Vent With Strangers",
+      "Vent to strangers online and get supportive comments."
+    );
   }
 
   return null;

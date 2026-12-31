@@ -33,7 +33,7 @@ function IndividualTag() {
         ". Vent With Strangers is a safe place where people can talk about their problems and receive positive constructive feedback."
       }
       keywords={viewTagFunction(tagID)}
-      title={`Vents About ${viewTagFunction(tagID)}`}
+      title={`Vents About ${viewTagFunction(tagID)} | Vent With Strangers`}
     >
         <Container className="flex-col flex-1 gap-4">
           <Container className="flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">

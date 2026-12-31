@@ -3,6 +3,7 @@ import { getDb } from "./mongo";
 import {
   askPreviewImage,
   canonicalUrl,
+  defaultImage,
   getPageSeo,
   publicSitemapPaths,
   siteName,
@@ -205,6 +206,7 @@ const tagPageSeo = async (pathname: string): Promise<SeoResponse> => {
         ". People here come to listen and offer support.",
     ],
     canonicalPath: "/tags/" + tagID,
+    image: defaultImage,
   };
   seo.jsonLd = collectionJsonLd(seo, "/tags/" + tagID, vents);
   return { kind: "html", seo, status: 200, pathname: "/tags/" + tagID };
@@ -251,6 +253,7 @@ const ventPageSeo = async (pathname: string): Promise<SeoResponse> => {
     heading: title,
     body: description ? [description] : [],
     canonicalPath,
+    image: defaultImage,
     noindex: !indexable,
     ogType: "article",
     jsonLd: [
@@ -283,6 +286,16 @@ const ventPageSeo = async (pathname: string): Promise<SeoResponse> => {
   return { kind: "html", seo, status: 200, pathname: canonicalPath };
 };
 
+const profileDisplayName = async (userID: string) => {
+  if (!userID) return "";
+  const profile = await getRawDoc("users_display_name", userID);
+  if (profile && typeof profile.displayName === "string" && profile.displayName)
+    return (
+      profile.displayName.charAt(0).toUpperCase() + profile.displayName.slice(1)
+    );
+  return "";
+};
+
 const profileAskSeo = async (
   pathname: string,
   search: string
@@ -290,34 +303,43 @@ const profileAskSeo = async (
   const params = new URLSearchParams(
     search.charAt(0) === "?" ? search.slice(1) : search
   );
-  if (params.get("ask") !== "1") return null;
   const userID = params.get("id") || "";
-  let name = "";
-  if (userID) {
-    const profile = await getRawDoc("users_display_name", userID);
-    if (profile && typeof profile.displayName === "string" && profile.displayName)
-      name =
-        profile.displayName.charAt(0).toUpperCase() +
-        profile.displayName.slice(1);
+  const name = await profileDisplayName(userID);
+  if (params.get("ask") === "1") {
+    const title = name ? "Ask " + name + " anything" : "Ask me anything";
+    const seo: PageSeo = {
+      title,
+      description:
+        "What do you want to know? Ask anonymously. They won't see your name.",
+      heading: title,
+      body: [],
+      canonicalPath: "/profile",
+      image: askPreviewImage,
+      noindex: true,
+      ogUrl: userID
+        ? siteOrigin +
+          "/profile?id=" +
+          encodeURIComponent(userID) +
+          "&ask=1"
+        : siteOrigin + "/profile?ask=1",
+    };
+    return { kind: "html", seo, status: 200, pathname };
   }
+  if (!userID) return null;
   const title = name
-    ? "Ask " + name + " anything"
-    : "Ask me anything";
+    ? name + "'s Profile | Vent With Strangers"
+    : "Profile | Vent With Strangers";
+  const description = name
+    ? "See " + name + "'s profile on Vent With Strangers."
+    : "See this person's profile on Vent With Strangers.";
   const seo: PageSeo = {
     title,
-    description:
-      "What do you want to know? Ask anonymously. They won't see your name.",
+    description,
     heading: title,
     body: [],
     canonicalPath: "/profile",
-    image: askPreviewImage,
     noindex: true,
-    ogUrl: userID
-      ? siteOrigin +
-        "/profile?id=" +
-        encodeURIComponent(userID) +
-        "&ask=1"
-      : siteOrigin + "/profile?ask=1",
+    ogUrl: siteOrigin + "/profile?id=" + encodeURIComponent(userID),
   };
   return { kind: "html", seo, status: 200, pathname };
 };
@@ -330,8 +352,8 @@ export const readRequestSeo = async (
   if (pathname.startsWith("/tags/") && pathname.length > 6)
     return tagPageSeo(pathname);
   if (pathname === "/profile") {
-    const askSeo = await profileAskSeo(pathname, search);
-    if (askSeo) return askSeo;
+    const profileSeo = await profileAskSeo(pathname, search);
+    if (profileSeo) return profileSeo;
   }
 
   const seo = getPageSeo(pathname);
