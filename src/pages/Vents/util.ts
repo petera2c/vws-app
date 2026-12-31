@@ -6,7 +6,6 @@ import {
   orderBy,
   query,
   startAfter,
-  where,
 } from "../../db/firestore";
 import {
   endAt,
@@ -65,9 +64,6 @@ export const getVents = async (
           orderByChild("server_timestamp")
         )
       );
-  } else {
-    if (vents) return setCanLoadMore(false);
-    snapshot = await getTrendingVents(whatPage);
   }
   if (!isMounted()) return;
 
@@ -122,39 +118,10 @@ export const getVents = async (
   } else return setCanLoadMore(false);
 };
 
-const getTrendingWindowMs = (whatPage: string) => {
-  if (whatPage === "trending-week") return 7 * 24 * 60 * 60 * 1000;
-  if (whatPage === "trending-month") return 30 * 24 * 60 * 60 * 1000;
-  return 24 * 60 * 60 * 1000;
-};
-
-const getTrendingVents = async (whatPage: string) => {
-  const snapshot = await getDocs(
-    query(
-      collection(db, "vents"),
-      where("server_timestamp", ">=", Date.now() - getTrendingWindowMs(whatPage)),
-      orderBy("server_timestamp", "desc"),
-      limit(30)
-    )
-  );
-
-  const docs = [...snapshot.docs].sort((a, b) => {
-    const aScore = (a.data().like_counter || 0) + (a.data().comment_counter || 0);
-    const bScore = (b.data().like_counter || 0) + (b.data().comment_counter || 0);
-    if (bScore !== aScore) return bScore - aScore;
-    return (b.data().server_timestamp || 0) - (a.data().server_timestamp || 0);
-  });
-
-  return { docs: docs.slice(0, 10) };
-};
-
 export const getWhatPage = (pathname: string) => {
   if (pathname === "/") return "recent";
   else if (pathname === "/my-feed") return "my-feed";
   else if (pathname === "/recent") return "recent";
-  else if (pathname === "/trending") return "trending";
-  else if (pathname === "/trending/this-week") return "trending-week";
-  else if (pathname === "/trending/this-month") return "trending-month";
 
   return "";
 };

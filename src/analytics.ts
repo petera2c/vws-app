@@ -20,7 +20,6 @@ const featureFromPath = (pathname: string) => {
     pathname === "/" ||
     pathname === "/recent" ||
     pathname === "/my-feed" ||
-    pathname.startsWith("/trending") ||
     pathname.startsWith("/vent/")
   ) {
     return "vents";

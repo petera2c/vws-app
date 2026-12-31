@@ -251,10 +251,6 @@ export const canWriteDoc = async (
     if (!before) return after?.userID === user.uid;
     if (before.userID !== user.uid || after?.userID !== user.uid) return false;
     const blocked = [
-      "trending_score",
-      "trending_score_day",
-      "trending_score_week",
-      "trending_score_month",
       "like_counter",
       "comment_counter",
       "report_counter",

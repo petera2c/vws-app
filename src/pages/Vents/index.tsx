@@ -23,16 +23,6 @@ import { getVents, getWhatPage, newVentListener } from "./util";
 
 const cookies = new Cookies();
 
-const getFeedTabKey = (whatPage: string | undefined) => {
-  if (
-    whatPage === "trending" ||
-    whatPage === "trending-week" ||
-    whatPage === "trending-month"
-  )
-    return "trending";
-  return whatPage;
-};
-
 function VentsPage() {
   const isMounted = useIsMounted();
   const location = useLocation();
@@ -122,50 +112,20 @@ function VentsPage() {
 
           <Container className="w-full overflow-hidden bg-surface rounded-lg">
             <Tabs
-              activeKey={getFeedTabKey(whatPage)}
+              activeKey={whatPage}
               items={[
                 { key: "recent", label: "Recent" },
                 ...(user ? [{ key: "my-feed", label: "My Feed" }] : []),
-                { key: "trending", label: "Trending" },
               ]}
               onChange={(key) => {
                 if (key === "my-feed") {
                   navigate("/my-feed");
                   return;
                 }
-                if (key === "trending") {
-                  navigate("/trending");
-                  return;
-                }
                 navigate("/recent");
               }}
             />
           </Container>
-          {(whatPage === "trending" ||
-            whatPage === "trending-week" ||
-            whatPage === "trending-month") && (
-            <Container className="w-full overflow-hidden bg-surface rounded-lg">
-              <Tabs
-                activeKey={whatPage}
-                items={[
-                  { key: "trending", label: "Trending Today" },
-                  { key: "trending-week", label: "Trending This Week" },
-                  { key: "trending-month", label: "Trending This Month" },
-                ]}
-                onChange={(key) => {
-                  if (key === "trending-week") {
-                    navigate("/trending/this-week");
-                    return;
-                  }
-                  if (key === "trending-month") {
-                    navigate("/trending/this-month");
-                    return;
-                  }
-                  navigate("/trending");
-                }}
-              />
-            </Container>
-          )}
 
           {vents && (
             <InfiniteScroll

@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Space } from "antd";
 
-import { faChartLine } from "@fortawesome/free-solid-svg-icons";
 import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
@@ -72,12 +71,6 @@ function Sidebar() {
         link="/recent"
         pathname={pathname}
         text="Recent"
-      />
-      <SideBarLink
-        icon={faChartLine}
-        link="/trending"
-        pathname={pathname}
-        text="Trending"
       />
       <SideBarLink
         icon={faUserGroup}

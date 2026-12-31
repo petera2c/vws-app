@@ -162,37 +162,6 @@ const loadRecentVents = async (limit: number) =>
     limit,
   })) as VentDoc[];
 
-const trendingWindowMs = (pathname: string) => {
-  if (pathname === "/trending/this-week") return 7 * 24 * 60 * 60 * 1000;
-  if (pathname === "/trending/this-month") return 30 * 24 * 60 * 60 * 1000;
-  return 24 * 60 * 60 * 1000;
-};
-
-const loadTrendingVents = async (pathname: string) => {
-  const vents = (await queryDocs({
-    collection: "vents",
-    filters: [
-      {
-        field: "server_timestamp",
-        op: ">=",
-        value: Date.now() - trendingWindowMs(pathname),
-      },
-    ],
-    orderBy: [{ field: "server_timestamp", direction: "desc" }],
-    limit: 30,
-  })) as VentDoc[];
-  return vents
-    .sort((a, b) => {
-      const score =
-        asNumber(b.like_counter) +
-        asNumber(b.comment_counter) -
-        (asNumber(a.like_counter) + asNumber(a.comment_counter));
-      if (score !== 0) return score;
-      return asNumber(b.server_timestamp) - asNumber(a.server_timestamp);
-    })
-    .slice(0, 10);
-};
-
 const loadTagVents = async (tagID: string) =>
   (await queryDocs({
     collection: "vents",
@@ -221,10 +190,7 @@ const loadComments = async (ventID: string) =>
   })) as CommentDoc[];
 
 const feedSeo = async (pathname: string, base: PageSeo): Promise<PageSeo> => {
-  const vents =
-    pathname === "/" || pathname === "/recent"
-      ? await loadRecentVents(FEED_LIMIT)
-      : await loadTrendingVents(pathname);
+  const vents = await loadRecentVents(FEED_LIMIT);
   const jsonLd = collectionJsonLd(base, pathname, vents);
   if (pathname === "/") {
     jsonLd.unshift({
@@ -449,7 +415,7 @@ export const readRequestSeo = async (pathname: string): Promise<SeoResponse> => 
   const seo = getPageSeo(pathname);
   if (!seo) return { kind: "html", seo: notFoundSeo, status: 404, pathname };
 
-  if (pathname === "/" || pathname === "/recent" || pathname.startsWith("/trending")) {
+  if (pathname === "/" || pathname === "/recent") {
     return { kind: "html", seo: await feedSeo(pathname, seo), status: 200, pathname };
   }
   if (pathname === "/tags") {

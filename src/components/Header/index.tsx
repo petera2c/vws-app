@@ -131,8 +131,7 @@ function Header() {
                   "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
                   isPageActive("/", pathname) +
                   isPageActive("/my-feed", pathname.substring(0, 8)) +
-                  isPageActive("/recent", pathname.substring(0, 7)) +
-                  isPageActive("/trending", pathname.substring(0, 9))
+                  isPageActive("/recent", pathname.substring(0, 7))
                 }
                 to="/"
               >

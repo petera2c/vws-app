@@ -43,7 +43,7 @@ export const ventChatLanding: LandingContent = {
     {
       heading: "How the written vent chat works",
       paragraphs: [
-        "You do not need an account to read vents. Open the home feed, look through recent or trending posts, and read what other people are going through. If a story sits with you, you can come back later and leave a kind comment.",
+        "You do not need an account to read vents. Open the home feed, look through recent posts, and read what other people are going through. If a story sits with you, you can come back later and leave a kind comment.",
         "To post or comment, create an account and verify your email. Write a title if you want one, add the details you are comfortable sharing, and choose up to three tags. People can reply with support. Comments here are meant to be kind, even when someone disagrees with the situation.",
         "If you would rather not show your username, turn on Anonymous in the header before you post. Other people will see the vent without your name. You can still edit or delete your own post later.",
       ],

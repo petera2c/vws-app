@@ -151,24 +151,6 @@ const pageSeoByPath: Record<string, PageSeo> = {
     heading: "Recent Vents",
     body: ["The newest anonymous vents from the Vent With Strangers community."],
   },
-  "/trending": {
-    title: "Trending Vents | Vent With Strangers",
-    description: "Daily trending vents on Vent With Strangers.",
-    heading: "Trending Vents",
-    body: ["Vents that people are reading and supporting today."],
-  },
-  "/trending/this-week": {
-    title: "Trending This Week | Vent With Strangers",
-    description: "Weekly trending vents on Vent With Strangers.",
-    heading: "Trending This Week",
-    body: ["Vents that people are reading and supporting this week."],
-  },
-  "/trending/this-month": {
-    title: "Trending This Month | Vent With Strangers",
-    description: "Monthly trending vents on Vent With Strangers.",
-    heading: "Trending This Month",
-    body: ["Vents that people are reading and supporting this month."],
-  },
   "/tags": {
     title: "Vent Tags | Vent With Strangers",
     description:
@@ -277,9 +259,6 @@ export const publicSitemapPaths = [
   "/quote-contest",
   "/privacy-policy",
   "/recent",
-  "/trending",
-  "/trending/this-week",
-  "/trending/this-month",
   "/tags",
 ];
 
@@ -301,9 +280,6 @@ export const crawlNavHtml = () =>
   [
     ["/", "Home"],
     ["/recent", "Recent vents"],
-    ["/trending", "Trending vents"],
-    ["/trending/this-week", "Trending this week"],
-    ["/trending/this-month", "Trending this month"],
     ["/tags", "Vent tags"],
     ["/vent-to-strangers", "Post a vent"],
     ["/vent-chat", "Vent chat online"],

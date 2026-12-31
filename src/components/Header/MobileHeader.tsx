@@ -4,7 +4,6 @@ import useState from "react-usestateref";
 import { sendEmailVerification } from "../../auth";
 import { Alert, Button, Drawer, message, Space } from "antd";
 
-import { faChartLine } from "@fortawesome/free-solid-svg-icons";
 import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { faBell } from "@fortawesome/free-solid-svg-icons";
 import { faCircleNodes } from "@fortawesome/free-solid-svg-icons";
@@ -362,15 +361,6 @@ function Header() {
             >
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faPenToSquare} />
               <span className="!text-inherit !text-[15px] font-normal">Post a Vent</span>
-            </Link>
-            <Link
-              className={
-                mobileLinkClassName + isPageActive("/trending", pathname)
-              }
-              to="/trending"
-            >
-              <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faChartLine} />
-              <span className="!text-inherit !text-[15px] font-normal">Trending</span>
             </Link>
             <Link
               className={
