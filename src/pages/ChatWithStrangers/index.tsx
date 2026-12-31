@@ -98,11 +98,7 @@ function ChatWithStrangersPage() {
     };
     peer.onconnectionstatechange = () => {
       if (peerRef.current !== peer) return;
-      if (
-        peer.connectionState === "failed" ||
-        peer.connectionState === "disconnected"
-      )
-        handlePartnerLeft();
+      if (peer.connectionState === "failed") handlePartnerLeft();
     };
 
     if (isOfferer) {
