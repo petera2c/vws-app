@@ -14,6 +14,7 @@ export const publicUser = (account: AuthAccount) => ({
   email: account.email,
   emailVerified: account.emailVerified,
   displayName: account.displayName || null,
+  banned: Boolean(account.banned),
   metadata: {
     creationTime: new Date(account.createdAt).toISOString(),
   },
@@ -28,12 +29,17 @@ export const signUserToken = async (uid: string) => {
     .sign(secret());
 };
 
-export const verifyIdToken = async (token: string): Promise<AuthUser> => {
+const accountFromToken = async (token: string, allowBanned: boolean) => {
   const { payload } = await jwtVerify(token, secret());
   if (!payload.sub) throw new Error("Token is missing a user id");
   const account = await findAccountById(payload.sub);
   if (!account) throw new Error("Account is missing");
-  if (account.banned) throw new Error("Account is banned");
+  if (account.banned && !allowBanned) throw new Error("Account is banned");
+  return account;
+};
+
+export const verifyIdToken = async (token: string): Promise<AuthUser> => {
+  const account = await accountFromToken(token, false);
   return { uid: account._id };
 };
 
@@ -51,4 +57,14 @@ export const readAccount = async (req: Request) => {
   const user = await readAuthUser(req);
   if (!user) return;
   return findAccountById(user.uid);
+};
+
+export const readAccountIncludingBanned = async (req: Request) => {
+  const header = req.headers.authorization;
+  if (!header?.startsWith("Bearer ")) return;
+  try {
+    return await accountFromToken(header.slice(7), true);
+  } catch {
+    return;
+  }
 };

@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import loadable from "@loadable/component";
 import { useIdleTimer } from "react-idle-timer";
 
@@ -27,6 +27,8 @@ const RulesPage = React.lazy(() => import("./Basic/Rules"));
 const SiteInfoPage = React.lazy(() => import("./Basic/SiteInfo"));
 const VerifiedEmailPage = React.lazy(() => import("./Basic/VerifiedEmail"));
 const ResetPasswordPage = React.lazy(() => import("./Basic/ResetPassword"));
+const UnbanRequestPage = React.lazy(() => import("./Basic/UnbanRequest"));
+const BannedPage = React.lazy(() => import("./Basic/Banned"));
 
 const AccountPage = React.lazy(() => import("./Account/Account"));
 const AvatarPage = React.lazy(() => import("./Account/Avatar"));
@@ -63,6 +65,12 @@ const SubSuccessPage = React.lazy(() => import("./Subscribe/Success"));
 
 const IndividualVentPage = React.lazy(() => import("./Vents/Individual"));
 const VentsPage = React.lazy(() => import("./Vents"));
+
+function BannedShell() {
+  const location = useLocation();
+  if (location.pathname === "/unban-request") return <UnbanRequestPage />;
+  return <BannedPage />;
+}
 
 function RoutesComp() {
   const isMounted = useRef(false);
@@ -213,6 +221,17 @@ function RoutesComp() {
         }}
       >
         <Router>
+          {user?.banned ? (
+            <Suspense
+              fallback={
+                <Container className="flex-1 justify-center bg-page">
+                  <LoadingHeart />
+                </Container>
+              }
+            >
+              <BannedShell />
+            </Suspense>
+          ) : (
           <Container className="relative h-screen max-h-screen min-h-screen w-full flex-col">
             {!isMobileOrTablet && <Header />}
             {isMobileOrTablet && <MobileHeader />}
@@ -327,6 +346,10 @@ function RoutesComp() {
                       path="reset-password"
                       element={<ResetPasswordPage />}
                     />
+                    <Route
+                      path="unban-request"
+                      element={<UnbanRequestPage />}
+                    />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
@@ -342,6 +365,7 @@ function RoutesComp() {
               <BirthdayModal close={() => setIsUsersBirthday(false)} />
             )}
           </Container>
+          )}
         </Router>
       </OnlineUsersContext.Provider>
     </UserContext.Provider>

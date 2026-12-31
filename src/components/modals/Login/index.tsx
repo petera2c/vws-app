@@ -51,6 +51,10 @@ function LoginForm({ setActiveModal }: LoginModalProps) {
           Create Account
         </Typography.Link>
       </Typography.Paragraph>
+      <Typography.Paragraph>
+        Banned?{" "}
+        <Typography.Link href="/unban-request">Request an unban</Typography.Link>
+      </Typography.Paragraph>
     </Form>
   );
 }

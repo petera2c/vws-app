@@ -87,7 +87,8 @@ export const canReadDoc = async (
       user && (user.uid === data?.profileUserID || user.uid === data?.userID)
     );
   }
-  if (collection === "admin_notifications") return false;
+  if (collection === "admin_notifications" || collection === "unban_requests")
+    return false;
   if (collection === "invite_uid")
     return Boolean(user && data?.primary_uid === user.uid);
   if (collection === "invited_users") return false;
@@ -277,7 +278,7 @@ export const canReadQuery = async (
   collection: string,
   user?: AuthUser
 ) => {
-  if (collection === "auth_users") return false;
+  if (collection === "auth_users" || collection === "unban_requests") return false;
   if (
     collection === "vents" ||
     collection === "comments" ||

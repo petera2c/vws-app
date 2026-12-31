@@ -3,7 +3,7 @@ import type { Express, Request, Response } from "express";
 import { readAccountOrigin } from "./accountOrigin";
 import { isIpBanned } from "./bans";
 import { isDisposableEmail } from "./moderation";
-import { publicUser, readAccount, signUserToken } from "./auth";
+import { publicUser, readAccount, readAccountIncludingBanned, signUserToken } from "./auth";
 import {
   findAccountByEmail,
   findAccountById,
@@ -13,6 +13,7 @@ import {
   newToken,
   updateAccount,
 } from "./authUsers";
+import { newId, setDocFields } from "./docs";
 import { ensureUserSettings } from "./hooks";
 import { sendAuthEmail } from "./mail";
 import {
@@ -97,7 +98,7 @@ export const addAuthRoutes = (app: Express) => {
     if (!account || !(await passwordMatches(password, account)))
       return res.status(400).json({ error: "Invalid email or password" });
     const origin = await readAccountOrigin(req);
-    if (account.banned || (await isIpBanned(origin.ip)))
+    if (!account.banned && (await isIpBanned(origin.ip)))
       return res.status(403).json({ error: "This account is banned" });
 
     if (!account.passwordHash) {
@@ -116,8 +117,45 @@ export const addAuthRoutes = (app: Express) => {
     res.json(await issueSession(account._id));
   });
 
+  app.post("/api/auth/unbanRequest", async (req: Request, res: Response) => {
+    const email = readString(req.body.email).trim().toLowerCase();
+    const password = readString(req.body.password);
+    const message = readString(req.body.message).trim();
+    if (!email || !password)
+      return res.status(400).json({ error: "Email and password are required" });
+    if (!message)
+      return res.status(400).json({ error: "Please explain why you should be unbanned" });
+    if (message.length > 2000)
+      return res.status(400).json({ error: "Message is too long" });
+
+    const account = await findAccountByEmail(email);
+    if (!account || !(await passwordMatches(password, account)))
+      return res.status(400).json({ error: "Invalid email or password" });
+    if (!account.banned)
+      return res.status(400).json({ error: "This account is not banned" });
+
+    const server_timestamp = Date.now();
+    await setDocFields("unban_requests", account._id, {
+      userID: account._id,
+      email: account.email,
+      displayName: account.displayName || "",
+      message,
+      status: "pending",
+      server_timestamp,
+    });
+    await setDocFields("admin_notifications", newId(), {
+      type: "unban_request",
+      userID: account._id,
+      email: account.email,
+      displayName: account.displayName || "",
+      message,
+      server_timestamp,
+    });
+    res.json({ ok: true });
+  });
+
   app.post("/api/auth/me", async (req: Request, res: Response) => {
-    const account = await readAccount(req);
+    const account = await readAccountIncludingBanned(req);
     if (!account) return res.status(401).json({ error: "unauthorized" });
     await ensureUserSettings(account._id);
     res.json({ user: publicUser(account) });

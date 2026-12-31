@@ -173,6 +173,7 @@ const privatePaths = new Set([
   "/notifications",
   "/profile",
   "/reset-password",
+  "/unban-request",
   "/rewards",
   "/search",
   "/settings",
@@ -224,6 +225,7 @@ export const getPageSeo = (pathname: string): PageSeo | null => {
   if (getLanding(page)) return pageSeoByPath[page];
   if (page.startsWith("/chat/")) return privateSeo("Chat");
   if (privatePaths.has(page)) {
+    if (page === "/unban-request") return privateSeo("Request an Unban");
     if (page === "/account") return privateSeo("Account");
     if (page === "/avatar") return privateSeo("Avatar");
     if (page === "/settings") return privateSeo("Notification Settings");

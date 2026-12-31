@@ -5,6 +5,7 @@ export type User = {
   email: string | null;
   emailVerified: boolean;
   displayName: string | null;
+  banned: boolean;
   metadata: { creationTime?: string };
   reload: () => Promise<void>;
   getIdToken: () => Promise<string>;
@@ -16,6 +17,7 @@ type PublicUser = {
   email: string | null;
   emailVerified: boolean;
   displayName: string | null;
+  banned: boolean;
   metadata: { creationTime?: string };
 };
 
@@ -62,6 +64,7 @@ const readPublicUser = (value: unknown): PublicUser | undefined => {
     email: typeof email === "string" ? email : null,
     emailVerified: Boolean(readField(value, "emailVerified")),
     displayName: typeof displayName === "string" ? displayName : null,
+    banned: Boolean(readField(value, "banned")),
     metadata: {
       creationTime: typeof creationTime === "string" ? creationTime : undefined,
     },
@@ -91,6 +94,7 @@ const makeUser = (user: PublicUser): User => ({
   email: user.email,
   emailVerified: user.emailVerified,
   displayName: user.displayName,
+  banned: user.banned,
   metadata: user.metadata || {},
   reload: async () => {
     await restoreSession();
@@ -214,6 +218,14 @@ export const sendPasswordResetEmail = async (
   email: string
 ) => {
   await authPost("/api/auth/sendPasswordReset", { email }, "");
+};
+
+export const requestUnban = async (
+  email: string,
+  password: string,
+  message: string
+) => {
+  await authPost("/api/auth/unbanRequest", { email, password, message }, "");
 };
 
 export const applyActionCode = async (
