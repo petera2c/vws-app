@@ -4,7 +4,8 @@ import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { Button, Dropdown, Modal, Space } from "antd";
+import TextArea from "react-textarea-autosize";
+import { Button, Dropdown, Modal, Space, message } from "antd";
 
 import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
@@ -21,6 +22,7 @@ import Comment from "../../components/Comment";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import KarmaBadge from "../../components/views/KarmaBadge";
+import Question from "../../components/Question";
 import MakeAvatar from "../../components/views/MakeAvatar";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
@@ -31,10 +33,12 @@ import Vent from "../../components/Vent";
 import { UserContext } from "../../context";
 import type {
   Comment as CommentType,
+  Question as QuestionType,
   UserBasicInfo,
   Vent as VentType,
 } from "../../types";
 
+import { askQuestion } from "../../components/Question/util";
 import { startConversation } from "../../components/Vent/util";
 import {
   educationList,
@@ -49,6 +53,8 @@ import {
   getIsMobileOrTablet,
   getIsUserOnline,
   getUserBasicInfo,
+  hasUserBlockedUser,
+  isUserKarmaSufficient,
   useIsMounted,
   userSignUpProgress,
 } from "../../util";
@@ -57,21 +63,32 @@ import {
   getIsFollowing,
   getUser,
   getUsersComments,
+  getUsersQuestions,
   getUsersVents,
+  updateDefaultProfileSection,
 } from "./util";
 
 dayjs.extend(relativeTime);
 
+const readProfileSection = (value: unknown) => {
+  if (value === "comments") return "comments";
+  if (value === "questions") return "questions";
+  return "posts";
+};
+
 function ProfileSection() {
   const isMounted = useIsMounted();
-  const { user } = useContext(UserContext);
+  const { user, userBasicInfo: currentUserBasicInfo } = useContext(UserContext);
 
   const navigate = useNavigate();
   const location = useLocation();
   let { search } = location;
 
+  const [activitySection, setActivitySection] = useState("posts");
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
+  const [canLoadMoreQuestions, setCanLoadMoreQuestions] = useState(false);
   const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
   const [isFollowing, setIsFollowing] = useState<boolean>();
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
@@ -79,7 +96,7 @@ function ProfileSection() {
   const [isUserOnline, setIsUserOnline] = useState<
     false | { index?: number; last_online?: number; state?: string }
   >(false);
-  const [postsSection, setPostsSection] = useState(true);
+  const [questionString, setQuestionString] = useState("");
   const [starterModal, setStarterModal] = useState(false);
   const [userBasicInfo, setUserBasicInfo] = useState<{
     displayName?: string;
@@ -90,6 +107,7 @@ function ProfileSection() {
 
   const [vents, setVents] = useState<VentType[]>([]);
   const [comments, setComments] = useState<CommentType[]>([]);
+  const [questions, setQuestions] = useState<QuestionType[]>([]);
 
   if (search) search = search.substring(1);
   if (!search && user) search = user.uid;
@@ -105,8 +123,12 @@ function ProfileSection() {
 
     setVents([]);
     setComments([]);
+    setQuestions([]);
     setCanLoadMoreComments(false);
+    setCanLoadMoreQuestions(false);
     setCanLoadMoreVents(false);
+    setQuestionString("");
+    setIsBlocked(false);
 
     if (search) {
       isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
@@ -116,10 +138,17 @@ function ProfileSection() {
         if (isMounted()) setUserBasicInfo(userBasicInfo);
       }, search);
       getUser((userInfo) => {
-        if (isMounted()) setUserInfo(userInfo);
+        if (isMounted()) {
+          setUserInfo(userInfo);
+          setActivitySection(readProfileSection(userInfo.default_profile_section));
+        }
 
         if (user) getIsFollowing(isMounted, setIsFollowing, user.uid, search);
       }, search);
+      if (user && user.uid !== search)
+        hasUserBlockedUser(isMounted, user.uid, search, (blocked) => {
+          if (isMounted()) setIsBlocked(blocked);
+        });
     } else navigate("/");
 
     getUsersVents(isMounted, search, setCanLoadMoreVents, setVents, []);
@@ -129,6 +158,14 @@ function ProfileSection() {
       setCanLoadMoreComments,
       setComments,
       []
+    );
+    getUsersQuestions(
+      isMounted,
+      search,
+      setCanLoadMoreQuestions,
+      setQuestions,
+      [],
+      Boolean(user && search === user.uid)
     );
 
     return () => {
@@ -397,35 +434,163 @@ function ProfileSection() {
                     </Dropdown>
                   )}
               </Container>
+              {userBasicInfo.displayName &&
+                search &&
+                (user ? search !== user.uid : true) &&
+                !isBlocked && (
+                  <Container className="flex-col w-full gap-2">
+                    <h6>Ask a question</h6>
+                    <TextArea
+                      className="w-full py-2 px-4 rounded"
+                      minRows={2}
+                      onChange={(event) => {
+                        const userInteractionIssues = userSignUpProgress(user);
+                        if (userInteractionIssues) {
+                          if (userInteractionIssues === "NSI")
+                            setStarterModal(true);
+                          return;
+                        }
+                        if (event.target.value.length > 500)
+                          return message.error(
+                            "Question has a maximum of 500 characters"
+                          );
+                        setQuestionString(event.target.value);
+                      }}
+                      placeholder="Ask something :)"
+                      value={questionString}
+                    />
+                    <Button
+                      onClick={async () => {
+                        const userInteractionIssues = userSignUpProgress(user);
+                        if (userInteractionIssues) {
+                          if (userInteractionIssues === "NSI")
+                            setStarterModal(true);
+                          return;
+                        }
+                        if (!user) return;
+                        if (!isUserKarmaSufficient(currentUserBasicInfo))
+                          return message.error(
+                            "Your karma is too low to interact with this"
+                          );
+                        if (!questionString.trim()) return;
+                        await askQuestion(
+                          search,
+                          questionString.trim(),
+                          user
+                        );
+                        if (isMounted()) setQuestionString("");
+                      }}
+                      size="large"
+                      type="primary"
+                    >
+                      Ask
+                    </Button>
+                  </Container>
+                )}
             </Container>
           )}
 
           <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
+          {user && search === user.uid && (
+            <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
+              <h6>Default when people visit</h6>
+              <Container className="gap-2 flex shrink-0 flex-wrap">
+                <Button
+                  className={
+                    "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                    (readProfileSection(userInfo.default_profile_section) ===
+                    "posts"
+                      ? "!text-accent !fill-accent active"
+                      : "")
+                  }
+                  onClick={async () => {
+                    await updateDefaultProfileSection("posts", user.uid);
+                    if (isMounted())
+                      setUserInfo((oldInfo) => ({
+                        ...oldInfo,
+                        default_profile_section: "posts",
+                      }));
+                  }}
+                >
+                  Posts
+                </Button>
+                <Button
+                  className={
+                    "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                    (readProfileSection(userInfo.default_profile_section) ===
+                    "comments"
+                      ? "!text-accent !fill-accent active"
+                      : "")
+                  }
+                  onClick={async () => {
+                    await updateDefaultProfileSection("comments", user.uid);
+                    if (isMounted())
+                      setUserInfo((oldInfo) => ({
+                        ...oldInfo,
+                        default_profile_section: "comments",
+                      }));
+                  }}
+                >
+                  Comments
+                </Button>
+                <Button
+                  className={
+                    "text-secondary fill-secondary border border-line [&.active]:border-accent px-2 py-1 rounded " +
+                    (readProfileSection(userInfo.default_profile_section) ===
+                    "questions"
+                      ? "!text-accent !fill-accent active"
+                      : "")
+                  }
+                  onClick={async () => {
+                    await updateDefaultProfileSection("questions", user.uid);
+                    if (isMounted())
+                      setUserInfo((oldInfo) => ({
+                        ...oldInfo,
+                        default_profile_section: "questions",
+                      }));
+                  }}
+                >
+                  Questions
+                </Button>
+              </Container>
+            </Container>
+          )}
           <Container className="overflow-hidden flex-col bg-surface rounded-lg">
             <Container>
               <Container
                 className={
-                  "w-1/2 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
-                  isActive(postsSection)
+                  "w-1/3 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
+                  isActive(activitySection === "posts")
                 }
-                onClick={() => setPostsSection(true)}
+                onClick={() => setActivitySection("posts")}
               >
                 <h5 className="text-center !text-inherit">Posts</h5>
               </Container>
               <Container
                 className={
-                  "w-1/2 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
-                  isActive(!postsSection)
+                  "w-1/3 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
+                  isActive(activitySection === "comments")
                 }
                 onClick={() => {
-                  setPostsSection(false);
+                  setActivitySection("comments");
                 }}
               >
                 <h5 className="text-center !text-inherit">Comments</h5>
               </Container>
+              <Container
+                className={
+                  "w-1/3 cursor-pointer text-secondary border-b-2 border-line hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent items-center justify-center py-4" +
+                  isActive(activitySection === "questions")
+                }
+                onClick={() => {
+                  setActivitySection("questions");
+                }}
+              >
+                <h5 className="text-center !text-inherit">Questions</h5>
+              </Container>
             </Container>
           </Container>
-          {postsSection && (
+          {activitySection === "posts" && (
             <InfiniteScroll
               dataLength={vents.length}
               endMessage={
@@ -471,7 +636,7 @@ function ProfileSection() {
               </Space>
             </InfiniteScroll>
           )}
-          {!postsSection && (
+          {activitySection === "comments" && (
             <Container className="w-full flex-col">
               {comments && comments.length > 0 && (
                 <Container className="flex-col bg-surface rounded-lg p-4">
@@ -515,7 +680,46 @@ function ProfileSection() {
               )}
             </Container>
           )}
-          {((!vents && postsSection) || (!comments && !postsSection)) && (
+          {activitySection === "questions" && (
+            <Container className="w-full flex-col">
+              {questions && questions.length > 0 && (
+                <Space className="w-full" direction="vertical" size="middle">
+                  {questions.map((question) => (
+                    <Question
+                      key={question.id}
+                      question={question}
+                      setQuestions={setQuestions}
+                    />
+                  ))}
+                </Space>
+              )}
+              {questions && questions.length === 0 && (
+                <EmptyState>No questions found.</EmptyState>
+              )}
+              {canLoadMoreQuestions && questions.length > 0 && (
+                <Button
+                  block
+                  className="mt-4"
+                  onClick={() =>
+                    getUsersQuestions(
+                      isMounted,
+                      search,
+                      setCanLoadMoreQuestions,
+                      setQuestions,
+                      questions,
+                      Boolean(user && search === user.uid)
+                    )
+                  }
+                  size="large"
+                  type="primary"
+                >
+                  Load More Questions
+                </Button>
+              )}
+            </Container>
+          )}
+          {((!vents && activitySection === "posts") ||
+            (!comments && activitySection === "comments")) && (
             <Container className="w-full items-center justify-center">
               <LoadingHeart />
             </Container>

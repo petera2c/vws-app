@@ -6,6 +6,11 @@ import { fileURLToPath } from "url";
 import cors from "cors";
 import express from "express";
 import { Server } from "socket.io";
+import {
+  hideAnonymousFromUserQuery,
+  prepareAnonymousWrite,
+  sanitizeClientDoc,
+} from "./anonymous";
 import { readAuthUser, verifyIdToken } from "./auth";
 import { addAuthRoutes } from "./authRoutes";
 import { deleteAccount, ensureAuthIndexes } from "./authUsers";
@@ -161,7 +166,9 @@ const start = async () => {
     }
     const allowed = await canReadDoc(collection, id, data, user);
     if (!allowed) return res.status(403).json({ error: "forbidden" });
-    res.json({ doc: await getDoc(collection, id) });
+    res.json({
+      doc: await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+    });
   });
 
   app.post("/api/query", async (req, res) => {
@@ -174,8 +181,13 @@ const start = async () => {
     for (const doc of docs) {
       if (!doc) continue;
       const { id, ...data } = doc;
-      if (await canReadDoc(request.collection, String(id), data, user))
-        visible.push(doc);
+      if (
+        (await canReadDoc(request.collection, String(id), data, user)) &&
+        !hideAnonymousFromUserQuery(request.collection, request, data, user)
+      )
+        visible.push(
+          await sanitizeClientDoc(request.collection, doc, user)
+        );
     }
     res.json({ docs: visible });
   });
@@ -184,18 +196,23 @@ const start = async () => {
     const user = await readAuthUser(req);
     const collection = String(req.body.collection || "");
     const id = String(req.body.id || newId());
-    const data = readRecord(req.body.data);
+    const incoming = readRecord(req.body.data);
     const merge = Boolean(req.body.merge);
     const beforeRaw = await getRawDoc(collection, id);
     const before = beforeRaw ? stripId({ id: beforeRaw._id, ...beforeRaw }) : null;
-    const after = merge && before ? { ...before, ...data } : data;
+    const after = merge && before ? { ...before, ...incoming } : incoming;
     if (!(await canWriteDoc(collection, id, before, after, user)))
       return res.status(403).json({ error: "forbidden" });
+    const data = user
+      ? await prepareAnonymousWrite(collection, before, incoming, user)
+      : incoming;
     const doc = await applyWrite(collection, id, data, merge || Boolean(before));
     await runDocHooks(collection, id, before, stripId(doc));
     await emitDoc(collection, id);
     emitCollection(collection);
-    res.json({ doc: await getDoc(collection, id) });
+    res.json({
+      doc: await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+    });
   });
 
   app.post("/api/addDoc", async (req, res) => {
@@ -204,33 +221,41 @@ const start = async () => {
     const user = await readAuthUser(req);
     const collection = String(req.body.collection || "");
     const id = String(req.body.id);
-    const data = readRecord(req.body.data);
-    if (!(await canWriteDoc(collection, id, null, data, user)))
+    const incoming = readRecord(req.body.data);
+    if (!(await canWriteDoc(collection, id, null, incoming, user)))
       return res.status(403).json({ error: "forbidden" });
+    const data = user
+      ? await prepareAnonymousWrite(collection, null, incoming, user)
+      : incoming;
     await applyWrite(collection, id, data, false);
     await runDocHooks(collection, id, null, data);
     await emitDoc(collection, id);
     emitCollection(collection);
-    res.json({ doc: await getDoc(collection, id) });
+    res.json({
+      doc: await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+    });
   });
 
   app.post("/api/updateDoc", async (req, res) => {
     const user = await readAuthUser(req);
     const collection = String(req.body.collection || "");
     const id = String(req.body.id || "");
-    const data = readRecord(req.body.data);
+    const incoming = readRecord(req.body.data);
     const beforeRaw = await getRawDoc(collection, id);
     if (!beforeRaw) return res.status(404).json({ error: "missing" });
     const before = stripId({ id: beforeRaw._id, ...beforeRaw });
-    const after = { ...(before || {}), ...data };
+    const after = { ...(before || {}), ...incoming };
     if (!(await canWriteDoc(collection, id, before, after, user)))
       return res.status(403).json({ error: "forbidden" });
+    const data = user
+      ? await prepareAnonymousWrite(collection, before, incoming, user)
+      : incoming;
     await applyWrite(collection, id, data, true);
     const next = await getDoc(collection, id);
     await runDocHooks(collection, id, before, stripId(next));
     await emitDoc(collection, id);
     emitCollection(collection);
-    res.json({ doc: next });
+    res.json({ doc: await sanitizeClientDoc(collection, next, user) });
   });
 
   app.post("/api/deleteDoc", async (req, res) => {

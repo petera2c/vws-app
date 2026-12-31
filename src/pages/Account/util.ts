@@ -43,7 +43,7 @@ import {
 import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
-import type { Comment, IsMounted, UserBasicInfo, Vent } from "../../types";
+import type { Comment, IsMounted, Question, UserBasicInfo, Vent } from "../../types";
 
 const deleteAccountField = async (field: string, userID: string) => {
   await updateDoc(doc(db, "users_info", userID), {
@@ -196,6 +196,63 @@ export const getUsersComments = async (
   } else return setCanLoadMoreComments(false);
 };
 
+export const getUsersQuestions = async (
+  isMounted: IsMounted,
+  search: string,
+  setCanLoadMoreQuestions: Dispatch<SetStateAction<boolean>>,
+  setQuestions: Dispatch<SetStateAction<Question[]>>,
+  questions?: Question[],
+  includeUnanswered?: boolean
+) => {
+  let startAt = getEndAtValueTimestamp(questions);
+
+  const loadQuestions = () => {
+    if (includeUnanswered)
+      return getDocs(
+        query(
+          collection(db, "questions"),
+          where("profileUserID", "==", search),
+          orderBy("server_timestamp", "desc"),
+          startAfter(startAt),
+          limit(10)
+        )
+      );
+    return getDocs(
+      query(
+        collection(db, "questions"),
+        where("profileUserID", "==", search),
+        where("answered", "==", true),
+        orderBy("answered_timestamp", "desc"),
+        startAfter(startAt),
+        limit(10)
+      )
+    );
+  };
+
+  const snapshot = await loadQuestions();
+
+  if (!isMounted()) return;
+
+  if (snapshot.docs && snapshot.docs.length > 0) {
+    let newQuestions = snapshot.docs.map((doc) => ({
+      ...doc.data(),
+      id: doc.id,
+      doc,
+    }));
+
+    if (newQuestions.length < 10) setCanLoadMoreQuestions(false);
+    else setCanLoadMoreQuestions(true);
+    if (questions) {
+      return setQuestions((oldQuestions) => {
+        if (oldQuestions) return [...oldQuestions, ...newQuestions];
+        else return newQuestions;
+      });
+    } else {
+      return setQuestions(newQuestions);
+    }
+  } else return setCanLoadMoreQuestions(false);
+};
+
 export const getUsersVents = async (
   isMounted: IsMounted,
   search: string,
@@ -235,6 +292,18 @@ export const getUsersVents = async (
       return setVents(newVents);
     }
   } else return setCanLoadMoreVents(false);
+};
+
+export const updateDefaultProfileSection = async (
+  defaultProfileSection: string,
+  userID: string
+) => {
+  await setDoc(
+    doc(db, "users_info", userID),
+    { default_profile_section: defaultProfileSection },
+    { merge: true }
+  );
+  message.success("Default profile section updated!");
 };
 
 export const unblockUser = async (

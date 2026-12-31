@@ -55,6 +55,12 @@ export const canReadDoc = async (
   )
     return true;
 
+  if (collection === "questions") {
+    if (data?.answered === true) return true;
+    return Boolean(
+      user && (user.uid === data?.profileUserID || user.uid === data?.userID)
+    );
+  }
   if (collection === "admin_notifications") return false;
   if (collection === "invite_uid")
     return Boolean(user && data?.primary_uid === user.uid);
@@ -184,6 +190,33 @@ export const canWriteDoc = async (
       return false;
     return true;
   }
+  if (collection === "questions") {
+    if (!after && before)
+      return before.userID === user.uid || before.profileUserID === user.uid;
+    if (!(await karmaAllowsPost(user))) return false;
+    if (!before)
+      return (
+        after?.userID === user.uid &&
+        typeof after?.profileUserID === "string" &&
+        after.profileUserID !== user.uid &&
+        typeof after?.question === "string" &&
+        after.question.length > 0 &&
+        after.question.length <= 500 &&
+        !after.answer &&
+        after.answered !== true
+      );
+    if (before.userID !== after?.userID || before.profileUserID !== after?.profileUserID)
+      return false;
+    if (before.question !== after?.question) return false;
+    if (before.profileUserID !== user.uid) return false;
+    if (
+      typeof after?.answer !== "string" ||
+      after.answer.length === 0 ||
+      after.answer.length > 500
+    )
+      return false;
+    return after.answered === true;
+  }
   if (collection === "vents") {
     if (!after && before) return before.userID === user.uid;
     if (!(await karmaAllowsPost(user))) return false;
@@ -224,6 +257,7 @@ export const canReadQuery = async (
   if (
     collection === "vents" ||
     collection === "comments" ||
+    collection === "questions" ||
     collection === "quotes" ||
     collection === "vent_tags" ||
     collection === "users_display_name" ||

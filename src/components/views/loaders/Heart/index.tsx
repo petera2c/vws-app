@@ -1,15 +1,8 @@
 import React from "react";
+import { Spin } from "antd";
 
 function LoadingHeart() {
-  return (
-    <div className="loader-heart-container">
-      <div className="loader-heart">
-        <div>
-          <div></div>
-        </div>
-      </div>
-    </div>
-  );
+  return <Spin />;
 }
 
 export default LoadingHeart;

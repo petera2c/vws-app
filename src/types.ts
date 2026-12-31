@@ -23,6 +23,7 @@ export type UserBasicInfo = {
   created_quotes_counter?: number;
   created_vent_supports_counter?: number;
   created_vents_counter?: number;
+  default_profile_section?: string;
   displayName?: string;
   education?: string | number;
   gender?: string;
@@ -53,7 +54,9 @@ export type PaginatedItem = {
 export type Vent = PaginatedItem & {
   comment_counter?: number;
   description?: string;
+  is_anonymous?: boolean;
   is_birthday_post?: boolean;
+  is_mine?: boolean;
   last_updated?: number;
   like_counter?: number;
   new_tags?: string[];
@@ -64,12 +67,24 @@ export type Vent = PaginatedItem & {
 
 export type Comment = PaginatedItem & {
   comment?: string;
+  is_anonymous?: boolean;
+  is_mine?: boolean;
   last_updated?: number;
   like_counter?: number;
   server_timestamp?: number;
   text?: string;
   userID?: string;
   ventID?: string;
+};
+
+export type Question = PaginatedItem & {
+  answer?: string;
+  answered?: boolean;
+  answered_timestamp?: number;
+  profileUserID?: string;
+  question?: string;
+  server_timestamp?: number;
+  userID?: string;
 };
 
 export type Conversation = PaginatedItem & {
@@ -95,7 +110,9 @@ export type ChatMessage = PaginatedItem & {
 export type Quote = PaginatedItem & {
   displayName?: string;
   formatted_date?: string;
+  is_anonymous?: boolean;
   is_featured?: boolean;
+  is_mine?: boolean;
   like_counter?: number;
   quote?: string;
   server_timestamp?: number;
@@ -142,7 +159,9 @@ export type IsMounted = () => boolean;
 export type IsMountedRef = MutableRefObject<boolean>;
 
 export type UserContextValue = {
+  anonymous: boolean;
   authLoading: boolean;
+  setAnonymous: Dispatch<SetStateAction<boolean>>;
   setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>;
   setUserSubscription: Dispatch<SetStateAction<boolean | undefined>>;
   user: User | undefined;

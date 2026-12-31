@@ -1,4 +1,5 @@
 import type { Server } from "socket.io";
+import { sanitizeClientDoc } from "./anonymous";
 import { queryDocs, getDoc } from "./docs";
 import type { QueryRequest } from "./types";
 
@@ -11,7 +12,16 @@ export const setIo = (server: Server) => {
 export const emitDoc = async (collection: string, id: string) => {
   if (!io) return;
   const doc = await getDoc(collection, id);
-  io.to(`doc:${collection}:${id}`).emit("doc", { collection, id, doc });
+  const sockets = await io.in(`doc:${collection}:${id}`).fetchSockets();
+  for (const socket of sockets) {
+    const uid = typeof socket.data.uid === "string" ? socket.data.uid : undefined;
+    const user = uid ? { uid } : undefined;
+    socket.emit("doc", {
+      collection,
+      id,
+      doc: await sanitizeClientDoc(collection, doc, user),
+    });
+  }
   io.to(`col:${collection}`).emit("col", { collection });
 };
 

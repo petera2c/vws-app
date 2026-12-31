@@ -219,7 +219,7 @@ export const onVentCreated = async (ventID: string, vent: DocData) => {
     await setDocFields("vents", ventID, { new_tags: tags });
   }
 
-  if (vent.server_timestamp && vent.userID) {
+  if (vent.server_timestamp && vent.userID && !vent.is_anonymous) {
     const followers = (await readPath(`followers/${vent.userID}`)) as Record<
       string,
       unknown
@@ -564,6 +564,45 @@ export const onMessageCreated = async (
   await emitDoc("conversations", conversationID);
 };
 
+export const onQuestionCreated = async (questionID: string, question: DocData) => {
+  if (typeof question.server_timestamp === "number" && question.server_timestamp > now())
+    await setDocFields("questions", questionID, { server_timestamp: now() });
+  if (
+    typeof question.profileUserID === "string" &&
+    question.profileUserID !== question.userID
+  )
+    await createNotification(
+      "/profile?" + question.profileUserID,
+      "Someone asked you a question!",
+      question.profileUserID
+    );
+  await emitDoc("questions", questionID);
+};
+
+export const onQuestionUpdated = async (
+  questionID: string,
+  before: DocData,
+  after: DocData
+) => {
+  if (
+    typeof after.answered_timestamp === "number" &&
+    after.answered_timestamp > now()
+  )
+    await setDocFields("questions", questionID, { answered_timestamp: now() });
+  if (
+    !before.answered &&
+    after.answered &&
+    typeof after.userID === "string" &&
+    typeof after.profileUserID === "string"
+  )
+    await createNotification(
+      "/profile?" + after.profileUserID,
+      "Someone answered your question!",
+      after.userID
+    );
+  await emitDoc("questions", questionID);
+};
+
 export const onQuoteCreated = async (quoteID: string, quote: DocData) => {
   const startOfThisMonth = new Date();
   startOfThisMonth.setUTCDate(1);
@@ -729,7 +768,7 @@ export const onFollowingWrite = async (
       limit: 5,
     });
     for (const vent of vents) {
-      if (!vent?.id) continue;
+      if (!vent?.id || vent.is_anonymous) continue;
       await writePath(`feed/${userID}/${vent.id}`, {
         server_timestamp: vent.server_timestamp,
         userID: vent.userID,
@@ -760,6 +799,7 @@ export const deleteUserData = async (uid: string) => {
     "comments",
     "quotes",
     "vents",
+    "questions",
     "notifications",
     "rewards",
   ];
@@ -813,6 +853,9 @@ export const deleteUserData = async (uid: string) => {
   await getDb().collection("block_check_new").deleteMany({ userID: uid });
   await getDb().collection("following").deleteMany({ userID: uid });
   await getDb().collection("feed").deleteMany({ feedUserID: uid });
+  await getDb()
+    .collection("questions")
+    .deleteMany({ $or: [{ userID: uid }, { profileUserID: uid }] });
 };
 
 export const runDocHooks = async (
@@ -835,6 +878,9 @@ export const runDocHooks = async (
   if (collection === "conversations") await onConversationWrite(id, before, after);
   if (collection === "messages" && after && !before && after.conversationID)
     await onMessageCreated(String(after.conversationID), after);
+  if (collection === "questions" && after && !before) await onQuestionCreated(id, after);
+  if (collection === "questions" && before && after)
+    await onQuestionUpdated(id, before, after);
   if (collection === "quotes" && after && !before) await onQuoteCreated(id, after);
   if (collection === "quotes" && before && !after) await onQuoteDeleted(id);
   if (collection === "quote_likes") await onQuoteLikeWrite(id, before, after);

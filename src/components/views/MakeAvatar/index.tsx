@@ -34,10 +34,16 @@ const avatarLetter = (displayName?: string) => {
 
 const avatarBoxClassName = (size?: string) => {
   if (size === "large")
-    return "flex shrink-0 items-center justify-center rounded-full !size-[148px] ";
+    return "flex shrink-0 items-center justify-center overflow-hidden rounded-full !size-20 ";
   if (size === "small")
-    return "flex shrink-0 items-center justify-center rounded-full !min-w-12 !size-12 ";
-  return "flex shrink-0 items-center justify-center rounded-full !size-[60px] ";
+    return "flex shrink-0 items-center justify-center overflow-hidden rounded-full !min-w-8 !size-8 ";
+  return "flex shrink-0 items-center justify-center overflow-hidden rounded-full !size-10 ";
+};
+
+const avatarLetterClassName = (size?: string) => {
+  if (size === "large") return "text-3xl font-bold bg-accent text-on-accent fill-on-accent";
+  if (size === "small") return "text-sm font-bold bg-accent text-on-accent fill-on-accent";
+  return "text-base font-bold bg-accent text-on-accent fill-on-accent";
 };
 
 function MakeAvatar({
@@ -67,32 +73,14 @@ function MakeAvatar({
           eyebrowType={toEyebrowType(userBasicInfo.avatar.eyebrowType)}
           mouthType={toMouthType(userBasicInfo.avatar.mouthType)}
           skinColor={userBasicInfo.avatar.skinColor}
-          style={{ height: "100%" }}
+          style={{ height: "100%", width: "100%" }}
         />
       </div>
     );
   }
 
-  if (size === "large")
-    return (
-      <p
-        className={
-          boxClassName +
-          "font-bold bg-accent text-on-accent fill-on-accent"
-        }
-        style={{ fontSize: "48px" }}
-      >
-        {capitolizedDisplayName}
-      </p>
-    );
-
   return (
-    <p
-      className={
-        boxClassName +
-        "text-xl font-bold bg-accent text-on-accent fill-on-accent"
-      }
-    >
+    <p className={boxClassName + avatarLetterClassName(size)}>
       {capitolizedDisplayName}
     </p>
   );

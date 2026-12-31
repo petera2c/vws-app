@@ -106,7 +106,7 @@ const KarmaBadge: React.FC<Props> = ({
               }
             }}
           >
-            <FontAwesomeIcon icon={badgeIcon} color={badgeColor} size="2x" />
+            <FontAwesomeIcon icon={badgeIcon} color={badgeColor} />
           </Container>
         </span>
       </Tooltip>

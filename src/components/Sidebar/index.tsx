@@ -138,33 +138,28 @@ function SideBarLink({
   if (link)
     return (
       <Link
-        className={
-          sidebarLinkClassName +
-          isPageActive(link, pathname) +
-          (firstOnlineUsers ? " min-h-[64px]" : "")
-        }
+        className={sidebarLinkClassName + isPageActive(link, pathname)}
         to={link}
       >
         <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={icon} />
-        <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0">{text}</p>
-        {firstOnlineUsers && (
-          <Container className="items-center min-w-[104px] justify-end">
-            {hasOnlineAvatars &&
-              firstOnlineUsers.map((userBasicInfo, index) => (
-                <Container
-                  className="flex shrink-0 items-center justify-center rounded-full"
-                  key={userBasicInfo.id}
-                  style={{
-                    transform: `translateX(-${index * 28}px)`,
-                  }}
-                >
-                  <MakeAvatar
-                    displayName={userBasicInfo.displayName}
-                    userBasicInfo={userBasicInfo}
-                    size="small"
-                  />
-                </Container>
-              ))}
+        <p className="!text-inherit !text-[15px] font-normal flex-1 min-w-0 truncate">{text}</p>
+        {hasOnlineAvatars && (
+          <Container className="items-center justify-end">
+            {firstOnlineUsers.map((userBasicInfo, index) => (
+              <Container
+                className="flex shrink-0 items-center justify-center rounded-full"
+                key={userBasicInfo.id}
+                style={{
+                  marginLeft: index === 0 ? 0 : -8,
+                }}
+              >
+                <MakeAvatar
+                  displayName={userBasicInfo.displayName}
+                  userBasicInfo={userBasicInfo}
+                  size="small"
+                />
+              </Container>
+            ))}
           </Container>
         )}
       </Link>

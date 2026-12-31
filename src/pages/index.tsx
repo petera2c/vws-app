@@ -5,6 +5,8 @@ import { useIdleTimer } from "react-idle-timer";
 
 import { getAuth, onAuthStateChanged, type User } from "../auth";
 import { OnlineUsersContext, UserContext } from "../context";
+import { doc, onSnapshot } from "../db/firestore";
+import { db } from "../config/db_init";
 import type { UserBasicInfo } from "../types";
 
 import Container from "../components/containers/Container";
@@ -67,6 +69,7 @@ function RoutesComp() {
     false | { karma_gained?: number; title?: string }
   >();
   const [totalOnlineUsers, setTotalOnlineUsers] = useState<number>();
+  const [anonymous, setAnonymous] = useState(false);
   const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>({});
   const [userSubscription, setUserSubscription] = useState<boolean>();
   const [user, setUser] = useState<User>();
@@ -92,6 +95,7 @@ function RoutesComp() {
         setUser(undefined);
         setUserSubscription(undefined);
         setUserBasicInfo({});
+        setAnonymous(false);
       }
     });
 
@@ -148,6 +152,7 @@ function RoutesComp() {
 
   useEffect(() => {
     let newRewardListenerUnsubscribe: (() => void) | undefined;
+    let anonymousUnsubscribe: (() => void) | undefined;
     if (user) {
       import("./util").then((functions) => {
         newRewardListenerUnsubscribe = functions.newRewardListener(
@@ -165,10 +170,19 @@ function RoutesComp() {
           if (isMounted.current) setUserBasicInfo(newBasicUserInfo);
         }, user.uid);
       });
+
+      anonymousUnsubscribe = onSnapshot(
+        doc(db, "users_settings", user.uid),
+        (snapshot) => {
+          if (isMounted.current)
+            setAnonymous(Boolean(snapshot.data()?.anonymous));
+        }
+      );
     }
 
     return () => {
       if (newRewardListenerUnsubscribe) newRewardListenerUnsubscribe();
+      if (anonymousUnsubscribe) anonymousUnsubscribe();
     };
   }, [isMounted, user]);
 
@@ -176,10 +190,12 @@ function RoutesComp() {
     <ThemeProvider>
     <UserContext.Provider
       value={{
+        anonymous,
         authLoading: loading,
         user,
         userBasicInfo,
         userSubscription,
+        setAnonymous,
         setUserBasicInfo,
         setUserSubscription,
       }}

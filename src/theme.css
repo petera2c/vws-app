@@ -163,7 +163,7 @@
   p {
     color: var(--text-secondary);
     margin: 0;
-    font-size: var(--eighteen-font-size);
+    font-size: var(--sixteen-font-size);
     font-weight: normal;
     white-space: pre-line;
   }
@@ -174,13 +174,13 @@
   li {
     color: var(--text-secondary);
     margin: 0;
-    font-size: var(--eighteen-font-size);
+    font-size: var(--sixteen-font-size);
     font-weight: normal;
     white-space: pre-line;
   }
 
   text {
-    font-size: var(--eighteen-font-size);
+    font-size: var(--sixteen-font-size);
     fill: var(--text-primary);
   }
 
@@ -190,7 +190,7 @@
     outline: none;
     resize: vertical;
     box-sizing: border-box;
-    font-size: var(--eighteen-font-size);
+    font-size: var(--sixteen-font-size);
     font-family: var(--font-theme);
     border: 1px solid var(--border);
     color: var(--text-primary);
@@ -222,7 +222,7 @@
   button {
     color: var(--text-primary);
     font-family: var(--font-theme);
-    font-size: var(--eighteen-font-size);
+    font-size: var(--sixteen-font-size);
     cursor: pointer;
     outline: 0;
     margin: 0;
@@ -235,7 +235,7 @@
 
   a {
     color: var(--text-link);
-    font-weight: bold;
+    font-weight: normal;
     text-decoration: none;
   }
 }
@@ -288,7 +288,7 @@
 }
 
 .mentions--multiLine .mentions__control {
-  font-size: 18px;
+  font-size: 16px;
   border: 1px solid var(--border);
   border-radius: 4px;
   min-height: 1em;

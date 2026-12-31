@@ -9,10 +9,13 @@ import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { faBell } from "@fortawesome/free-solid-svg-icons";
 import { faCircleNodes } from "@fortawesome/free-solid-svg-icons";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
-import { faBellConcierge } from "@fortawesome/free-solid-svg-icons";
+import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
+import { faHouse } from "@fortawesome/free-solid-svg-icons";
 import { faInfo } from "@fortawesome/free-solid-svg-icons";
+import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
@@ -23,6 +26,7 @@ import { faUserAstronaut } from "@fortawesome/free-solid-svg-icons";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import AnonymousSwitch from "./AnonymousSwitch";
 import Container from "../containers/Container";
 import HandleOutsideClick from "../containers/HandleOutsideClick";
 import DisplayName from "../views/DisplayName";
@@ -157,32 +161,31 @@ function Header() {
         <Link to="/">
           <img
             alt="Go Home"
-            className="cursor-pointer"
+            className="cursor-pointer size-9"
             onClick={() => setMobileHeaderActive(false)}
             src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
-            style={{ height: "50px", width: "50px" }}
           />
         </Link>
         <Container className="items-center min-w-[88px] justify-end">
+          {!authLoading && user && <AnonymousSwitch />}
           {!authLoading && user && (
             <Link className="relative mr-4" to="/notifications">
               <FontAwesomeIcon
-                className="cursor-pointer !text-accent !fill-accent"
+                className="cursor-pointer !text-accent !fill-accent text-xl"
                 icon={faBell}
                 onClick={() => {
                   setShowNotificationDropdown(!showNotificationDropdown);
 
                   readNotifications(notifications);
                 }}
-                size="2x"
               />
               {notificationCounter > 0 && !showNotificationDropdown && (
                 <p
-                  className="text-sm bg-danger text-on-accent fill-on-accent p-1 rounded-lg"
+                  className="text-xs bg-danger text-on-accent fill-on-accent min-w-4 h-4 px-1 rounded-full"
                   style={{
                     position: "absolute",
-                    top: "-12px",
-                    right: "-12px",
+                    top: "-6px",
+                    right: "-8px",
                     pointerEvents: "none",
                     zIndex: 1,
                   }}
@@ -193,16 +196,14 @@ function Header() {
             </Link>
           )}
 
-          <Container className="items-center justify-center border border-line [&.active]:border-accent active p-2 rounded">
-            <FontAwesomeIcon
-              className="!text-accent !fill-accent"
-              icon={faBars}
-              onClick={() => {
-                setMobileHeaderActive(!mobileHeaderActive);
-                setAccountSectionActive(false);
-              }}
-            />
-          </Container>
+          <FontAwesomeIcon
+            className="cursor-pointer !text-accent !fill-accent text-xl"
+            icon={faBars}
+            onClick={() => {
+              setMobileHeaderActive(!mobileHeaderActive);
+              setAccountSectionActive(false);
+            }}
+          />
         </Container>
       </Container>
       {(mobileHeaderActive || pathname.substring(0, 7) === "/search") && (

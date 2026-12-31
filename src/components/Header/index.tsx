@@ -29,6 +29,7 @@ import {
   resetUnreadConversationCount,
 } from "./util";
 
+import AnonymousSwitch from "./AnonymousSwitch";
 import Container from "../containers/Container";
 import DisplayName from "../views/DisplayName";
 import NotificationList from "../NotificationList";
@@ -115,20 +116,19 @@ function Header() {
   return (
     <Container className="flex-col w-full">
       <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
-        <Container className="grid grid-cols-[250px_minmax(0,1fr)_auto] w-full items-center px-8 py-2">
+        <Container className="grid grid-cols-[auto_minmax(0,1fr)_auto] w-full items-center gap-4 px-6 py-2">
           <Container className="items-center justify-center">
             <Link to="/">
               <img
                 alt="Go Home"
-                className="cursor-pointer"
+                className="cursor-pointer size-9"
                 src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
-                style={{ height: "50px", width: "50px" }}
               />
             </Link>
           </Container>
 
-          <Container className="flex-1 items-center justify-center flex shrink-0 flex-wrap gap-8">
-            <Container className="flex shrink-0 flex-wrap gap-8">
+          <Container className="flex-1 items-center justify-center flex min-w-0 gap-4">
+            <Container className="flex shrink-0 gap-4">
               <Link
                 className={
                   "items-center justify-center flex cursor-pointer text-secondary border-b-2 border-transparent hover:text-accent hover:border-accent [&.active]:text-accent [&.active]:border-accent gap-2 py-1 " +
@@ -154,19 +154,19 @@ function Header() {
                 <p className="!text-inherit">Inbox</p>
 
                 {Boolean(unreadConversationsCount) && (
-                  <p className="text-sm bg-danger text-on-accent fill-on-accent ml-1 p-1 rounded">
+                  <p className="text-xs bg-danger text-on-accent fill-on-accent ml-1 min-w-5 h-5 px-1 rounded-full items-center justify-center flex">
                     {unreadConversationsCount}
                   </p>
                 )}
               </Link>
             </Container>
-            <Container className="items-center justify-center bg-surface-muted py-1 px-2 rounded">
+            <Container className="items-center min-w-0 bg-surface-muted py-1 px-2 rounded">
               <FontAwesomeIcon className="text-muted mr-2" icon={faMagnifyingGlass} />
               <input
                 autoFocus={
                   pathname.substring(0, 7) === "/search" ? true : false
                 }
-                className="!border-none outline-none bg-surface-muted rounded"
+                className="w-full min-w-0 !border-none outline-none bg-surface-muted rounded"
                 onChange={(e) => {
                   setVentSearchString(e.target.value);
 
@@ -182,12 +182,12 @@ function Header() {
               />
             </Container>
             <Link to="/vent-to-strangers">
-              <Button size="large" type="primary">
+              <Button type="primary">
                 Post a Vent
               </Button>
             </Link>
           </Container>
-          <Container className="items-center justify-end flex shrink-0 flex-wrap min-w-[240px]">
+          <Container className="items-center justify-end flex shrink-0">
             {!authLoading && !user && (
               <button
                 className="!text-accent !fill-accent font-light mx-8"
@@ -207,6 +207,7 @@ function Header() {
             )}
             {!authLoading && user && (
               <Container className="items-center gap-4">
+                <AnonymousSwitch />
                 <Dropdown
                   popupRender={() => (
                     <div className="bg-surface shadow-[var(--shadow)] p-1 rounded-lg">
@@ -294,14 +295,14 @@ function Header() {
                   trigger={["click"]}
                 >
                   <Container className="cursor-pointer relative">
-                    <FontAwesomeIcon className="!text-accent !fill-accent" icon={faBell} size="2x" />
+                    <FontAwesomeIcon className="!text-accent !fill-accent text-xl" icon={faBell} />
                     {notificationCounter > 0 && (
                       <p
-                        className="text-sm bg-danger text-on-accent fill-on-accent p-1 rounded-lg"
+                        className="text-xs bg-danger text-on-accent fill-on-accent min-w-4 h-4 px-1 rounded-full"
                         style={{
                           position: "absolute",
-                          top: "-12px",
-                          right: "-12px",
+                          top: "-6px",
+                          right: "-8px",
                           pointerEvents: "none",
                         }}
                       >

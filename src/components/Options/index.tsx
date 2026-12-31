@@ -17,6 +17,7 @@ type OptionsComponentProps = {
   canUserInteractFunction?: false | (() => void);
   deleteFunction?: (objectID?: string) => void;
   editFunction?: (objectID?: string) => void;
+  isMine?: boolean;
   objectID?: string;
   objectUserID?: string;
   reportFunction?: (option: number) => void;
@@ -27,12 +28,14 @@ function OptionsComponent({
   canUserInteractFunction,
   deleteFunction,
   editFunction,
+  isMine,
   objectID,
   objectUserID,
   reportFunction,
   userID,
 }: OptionsComponentProps) {
   const [reportModal, setReportModal] = useState<boolean>();
+  const isOwner = Boolean(isMine) || objectUserID === userID;
 
   return (
     <Container
@@ -44,7 +47,7 @@ function OptionsComponent({
       <Dropdown
         popupRender={() => (
           <Container className="flex-col bg-surface shadow-[var(--shadow)] rounded-lg gap-2 p-4">
-            {objectUserID === userID && (
+            {isOwner && (
               <Container
                 className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
@@ -56,7 +59,7 @@ function OptionsComponent({
                 <FontAwesomeIcon icon={faPenToSquare} />
               </Container>
             )}
-            {objectUserID === userID && (
+            {isOwner && (
               <Container
                 className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
@@ -68,7 +71,7 @@ function OptionsComponent({
                 <FontAwesomeIcon icon={faTrash} />
               </Container>
             )}
-            {objectUserID !== userID && (
+            {!isOwner && (
               <Container
                 className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
@@ -82,7 +85,7 @@ function OptionsComponent({
                 <FontAwesomeIcon icon={faTriangleExclamation} />
               </Container>
             )}
-            {objectUserID !== userID && (
+            {!isOwner && objectUserID && (
               <Container
                 className="cursor-pointer text-secondary hover:text-accent items-center justify-between gap-2"
                 onClick={(e) => {
@@ -112,7 +115,7 @@ function OptionsComponent({
         placement="bottomRight"
         trigger={["click"]}
       >
-        <Container className="cursor-pointer p-4">
+        <Container className="cursor-pointer p-2">
           <FontAwesomeIcon className="text-muted" icon={faEllipsisVertical} />
         </Container>
       </Dropdown>
