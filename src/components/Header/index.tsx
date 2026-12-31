@@ -261,7 +261,6 @@ function Header() {
                           position: "absolute",
                           top: "-6px",
                           right: "-8px",
-                          pointerEvents: "none",
                         }}
                       >
                         {notificationCounter}
