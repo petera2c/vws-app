@@ -231,9 +231,11 @@ function Header() {
                   }}
                   trigger={["click"]}
                 >
-                  <Button aria-label="Notifications" className="relative" type="text">
-                    <FontAwesomeIcon className="!text-accent !fill-accent text-xl" icon={faBell} />
-                    <NotificationBadge count={notificationCounter} />
+                  <Button aria-label="Notifications" type="text">
+                    <Container className="relative">
+                      <FontAwesomeIcon className="!text-accent !fill-accent text-xl" icon={faBell} />
+                      <NotificationBadge count={notificationCounter} />
+                    </Container>
                   </Button>
                 </Dropdown>
               </Container>
