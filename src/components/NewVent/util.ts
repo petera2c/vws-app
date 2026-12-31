@@ -19,7 +19,7 @@ import { db } from "../../config/db_init";
 import { message } from "../../antdMessage";
 
 import { trackEvent } from "../../analytics";
-import { calculateKarma, userSignUpProgress } from "../../util";
+import { calculateKarma, selectPlaceholder, userSignUpProgress } from "../../util";
 import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
@@ -212,11 +212,24 @@ export const selectEncouragingMessage = () => {
     "What is going on in your life?",
     "What are you working through?",
     "We are here for you.",
+    "Say the thing you have been holding in.",
+    "This is a safe place to be honest.",
+    "What happened today?",
+    "You do not have to carry this alone.",
   ];
 
-  return nicePlaceholdersArray[
-    Math.floor(Math.random() * nicePlaceholdersArray.length)
+  return selectPlaceholder(nicePlaceholdersArray);
+};
+
+export const selectVentTitlePlaceholder = () => {
+  const titlePlaceholdersArray = [
+    "Our community is listening",
+    "Give this a few words",
+    "What should we call this?",
+    "A short title is enough",
   ];
+
+  return selectPlaceholder(titlePlaceholdersArray);
 };
 
 export const updateTags = (

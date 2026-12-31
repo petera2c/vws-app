@@ -23,6 +23,7 @@ import {
   chatHref,
   getEndAtValueTimestamp,
   getEndAtValueTimestampAsc,
+  selectPlaceholder,
   userSignUpProgress,
 } from "../../util";
 import type { User } from "../../auth";
@@ -390,4 +391,16 @@ export const startConversation = async (
     });
     goToPage(conversationDocNew.id);
   }
+};
+
+export const selectCommentPlaceholder = () => {
+  const commentPlaceholdersArray = [
+    "Write a comment",
+    "Say something kind",
+    "They are listening. Be gentle.",
+    "Leave a little support",
+    "What would you want to hear?",
+  ];
+
+  return selectPlaceholder(commentPlaceholdersArray);
 };

@@ -108,6 +108,10 @@ export const isUserKarmaSufficient = (userBasicInfo: UserBasicInfo) => {
   else return true;
 };
 
+export const selectPlaceholder = (placeholders: string[]) => {
+  return placeholders[Math.floor(Math.random() * placeholders.length)];
+};
+
 export const capitolizeFirstChar = (string?: string) => {
   if (string) return string.charAt(0).toUpperCase() + string.slice(1);
   else return;

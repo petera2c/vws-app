@@ -69,6 +69,7 @@ export const canReadDoc = async (
   if (
     collection === "vents" ||
     collection === "comments" ||
+    collection === "questions" ||
     collection === "quotes" ||
     collection === "vent_tags" ||
     collection === "users_display_name" ||
@@ -81,12 +82,6 @@ export const canReadDoc = async (
   )
     return true;
 
-  if (collection === "questions") {
-    if (data?.answered === true) return true;
-    return Boolean(
-      user && (user.uid === data?.profileUserID || user.uid === data?.userID)
-    );
-  }
   if (collection === "admin_notifications" || collection === "unban_requests")
     return false;
   if (collection === "invite_uid")

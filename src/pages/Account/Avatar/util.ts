@@ -1,6 +1,5 @@
 import { doc, updateDoc } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
-import { message } from "../../../antdMessage";
 import { trackEvent } from "../../../analytics";
 import type { Dispatch, SetStateAction } from "react";
 import type { Avatar, UserBasicInfo } from "../../../types";
@@ -31,8 +30,6 @@ export const saveAvatar = async (
   });
   await updateDoc(doc(db, "users_display_name", userID), { avatar });
   trackEvent("save_avatar");
-
-  message.success("Avatar saved!");
 };
 
 export const topArray = [

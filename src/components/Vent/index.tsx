@@ -49,6 +49,7 @@ import {
   likeOrUnlikeVent,
   listenToVent,
   newVentCommentListener,
+  selectCommentPlaceholder,
   reportVent,
   startConversation,
   ventHasLiked,
@@ -115,6 +116,7 @@ function Vent({
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
   const [comments, setComments] = useState<CommentType[]>();
   const [commentString, setCommentString] = useState("");
+  const [commentPlaceholder] = useState(() => selectCommentPlaceholder());
   const [hasLiked, setHasLiked] = useState(false);
   const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
@@ -531,7 +533,7 @@ function Vent({
 
                       setCommentString(e.target.value);
                     }}
-                    placeholder="Write a comment"
+                    placeholder={commentPlaceholder}
                     inputRef={textInput}
                     value={commentString}
                   >

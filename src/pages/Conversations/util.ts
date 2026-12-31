@@ -34,6 +34,7 @@ import {
   getEndAtValueTimestamp,
   getEndAtValueTimestampFirst,
   readSearchParam,
+  selectPlaceholder,
 } from "../../util";
 import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
@@ -505,4 +506,15 @@ export const setInitialConversationsAndActiveConversation = async (
   } else setActiveConversation(false);
 
   if (isMounted()) setConversations(directConversations);
+};
+
+export const selectChatPlaceholder = () => {
+  const chatPlaceholdersArray = [
+    "Type a helpful message here...",
+    "Say something kind",
+    "How can you support them?",
+    "Start with hello",
+  ];
+
+  return selectPlaceholder(chatPlaceholdersArray);
 };

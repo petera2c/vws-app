@@ -26,6 +26,7 @@ import {
   isUserTypingListener,
   messageListener,
   sendMessage,
+  selectChatPlaceholder,
   setConversationIsTyping,
 } from "./util";
 
@@ -76,6 +77,7 @@ function Chat({
   const [allowToSetIsUserTypingToDB, setAllowToSetIsUserTypingToDB] = useState(
     true
   );
+  const [chatPlaceholder] = useState(() => selectChatPlaceholder());
   const [arrayOfUsersTyping, setArrayOfUsersTyping] = useState<string[]>([]);
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
@@ -352,7 +354,7 @@ function Chat({
                 setMessageString("");
               }
             }}
-            placeholder="Type a helpful message here..."
+            placeholder={chatPlaceholder}
             ref={textInput}
             value={messageString}
             rows={1}

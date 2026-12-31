@@ -37,6 +37,7 @@ import {
   getVent,
   saveVent,
   selectEncouragingMessage,
+  selectVentTitlePlaceholder,
   updateTags,
 } from "./util";
 
@@ -78,6 +79,7 @@ function NewVentComponent({
 
   const [hasStartedToWriteVent, setHasStartedToWriteVent] = useState(false);
   const [placeholderText, setPlaceholderText] = useState("");
+  const [titlePlaceholderText, setTitlePlaceholderText] = useState("");
   const [postingDisableFunction, setPostingDisableFunction] = useState<
     false | (() => void)
   >();
@@ -87,6 +89,7 @@ function NewVentComponent({
 
     if (isMounted()) {
       setPlaceholderText(selectEncouragingMessage());
+      setTitlePlaceholderText(selectVentTitlePlaceholder());
       setIsMobileOrTablet(getIsMobileOrTablet());
     }
 
@@ -256,7 +259,7 @@ function NewVentComponent({
                 setTitle(e.target.value);
                 setSaving(false);
               }}
-              placeholder="Our community is listening"
+              placeholder={titlePlaceholderText}
               type="text"
               value={title}
             />

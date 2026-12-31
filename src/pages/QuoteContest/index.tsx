@@ -42,6 +42,7 @@ import {
   listenToQuote,
   reportQuote,
   saveQuote,
+  selectQuotePlaceholder,
 } from "./util";
 
 function QuoteContestPage() {
@@ -55,6 +56,7 @@ function QuoteContestPage() {
     getIsMobileOrTablet()
   );
   const [myQuote, setMyQuote] = useState("");
+  const [quotePlaceholder] = useState(() => selectQuotePlaceholder());
   const [quoteID, setQuoteID] = useState<string>();
   const [quotes, setQuotes] = useState<Quote[]>();
   const [starterModal, setStarterModal] = useState<boolean | string>();
@@ -164,7 +166,7 @@ function QuoteContestPage() {
                   if (!event.target.value && quoteID) setQuoteID(null);
                   setMyQuote(event.target.value);
                 }}
-                placeholder="Change someone's day"
+                placeholder={quotePlaceholder}
                 minRows={1}
                 value={myQuote}
               />

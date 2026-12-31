@@ -15,6 +15,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Container from "../../../components/containers/Container";
 import LoadingHeart from "../../../components/views/loaders/Heart";
 import Page from "../../../components/containers/Page";
+import SavedNotice from "../../../components/SavedNotice";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 
 import { UserContext } from "../../../context";
@@ -55,6 +56,7 @@ function AvatarSection() {
   const [activeSection, setActiveSection] = useState(0);
   const [avatar, setAvatar] = useState<AvatarInfo>({});
   const [avatarLoaded, setAvatarLoaded] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
   const sectionsArray = [
     topArray,
     accessoriesArray,
@@ -78,6 +80,7 @@ function AvatarSection() {
 
   return (
     <Page className="p-4">
+      <SavedNotice savedCount={savedCount} />
       {!avatarLoaded && <LoadingHeart />}
       {avatarLoaded && (
       <Container className="w-full flex-1">
@@ -153,10 +156,15 @@ function AvatarSection() {
                 <Container key={index}>
                   <Button
                     block
-                    onClick={() => {
+                    onClick={async () => {
                       const field = getActiveSection(activeSection);
                       if (!field) return;
-                      setAvatar({ ...avatar, [field]: obj.value });
+                      if (avatar[field] === obj.value) return;
+                      const nextAvatar = { ...avatar, [field]: obj.value };
+                      setAvatar(nextAvatar);
+                      if (!user?.uid) return;
+                      await saveAvatar(nextAvatar, setUserBasicInfo, user.uid);
+                      if (isMounted()) setSavedCount((count) => count + 1);
                     }}
                     type={
                       obj.value ===
@@ -185,12 +193,6 @@ function AvatarSection() {
               skinColor={avatar.skinColor}
               className="size-20"
             />
-            <Button
-              onClick={() => saveAvatar(avatar, setUserBasicInfo, user?.uid)}
-              type="primary"
-            >
-              Save Avatar
-            </Button>
           </Container>
         </Container>
         <SubscribeColumn />

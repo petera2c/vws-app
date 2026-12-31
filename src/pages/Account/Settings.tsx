@@ -3,7 +3,6 @@ import { doc, updateDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { useDocument } from "../../db/useDocument";
 import { Button, Checkbox, Radio } from "antd";
-import { message } from "../../antdMessage";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,6 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Container from "../../components/containers/Container";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
+import SavedNotice from "../../components/SavedNotice";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
 import { ThemeContext, UserContext } from "../../context";
@@ -33,6 +33,7 @@ function SettingsSection() {
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
+  const [savedCount, setSavedCount] = useState(0);
 
   const settingsRef = user?.uid ? doc(db, "users_settings", user.uid) : null;
   const [settingsSnapshot] = useDocument(settingsRef);
@@ -43,7 +44,7 @@ function SettingsSection() {
     notify = true
   ) => {
     await updateDoc(settingsRef, { [name]: checked });
-    if (notify) message.success("Setting updated!");
+    if (notify) setSavedCount((count) => count + 1);
   };
 
   useEffect(() => {
@@ -64,6 +65,7 @@ function SettingsSection() {
 
   return (
     <Page className="p-4">
+      <SavedNotice savedCount={savedCount} />
       <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 w-full bg-surface rounded-lg gap-4 p-4">
           <Container className="flex-col">
@@ -76,8 +78,10 @@ function SettingsSection() {
                   nextPreference === "system" ||
                   nextPreference === "light" ||
                   nextPreference === "dark"
-                )
+                ) {
                   setPreference(nextPreference);
+                  setSavedCount((count) => count + 1);
+                }
               }}
               value={preference}
             >

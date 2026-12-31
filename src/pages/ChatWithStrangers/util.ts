@@ -3,7 +3,7 @@ import { getAuth } from "../../auth";
 import { db } from "../../config/db_init";
 import { doc, getDoc } from "../../db/firestore";
 import { trackEvent } from "../../analytics";
-import { getAgeFromBirthDate } from "../../util";
+import { getAgeFromBirthDate, selectPlaceholder } from "../../util";
 
 export type VideoChatMessage = {
   fromSelf: boolean;
@@ -95,4 +95,15 @@ export const videoWaitingListener = (callback: (count: number) => void) => {
     socket.off("video:waiting", callback);
     socket.off("connect", requestWaitingCount);
   };
+};
+
+export const selectVideoChatPlaceholder = () => {
+  const videoChatPlaceholdersArray = [
+    "Type a message",
+    "Say hello",
+    "Ask how they are doing",
+    "Start with something kind",
+  ];
+
+  return selectPlaceholder(videoChatPlaceholdersArray);
 };

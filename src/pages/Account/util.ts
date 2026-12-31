@@ -199,35 +199,19 @@ export const getUsersQuestions = async (
   search: string,
   setCanLoadMoreQuestions: Dispatch<SetStateAction<boolean>>,
   setQuestions: Dispatch<SetStateAction<Question[] | undefined>>,
-  questions?: Question[],
-  includeUnanswered?: boolean
+  questions?: Question[]
 ) => {
   let startAt = getEndAtValueTimestamp(questions);
 
-  const loadQuestions = () => {
-    if (includeUnanswered)
-      return getDocs(
-        query(
-          collection(db, "questions"),
-          where("profileUserID", "==", search),
-          orderBy("server_timestamp", "desc"),
-          startAfter(startAt),
-          limit(10)
-        )
-      );
-    return getDocs(
-      query(
-        collection(db, "questions"),
-        where("profileUserID", "==", search),
-        where("answered", "==", true),
-        orderBy("answered_timestamp", "desc"),
-        startAfter(startAt),
-        limit(10)
-      )
-    );
-  };
-
-  const snapshot = await loadQuestions();
+  const snapshot = await getDocs(
+    query(
+      collection(db, "questions"),
+      where("profileUserID", "==", search),
+      orderBy("server_timestamp", "desc"),
+      startAfter(startAt),
+      limit(10)
+    )
+  );
 
   if (!isMounted()) return;
 
@@ -309,7 +293,6 @@ export const updateDefaultProfileSection = async (
     { default_profile_section: defaultProfileSection },
     { merge: true }
   );
-  message.success("Default profile section updated!");
 };
 
 export const unblockUser = async (

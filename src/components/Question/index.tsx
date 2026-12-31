@@ -22,7 +22,7 @@ import {
   useIsMounted,
   userSignUpProgress,
 } from "../../util";
-import { answerQuestion, deleteQuestion } from "./util";
+import { answerQuestion, deleteQuestion, selectAnswerPlaceholder } from "./util";
 
 dayjs.extend(relativeTime);
 
@@ -42,6 +42,7 @@ function Question({ question, setQuestions }: QuestionProps) {
   const { user, userBasicInfo } = useContext(UserContext);
 
   const [answerString, setAnswerString] = useState("");
+  const [answerPlaceholder] = useState(() => selectAnswerPlaceholder());
   const [askerBasicInfo, setAskerBasicInfo] = useState<UserBasicInfo>({});
   const [saving, setSaving] = useState(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
@@ -50,16 +51,20 @@ function Question({ question, setQuestions }: QuestionProps) {
   const canDelete = Boolean(
     user && (question.is_mine || question.userID === user.uid || question.profileUserID === user.uid)
   );
+  let askerUserID = question.userID;
+  if (question.is_anonymous) askerUserID = undefined;
 
   useEffect(() => {
-    if (question.author) {
+    if (question.is_anonymous) {
+      if (isMounted()) setAskerBasicInfo({ displayName: "Anonymous" });
+    } else if (question.author) {
       if (isMounted()) setAskerBasicInfo(question.author);
     } else if (question.userID)
       getUserBasicInfo((newBasicUserInfo) => {
         if (isMounted()) setAskerBasicInfo(newBasicUserInfo);
       }, question.userID);
     else if (isMounted()) setAskerBasicInfo({ displayName: "Anonymous" });
-  }, [isMounted, question.author, question.userID]);
+  }, [isMounted, question.author, question.is_anonymous, question.userID]);
 
   return (
     <Container className="w-full flex-col bg-surface rounded-lg p-4 gap-2">
@@ -67,7 +72,7 @@ function Question({ question, setQuestions }: QuestionProps) {
         <DisplayName
           displayName={askerBasicInfo.displayName}
           userBasicInfo={askerBasicInfo}
-          userID={question.userID}
+          userID={askerUserID}
         />
         {canDelete && (
           <Button
@@ -107,7 +112,7 @@ function Question({ question, setQuestions }: QuestionProps) {
                 return message.error("Answer has a maximum of 500 characters");
               setAnswerString(event.target.value);
             }}
-            placeholder="Write an answer"
+            placeholder={answerPlaceholder}
             value={answerString}
           />
           <Button

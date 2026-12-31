@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Alert, Button } from "antd";
 
 import { faHandshakeAngle } from "@fortawesome/free-solid-svg-icons";
@@ -11,7 +11,7 @@ import ChatBubble from "../../components/ChatBubble";
 import Container from "../../components/containers/Container";
 import Page from "../../components/containers/Page";
 
-import type { VideoChatMessage } from "./util";
+import { selectVideoChatPlaceholder, type VideoChatMessage } from "./util";
 
 export type CallStatus =
   | "idle"
@@ -51,6 +51,7 @@ function ChatWithStrangersLayout({
   remoteVideoRef,
   waitingCount,
 }: ChatWithStrangersLayoutProps) {
+  const [videoChatPlaceholder] = useState(() => selectVideoChatPlaceholder());
   let statusText = "Press start to meet a stranger";
   if (callStatus === "waiting") statusText = "Looking for a stranger";
   if (callStatus === "inCall") statusText = "You are chatting with a stranger";
@@ -187,7 +188,7 @@ function ChatWithStrangersLayout({
                       className="flex-1 border border-line rounded-lg px-3 py-2 bg-surface text-primary"
                       id="video-chat-message"
                       onChange={(event) => onChatInput(event.target.value)}
-                      placeholder="Type a message"
+                      placeholder={videoChatPlaceholder}
                       value={chatInput}
                     />
                     <Button htmlType="submit" size="large" type="primary">

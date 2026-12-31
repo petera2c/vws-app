@@ -23,6 +23,7 @@ import Question from "../../components/Question";
 import MakeAvatar from "../../components/views/MakeAvatar";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
+import SavedNotice from "../../components/SavedNotice";
 import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
 import Vent from "../../components/Vent";
@@ -35,7 +36,10 @@ import type {
   Vent as VentType,
 } from "../../types";
 
-import { askQuestion } from "../../components/Question/util";
+import {
+  askQuestion,
+  selectQuestionPlaceholder,
+} from "../../components/Question/util";
 import { startConversation } from "../../components/Vent/util";
 import {
   blockUser,
@@ -70,7 +74,8 @@ const readProfileSection = (value: unknown) => {
 
 function ProfileSection() {
   const isMounted = useIsMounted();
-  const { user, userBasicInfo: currentUserBasicInfo } = useContext(UserContext);
+  const { anonymous, user, userBasicInfo: currentUserBasicInfo } =
+    useContext(UserContext);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,6 +94,8 @@ function ProfileSection() {
     false | { index?: number; last_online?: number; state?: string }
   >(false);
   const [questionString, setQuestionString] = useState("");
+  const [questionPlaceholder] = useState(() => selectQuestionPlaceholder());
+  const [savedCount, setSavedCount] = useState(0);
   const [starterModal, setStarterModal] = useState(false);
   const [userBasicInfo, setUserBasicInfo] = useState<{
     displayName?: string;
@@ -152,8 +159,7 @@ function ProfileSection() {
       search,
       setCanLoadMoreQuestions,
       setQuestions,
-      [],
-      Boolean(user && search === user.uid)
+      []
     );
 
     return () => {
@@ -172,6 +178,7 @@ function ProfileSection() {
           : null
       }
     >
+      <SavedNotice savedCount={savedCount} />
       {!userBasicInfo && <LoadingHeart />}
       {userBasicInfo && (
       <Container className="flex-1 w-full">
@@ -355,64 +362,66 @@ function ProfileSection() {
                     </Dropdown>
                   )}
               </Container>
-              {userBasicInfo.displayName &&
-                search &&
-                (user ? search !== user.uid : true) &&
-                !isBlocked && (
-                  <Container className="flex-col w-full gap-2">
-                    <label htmlFor="profile-question">Ask a question</label>
-                    <TextArea
-                      className="w-full py-2 px-4 rounded"
-                      id="profile-question"
-                      minRows={2}
-                      onChange={(event) => {
-                        const userInteractionIssues = userSignUpProgress(user);
-                        if (userInteractionIssues) {
-                          if (userInteractionIssues === "NSI")
-                            setStarterModal(true);
-                          return;
-                        }
-                        if (event.target.value.length > 500)
-                          return message.error(
-                            "Question has a maximum of 500 characters"
-                          );
-                        setQuestionString(event.target.value);
-                      }}
-                      placeholder="Ask something"
-                      value={questionString}
-                    />
-                    <Button
-                      onClick={async () => {
-                        const userInteractionIssues = userSignUpProgress(user);
-                        if (userInteractionIssues) {
-                          if (userInteractionIssues === "NSI")
-                            setStarterModal(true);
-                          return;
-                        }
-                        if (!user) return;
-                        if (!isUserKarmaSufficient(currentUserBasicInfo))
-                          return message.error(
-                            "Your karma is too low to interact with this"
-                          );
-                        if (!questionString.trim()) return;
-                        const nextQuestion = questionString.trim();
-                        if (isMounted()) setQuestionString("");
-                        await askQuestion(
-                          search,
-                          nextQuestion,
-                          user,
-                          setQuestions
-                        );
-                      }}
-                      size="large"
-                      type="primary"
-                    >
-                      Ask
-                    </Button>
-                  </Container>
-                )}
             </Container>
           )}
+          {userBasicInfo.displayName &&
+            search &&
+            (user ? search !== user.uid : true) &&
+            !isBlocked && (
+              <Container className="flex-col bg-surface rounded-lg p-4 gap-2">
+                <label htmlFor="profile-question">Ask a question</label>
+                <TextArea
+                  className="w-full py-2 px-4 rounded"
+                  id="profile-question"
+                  minRows={2}
+                  onChange={(event) => {
+                    const userInteractionIssues = userSignUpProgress(user);
+                    if (userInteractionIssues) {
+                      if (userInteractionIssues === "NSI")
+                        setStarterModal(true);
+                      return;
+                    }
+                    if (event.target.value.length > 500)
+                      return message.error(
+                        "Question has a maximum of 500 characters"
+                      );
+                    setQuestionString(event.target.value);
+                  }}
+                  placeholder={questionPlaceholder}
+                  value={questionString}
+                />
+                <Button
+                  onClick={async () => {
+                    const userInteractionIssues = userSignUpProgress(user);
+                    if (userInteractionIssues) {
+                      if (userInteractionIssues === "NSI")
+                        setStarterModal(true);
+                      return;
+                    }
+                    if (!user) return;
+                    if (!isUserKarmaSufficient(currentUserBasicInfo))
+                      return message.error(
+                        "Your karma is too low to interact with this"
+                      );
+                    if (!questionString.trim()) return;
+                    const nextQuestion = questionString.trim();
+                    if (isMounted()) setQuestionString("");
+                    await askQuestion(
+                      search,
+                      nextQuestion,
+                      user,
+                      setQuestions,
+                      anonymous
+                    );
+                    if (isMounted()) setActivitySection("questions");
+                  }}
+                  size="large"
+                  type="primary"
+                >
+                  Ask
+                </Button>
+              </Container>
+            )}
 
           <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
           {user && search === user.uid && (
@@ -426,6 +435,7 @@ function ProfileSection() {
                       default_profile_section: event.target.value,
                     }));
                   await updateDefaultProfileSection(event.target.value, user.uid);
+                  if (isMounted()) setSavedCount((count) => count + 1);
                 }}
                 value={readProfileSection(userInfo.default_profile_section)}
               >
@@ -561,8 +571,7 @@ function ProfileSection() {
                       search,
                       setCanLoadMoreQuestions,
                       setQuestions,
-                      questions,
-                      Boolean(user && search === user.uid)
+                      questions
                     )
                   }
                   size="large"

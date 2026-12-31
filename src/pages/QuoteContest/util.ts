@@ -21,7 +21,11 @@ import utc from "dayjs/plugin/utc";
 import { message } from "../../antdMessage";
 
 import { trackEvent } from "../../analytics";
-import { appendUniqueById, getEndAtValueTimestamp } from "../../util";
+import {
+  appendUniqueById,
+  getEndAtValueTimestamp,
+  selectPlaceholder,
+} from "../../util";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Quote } from "../../types";
@@ -248,4 +252,15 @@ export const saveQuote = async (
   } else {
     message.error("You can only create one quote per month");
   }
+};
+
+export const selectQuotePlaceholder = () => {
+  const quotePlaceholdersArray = [
+    "Change someone's day",
+    "Write a line someone needs to hear",
+    "Share a little hope",
+    "What words would help a stranger?",
+  ];
+
+  return selectPlaceholder(quotePlaceholdersArray);
 };
