@@ -21,20 +21,23 @@ function CountAction({
   onClick,
   to,
 }: CountActionProps) {
-  const content = (
-    <>
-      <FontAwesomeIcon
-        className={active ? "text-danger" : "text-muted"}
-        icon={icon}
-      />
-      {Math.max(count || 0, 0)}
-    </>
+  const iconNode = (
+    <FontAwesomeIcon
+      className={active ? "text-danger" : "text-muted"}
+      icon={icon}
+    />
   );
+  const countNode = Math.max(count || 0, 0);
 
   if (to)
     return (
-      <Link aria-label={ariaLabel} className="inline-flex items-center" to={to}>
-        {content}
+      <Link
+        aria-label={ariaLabel}
+        className="inline-flex items-center gap-2"
+        to={to}
+      >
+        {iconNode}
+        {countNode}
       </Link>
     );
 
@@ -45,7 +48,8 @@ function CountAction({
       onClick={onClick}
       type="text"
     >
-      {content}
+      {iconNode}
+      {countNode}
     </Button>
   );
 }
