@@ -10,6 +10,7 @@ import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
 import NewVentComponent from "../../components/NewVent";
 import Page from "../../components/containers/Page";
+import RotatingQuote from "../../components/RotatingQuote";
 import SubscribeColumn from "../../components/SubscribeColumn";
 import Vent from "../../components/Vent";
 
@@ -84,6 +85,8 @@ function VentsPage() {
               }}
             />
           </Container>
+
+          <RotatingQuote />
 
           {!vents && <LoadingHeart />}
           {vents && (
