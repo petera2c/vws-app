@@ -28,7 +28,6 @@ import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
 import SubscribeColumn from "../../components/SubscribeColumn";
-import UniqueShareLink from "../../components/views/UniqueShareLink";
 import Vent from "../../components/Vent";
 
 import { UserContext } from "../../context";
@@ -507,7 +506,6 @@ function ProfileSection() {
               </Container>
             </Container>
           )}
-          {user && search === user.uid && <UniqueShareLink user={user} />}
           {!wantsAsk && askForm}
 
           <h2 className="!text-primary font-bold text-[26px]">Activity</h2>
@@ -679,7 +677,7 @@ function ProfileSection() {
           )}
         </Container>
 
-        <SubscribeColumn uniqueShareLink={false} />
+        <SubscribeColumn />
       </Container>
       )}
       {starterModal && (
