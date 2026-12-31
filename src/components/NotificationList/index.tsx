@@ -6,8 +6,24 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import Container from "../containers/Container";
 import EmptyState from "../EmptyState";
 import LoadingHeart from "../views/loaders/Heart";
+import { profileHref, readSearchParam } from "../../util";
 
 dayjs.extend(relativeTime);
+
+const notificationHref = (link?: string, message?: string) => {
+  if (
+    message !== "Someone asked you a question!" &&
+    message !== "Someone answered your question!"
+  )
+    return link;
+  if (!link) return link;
+  const queryStart = link.indexOf("?");
+  let query = "";
+  if (queryStart >= 0) query = link.slice(queryStart);
+  const userID = readSearchParam(query, "id");
+  if (!userID) return link;
+  return profileHref(userID) + "&section=questions";
+};
 
 function NotificationList({
   notifications,
@@ -26,7 +42,7 @@ function NotificationList({
           <Link
             className="flex-col border-b border-line [&.active]:border-accent text-secondary fill-secondary p-4"
             key={index}
-            to={notification.link}
+            to={notificationHref(notification.link, notification.message)}
           >
             <p>{notification.message}</p>
             <p className="text-secondary fill-secondary !text-inherit">

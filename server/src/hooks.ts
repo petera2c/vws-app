@@ -599,7 +599,9 @@ export const onQuestionCreated = async (questionID: string, question: DocData) =
     question.profileUserID !== question.userID
   )
     await createNotification(
-      "/profile?" + question.profileUserID,
+      "/profile?id=" +
+        encodeURIComponent(question.profileUserID) +
+        "&section=questions",
       "Someone asked you a question!",
       question.profileUserID
     );
@@ -623,7 +625,9 @@ export const onQuestionUpdated = async (
     typeof after.profileUserID === "string"
   )
     await createNotification(
-      "/profile?" + after.profileUserID,
+      "/profile?id=" +
+        encodeURIComponent(after.profileUserID) +
+        "&section=questions",
       "Someone answered your question!",
       after.userID
     );

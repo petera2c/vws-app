@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
@@ -50,6 +50,7 @@ import {
   getUserBasicInfo,
   hasUserBlockedUser,
   isUserKarmaSufficient,
+  profileHref,
   readSearchParam,
   useIsMounted,
   userSignUpProgress,
@@ -72,6 +73,21 @@ const readProfileSection = (value: unknown) => {
   return "posts";
 };
 
+const readProfileSectionFromSearch = (search: string) => {
+  if (!search) return "";
+  const raw = search.charAt(0) === "?" ? search.slice(1) : search;
+  const section = new URLSearchParams(raw).get("section");
+  if (section === "comments" || section === "questions" || section === "posts")
+    return section;
+  return "";
+};
+
+const profileSectionHref = (search: string, section: string) => {
+  const userID = readSearchParam(search, "id");
+  if (userID) return profileHref(userID) + "&section=" + section;
+  return "/profile?section=" + section;
+};
+
 function ProfileSection() {
   const isMounted = useIsMounted();
   const { anonymous, user, userBasicInfo: currentUserBasicInfo } =
@@ -81,7 +97,11 @@ function ProfileSection() {
   const location = useLocation();
   let { search } = location;
 
-  const [activitySection, setActivitySection] = useState("posts");
+  const [activitySection, setActivitySection] = useState(() => {
+    const sectionFromSearch = readProfileSectionFromSearch(location.search);
+    if (sectionFromSearch) return sectionFromSearch;
+    return "posts";
+  });
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
   const [canLoadMoreQuestions, setCanLoadMoreQuestions] = useState(false);
   const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
@@ -125,6 +145,9 @@ function ProfileSection() {
     setQuestionString("");
     setIsBlocked(false);
 
+    const sectionFromSearch = readProfileSectionFromSearch(location.search);
+    if (sectionFromSearch) setActivitySection(sectionFromSearch);
+
     if (search) {
       isUserOnlineSubscribe = getIsUserOnline((isUserOnline) => {
         if (isMounted()) setIsUserOnline(isUserOnline);
@@ -135,7 +158,14 @@ function ProfileSection() {
       getUser((userInfo) => {
         if (isMounted()) {
           setUserInfo(userInfo);
-          setActivitySection(readProfileSection(userInfo.default_profile_section));
+          const sectionFromSearch = readProfileSectionFromSearch(
+            window.location.search
+          );
+          if (sectionFromSearch) setActivitySection(sectionFromSearch);
+          else
+            setActivitySection(
+              readProfileSection(userInfo.default_profile_section)
+            );
         }
 
         if (user) getIsFollowing(isMounted, setIsFollowing, user.uid, search);
@@ -166,6 +196,22 @@ function ProfileSection() {
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
     };
   }, [isMounted, navigate, search, user]);
+
+  useEffect(() => {
+    const sectionFromSearch = readProfileSectionFromSearch(location.search);
+    if (sectionFromSearch) setActivitySection(sectionFromSearch);
+  }, [location.search]);
+
+  const showActivitySection = useCallback(
+    (section: string) => {
+      const nextSection = readProfileSection(section);
+      setActivitySection(nextSection);
+      navigate(profileSectionHref(location.search, nextSection), {
+        replace: true,
+      });
+    },
+    [location.search, navigate]
+  );
 
   return (
     <Page
@@ -413,7 +459,7 @@ function ProfileSection() {
                       setQuestions,
                       anonymous
                     );
-                    if (isMounted()) setActivitySection("questions");
+                    if (isMounted()) showActivitySection("questions");
                   }}
                   size="large"
                   type="primary"
@@ -453,7 +499,7 @@ function ProfileSection() {
                 { key: "comments", label: "Comments" },
                 { key: "questions", label: "Questions" },
               ]}
-              onChange={setActivitySection}
+              onChange={showActivitySection}
             />
           </Container>
           {activitySection === "posts" && vents && (
