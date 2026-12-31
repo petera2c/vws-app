@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Button, Form, Input, Typography, message } from "antd";
+import { Button, Form, Input, Typography } from "antd";
+import { message } from "../../../antdMessage";
 
 import Container from "../../../components/containers/Container";
 import Page from "../../../components/containers/Page";

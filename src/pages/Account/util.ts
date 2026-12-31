@@ -30,12 +30,13 @@ import {
 
 import { db, db2 } from "../../config/db_init";
 
-import { message } from "antd";
+import { message } from "../../antdMessage";
 import { trackEvent } from "../../analytics";
 
 import {
   displayNameErrors,
   getAgeFromBirthDate,
+  appendUniqueById,
   getEndAtValueTimestamp,
   readErrorMessage,
 } from "../../util";
@@ -152,7 +153,7 @@ export const getUsersComments = async (
   isMounted: IsMounted,
   search: string,
   setCanLoadMoreComments: Dispatch<SetStateAction<boolean>>,
-  setComments: Dispatch<SetStateAction<Comment[]>>,
+  setComments: Dispatch<SetStateAction<Comment[] | undefined>>,
   comments?: Comment[]
 ) => {
   let startAt = getEndAtValueTimestamp(comments);
@@ -178,22 +179,26 @@ export const getUsersComments = async (
 
     if (newComments.length < 10) setCanLoadMoreComments(false);
     else setCanLoadMoreComments(true);
-    if (comments) {
+    if (comments && comments.length > 0) {
       return setComments((oldComments) => {
-        if (oldComments) return [...oldComments, ...newComments];
+        if (oldComments && oldComments.length > 0)
+          return appendUniqueById(oldComments, newComments);
         else return newComments;
       });
     } else {
       return setComments(newComments);
     }
-  } else return setCanLoadMoreComments(false);
+  } else {
+    setCanLoadMoreComments(false);
+    if (!comments || comments.length === 0) setComments([]);
+  }
 };
 
 export const getUsersQuestions = async (
   isMounted: IsMounted,
   search: string,
   setCanLoadMoreQuestions: Dispatch<SetStateAction<boolean>>,
-  setQuestions: Dispatch<SetStateAction<Question[]>>,
+  setQuestions: Dispatch<SetStateAction<Question[] | undefined>>,
   questions?: Question[],
   includeUnanswered?: boolean
 ) => {
@@ -235,22 +240,26 @@ export const getUsersQuestions = async (
 
     if (newQuestions.length < 10) setCanLoadMoreQuestions(false);
     else setCanLoadMoreQuestions(true);
-    if (questions) {
+    if (questions && questions.length > 0) {
       return setQuestions((oldQuestions) => {
-        if (oldQuestions) return [...oldQuestions, ...newQuestions];
+        if (oldQuestions && oldQuestions.length > 0)
+          return appendUniqueById(oldQuestions, newQuestions);
         else return newQuestions;
       });
     } else {
       return setQuestions(newQuestions);
     }
-  } else return setCanLoadMoreQuestions(false);
+  } else {
+    setCanLoadMoreQuestions(false);
+    if (!questions || questions.length === 0) setQuestions([]);
+  }
 };
 
 export const getUsersVents = async (
   isMounted: IsMounted,
   search: string,
   setCanLoadMoreVents: Dispatch<SetStateAction<boolean>>,
-  setVents: Dispatch<SetStateAction<Vent[]>>,
+  setVents: Dispatch<SetStateAction<Vent[] | undefined>>,
   vents?: Vent[]
 ) => {
   let startAt = getEndAtValueTimestamp(vents);
@@ -276,15 +285,19 @@ export const getUsersVents = async (
 
     if (newVents.length < 10) setCanLoadMoreVents(false);
     else setCanLoadMoreVents(true);
-    if (vents) {
+    if (vents && vents.length > 0) {
       return setVents((oldVents) => {
-        if (oldVents) return [...oldVents, ...newVents];
+        if (oldVents && oldVents.length > 0)
+          return appendUniqueById(oldVents, newVents);
         else return newVents;
       });
     } else {
       return setVents(newVents);
     }
-  } else return setCanLoadMoreVents(false);
+  } else {
+    setCanLoadMoreVents(false);
+    if (!vents || vents.length === 0) setVents([]);
+  }
 };
 
 export const updateDefaultProfileSection = async (

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { App, ConfigProvider, theme as antdTheme } from "antd";
 
+import { setAppMessage, setAppModal } from "../../antdMessage";
 import { ThemeContext } from "../../context";
 import {
   applyTheme,
@@ -11,6 +12,17 @@ import {
   setThemePreference,
   type ThemePreference,
 } from "../../theme";
+
+function AppMessageBridge(): null {
+  const { message, modal } = App.useApp();
+
+  useEffect(() => {
+    setAppMessage(message);
+    setAppModal(modal);
+  }, [message, modal]);
+
+  return null;
+}
 
 function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
@@ -79,7 +91,10 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
           token,
         }}
       >
-        <App component={false}>{children}</App>
+        <App component={false}>
+          <AppMessageBridge />
+          {children}
+        </App>
       </ConfigProvider>
     </ThemeContext.Provider>
   );

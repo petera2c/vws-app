@@ -5,21 +5,23 @@ import relativeTime from "dayjs/plugin/relativeTime";
 
 import Container from "../containers/Container";
 import EmptyState from "../EmptyState";
+import LoadingHeart from "../views/loaders/Heart";
 
 dayjs.extend(relativeTime);
 
 function NotificationList({
   notifications,
 }: {
-  notifications: {
+  notifications?: {
     link?: string;
     message?: string;
     server_timestamp?: number;
   }[];
 }) {
   return (
-    <Container className="flex-col w-full">
-      {notifications.map((notification, index) => {
+    <Container className="flex-col flex-1 w-full">
+      {!notifications && <LoadingHeart />}
+      {notifications && notifications.map((notification, index) => {
         return (
           <Link
             className="flex-col border-b border-line [&.active]:border-accent text-secondary fill-secondary p-4"
@@ -33,7 +35,7 @@ function NotificationList({
           </Link>
         );
       })}
-      {((notifications && notifications.length === 0) || !notifications) && (
+      {notifications && notifications.length === 0 && (
         <EmptyState>There are no notifications to show!</EmptyState>
       )}
     </Container>

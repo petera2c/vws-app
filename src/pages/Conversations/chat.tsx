@@ -6,6 +6,7 @@ import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import MakeAvatar from "../../components/views/MakeAvatar";
 import Message from "./message";
@@ -79,7 +80,7 @@ function Chat({
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>();
   const [messageString, setMessageString] = useState("");
   const [showPartnerIsTyping, setShowPartnerIsTyping] = useState(false);
 
@@ -90,6 +91,7 @@ function Chat({
     setIsMobileOrTablet(getIsMobileOrTablet());
     setCanLoadMore(false);
     setShowPartnerIsTyping(false);
+    setMessages(undefined);
 
     if (
       activeConversation &&
@@ -213,12 +215,13 @@ function Chat({
             "flex-col flex-1 overflow-auto gap-2 " + (canLoadMore ? "" : "pt-2")
           }
         >
-          {messages.length === 0 && (
+          {!messages && <LoadingHeart />}
+          {messages && messages.length === 0 && (
             <EmptyState>
               The conversation has been started but no messages have been sent!
             </EmptyState>
           )}
-          {canLoadMore && messages.length > 0 && (
+          {canLoadMore && messages && messages.length > 0 && (
             <Button
               className="mb-2"
               onClick={() =>
@@ -236,7 +239,7 @@ function Chat({
               Load More Messages
             </Button>
           )}
-          {messages.map((message, index) => {
+          {messages && messages.map((message, index) => {
             let shouldShowDisplayName = false;
 
             if (activeChatUserBasicInfos && activeChatUserBasicInfos.length > 1)

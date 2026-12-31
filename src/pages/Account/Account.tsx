@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 import TextArea from "react-textarea-autosize";
-import { Button, message } from "antd";
+import { Button } from "antd";
+import { message } from "../../antdMessage";
 import DatePicker from "./DatePicker";
 
 import { faEye } from "@fortawesome/free-solid-svg-icons";
@@ -9,6 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
 import DeleteAccountModal from "../../components/modals/DeleteAccount";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import SubscribeColumn from "../../components/SubscribeColumn";
 
@@ -37,7 +39,7 @@ function AccountSection() {
   );
   const [newPassword, setNewPassword] = useState("");
   const [pronouns, setPronouns] = useState("");
-  const [userInfo, setUserInfo] = useState<UserBasicInfo>({});
+  const [userInfo, setUserInfo] = useState<UserBasicInfo>();
 
   const setAccountInfo = (userInfo: UserBasicInfo) => {
     if (userInfo.bio) setBio(userInfo.bio);
@@ -49,14 +51,17 @@ function AccountSection() {
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
 
+    setUserInfo(undefined);
     getUser((userInfo) => {
       if (isMounted()) setAccountInfo(userInfo);
-      if (userInfo && isMounted()) setUserInfo(userInfo);
+      if (isMounted()) setUserInfo(userInfo);
     }, user?.uid);
   }, [isMounted, user]);
 
   return (
     <Page className="p-4">
+      {!userInfo && <LoadingHeart />}
+      {userInfo && (
       <Container>
         <Container className="flex-1 flex-col gap-4">
           <form
@@ -301,6 +306,7 @@ function AccountSection() {
         </Container>
         <SubscribeColumn />
       </Container>
+      )}
       {deleteAccountModal && (
         <DeleteAccountModal
           close={() => setDeleteAccountModal(false)}

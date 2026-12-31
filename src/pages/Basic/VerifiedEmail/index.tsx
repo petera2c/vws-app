@@ -44,11 +44,11 @@ function VerifiedEmail() {
 
   return (
     <Page className="flex-col bg-page p-4" description="" title="Email Verified">
-      <Space align="center" className="py-8" direction="vertical">
+      <Space align="center" className="py-8" orientation="vertical">
         <Space
           align="center"
           className="relative w-full min-w-0 max-w-[1000px] bg-surface p-4 min-[940px]:p-8 min-[940px]:min-w-[280px] rounded-lg"
-          direction="vertical"
+          orientation="vertical"
           size="small"
         >
           <Result

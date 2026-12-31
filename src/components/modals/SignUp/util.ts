@@ -7,7 +7,7 @@ import { doc, setDoc } from "../../../db/firestore";
 import { apiPost } from "../../../config/api";
 import { db } from "../../../config/db_init";
 import dayjs from "dayjs";
-import { message } from "antd";
+import { message } from "../../../antdMessage";
 import Cookies from "universal-cookie";
 
 import { trackEvent } from "../../../analytics";

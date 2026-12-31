@@ -8,7 +8,8 @@ import {
   useStripe,
   useElements,
 } from "@stripe/react-stripe-js";
-import { Button, message } from "antd";
+import { Button } from "antd";
+import { message } from "../../antdMessage";
 import axios from "axios";
 
 import { ThemeContext, UserContext } from "../../context";

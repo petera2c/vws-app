@@ -16,7 +16,7 @@ import {
   ref,
 } from "../../db/database";
 import { db, db2 } from "../../config/db_init";
-import { getEndAtValueTimestamp } from "../../util";
+import { appendUniqueById, getEndAtValueTimestamp } from "../../util";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Vent } from "../../types";
@@ -25,7 +25,7 @@ import type { DocumentSnapshot } from "../../db/firestore";
 export const getVents = async (
   isMounted: IsMounted,
   setCanLoadMore: Dispatch<SetStateAction<boolean>>,
-  setVents: Dispatch<SetStateAction<Vent[]>>,
+  setVents: Dispatch<SetStateAction<Vent[] | undefined>>,
   user: User | undefined,
   vents: Vent[] | undefined,
   whatPage: string
@@ -75,9 +75,10 @@ export const getVents = async (
     }));
 
     if (newVents.length < 9) setCanLoadMore(false);
-    if (vents) {
+    if (vents && vents.length > 0) {
       return setVents((oldVents) => {
-        if (oldVents) return [...oldVents, ...newVents];
+        if (oldVents && oldVents.length > 0)
+          return appendUniqueById(oldVents, newVents);
         else return newVents;
       });
     } else {
@@ -106,16 +107,20 @@ export const getVents = async (
     if (isMounted()) {
       if (newVents.length < 10) setCanLoadMore(false);
 
-      if (vents) {
+      if (vents && vents.length > 0) {
         return setVents((oldVents) => {
-          if (oldVents) return [...oldVents, ...newVents];
+          if (oldVents && oldVents.length > 0)
+            return appendUniqueById(oldVents, newVents);
           else return newVents;
         });
       } else {
         return setVents(newVents);
       }
     }
-  } else return setCanLoadMore(false);
+  } else {
+    setCanLoadMore(false);
+    if (!vents || vents.length === 0) setVents([]);
+  }
 };
 
 export const getWhatPage = (pathname: string) => {
@@ -149,14 +154,15 @@ export const newVentListener = (
           querySnapshot.docChanges()[0]?.type === "removed"
         ) {
           if (isMounted())
-            setWaitingVents((vents) => [
-              ...vents,
-              {
-                doc: querySnapshot.docs[0],
-                id: querySnapshot.docs[0].id,
-                ...querySnapshot.docs[0].data(),
-              },
-            ]);
+            setWaitingVents((vents) =>
+              appendUniqueById(vents, [
+                {
+                  doc: querySnapshot.docs[0],
+                  id: querySnapshot.docs[0].id,
+                  ...querySnapshot.docs[0].data(),
+                },
+              ])
+            );
         }
       }
     }

@@ -31,7 +31,7 @@ export default SubscribeColumn;
 /*{user && !uniqueShareLink && (
   <Space
     className="w-full items-center justify-center bg-surface p-4 rounded-lg"
-    direction="vertical"
+    orientation="vertical"
   >
     <h4 className="text-center">Become a Subscriber</h4>
     <p className="text-center">

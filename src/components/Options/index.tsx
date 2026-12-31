@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Button, Dropdown, Modal } from "antd";
+import { Button, Dropdown } from "antd";
+import { modal } from "../../antdMessage";
 
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -47,7 +48,7 @@ function OptionsComponent({
       danger: true,
       label: "Delete",
       onClick: () => {
-        Modal.confirm({
+        modal.confirm({
           title: "Delete",
           content: "Are you sure you would like to delete this?",
           centered: true,
@@ -79,7 +80,7 @@ function OptionsComponent({
       onClick: () => {
         if (canUserInteractFunction) return canUserInteractFunction();
 
-        Modal.confirm({
+        modal.confirm({
           title: "Block User",
           content:
             "Blocking this user will remove you from all conversations with this user and you will no longer see any of their content. Are you sure you would like to block this user?",

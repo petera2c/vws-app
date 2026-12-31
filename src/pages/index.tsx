@@ -224,7 +224,7 @@ function RoutesComp() {
           {user?.banned ? (
             <Suspense
               fallback={
-                <Container className="flex-1 justify-center bg-page">
+                <Container className="flex-1 items-center justify-center bg-page">
                   <LoadingHeart />
                 </Container>
               }
@@ -240,14 +240,14 @@ function RoutesComp() {
               {!isMobileOrTablet && <Sidebar />}
 
               {loading && (
-                <Container className="flex-1 justify-center bg-page">
+                <Container className="flex-1 items-center justify-center bg-page">
                   <LoadingHeart />
                 </Container>
               )}
               {!loading && (
                 <Suspense
                   fallback={
-                    <Container className="flex-1 justify-center bg-page">
+                    <Container className="flex-1 items-center justify-center bg-page">
                       <LoadingHeart />
                     </Container>
                   }

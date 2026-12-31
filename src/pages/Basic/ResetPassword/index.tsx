@@ -1,6 +1,7 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Form, Input, Space, message } from "antd";
+import { Button, Form, Input, Space } from "antd";
+import { message } from "../../../antdMessage";
 
 import Page from "../../../components/containers/Page";
 
@@ -20,11 +21,11 @@ function ResetPassword() {
 
   return (
     <Page className="flex-col bg-page p-4" description="" title="Reset Password">
-      <Space align="center" className="py-8" direction="vertical">
+      <Space align="center" className="py-8" orientation="vertical">
         <Space
           align="center"
           className="relative w-full min-w-0 max-w-[1000px] bg-surface p-4 min-[940px]:p-8 min-[940px]:min-w-[280px] rounded-lg"
-          direction="vertical"
+          orientation="vertical"
           size="small"
         >
           <h1 className="text-center">Reset Password</h1>

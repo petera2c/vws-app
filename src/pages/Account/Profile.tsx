@@ -5,7 +5,8 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import InfiniteScroll from "react-infinite-scroll-component";
 import TextArea from "react-textarea-autosize";
-import { Button, Dropdown, Modal, Radio, Space, message } from "antd";
+import { Button, Dropdown, Radio, Space } from "antd";
+import { message, modal } from "../../antdMessage";
 
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faMeteor } from "@fortawesome/free-solid-svg-icons";
@@ -93,12 +94,12 @@ function ProfileSection() {
     displayName?: string;
     id?: string;
     server_timestamp?: number;
-  }>({});
+  }>();
   const [userInfo, setUserInfo] = useState<UserBasicInfo>({});
 
-  const [vents, setVents] = useState<VentType[]>([]);
-  const [comments, setComments] = useState<CommentType[]>([]);
-  const [questions, setQuestions] = useState<QuestionType[]>([]);
+  const [vents, setVents] = useState<VentType[]>();
+  const [comments, setComments] = useState<CommentType[]>();
+  const [questions, setQuestions] = useState<QuestionType[]>();
 
   search = readSearchParam(search, "id");
   if (!search && user) search = user.uid;
@@ -107,9 +108,10 @@ function ProfileSection() {
     let isUserOnlineSubscribe: ReturnType<typeof getIsUserOnline> | undefined;
     setIsMobileOrTablet(getIsMobileOrTablet());
 
-    setVents([]);
-    setComments([]);
-    setQuestions([]);
+    setUserBasicInfo(undefined);
+    setVents(undefined);
+    setComments(undefined);
+    setQuestions(undefined);
     setCanLoadMoreComments(false);
     setCanLoadMoreQuestions(false);
     setCanLoadMoreVents(false);
@@ -170,6 +172,8 @@ function ProfileSection() {
           : null
       }
     >
+      {!userBasicInfo && <LoadingHeart />}
+      {userBasicInfo && (
       <Container className="flex-1 w-full">
         <Container
           className="flex-col flex-1 gap-4"
@@ -326,7 +330,7 @@ function ProfileSection() {
                             key: "block",
                             label: "Block Person",
                             onClick: () => {
-                              Modal.confirm({
+                              modal.confirm({
                                 title: "Block User",
                                 content:
                                   "Blocking this user will remove you from all conversations with this user and you will no longer see any of their vents or comments. Are you sure you would like to block this user?",
@@ -440,7 +444,7 @@ function ProfileSection() {
               onChange={setActivitySection}
             />
           </Container>
-          {activitySection === "posts" && (
+          {activitySection === "posts" && vents && (
             <InfiniteScroll
               dataLength={vents.length}
               endMessage={
@@ -453,23 +457,20 @@ function ProfileSection() {
                 )
               }
               hasMore={canLoadMoreVents}
-              loader={
-                <Container className="w-full items-center justify-center">
-                  <LoadingHeart />
-                </Container>
-              }
-              next={() =>
+              loader={<LoadingHeart />}
+              next={() => {
+                if (!vents.length) return;
                 getUsersVents(
                   isMounted,
                   search,
                   setCanLoadMoreVents,
                   setVents,
                   vents
-                )
-              }
+                );
+              }}
               scrollableTarget="scrollable-div"
             >
-              <Space className="w-full" direction="vertical" size="middle">
+              <Space className="w-full" orientation="vertical" size="middle">
                 {vents &&
                   vents.map((vent, index) => (
                     <Vent
@@ -511,7 +512,7 @@ function ProfileSection() {
               {comments && comments.length === 0 && (
                 <EmptyState>No comments found.</EmptyState>
               )}
-              {canLoadMoreComments && comments.length > 0 && (
+              {canLoadMoreComments && comments && comments.length > 0 && (
                 <Button
                   block
                   className="mt-4"
@@ -535,7 +536,7 @@ function ProfileSection() {
           {activitySection === "questions" && (
             <Container className="w-full flex-col">
               {questions && questions.length > 0 && (
-                <Space className="w-full" direction="vertical" size="middle">
+                <Space className="w-full" orientation="vertical" size="middle">
                   {questions.map((question) => (
                     <Question
                       key={question.id}
@@ -548,7 +549,7 @@ function ProfileSection() {
               {questions && questions.length === 0 && (
                 <EmptyState>No questions found.</EmptyState>
               )}
-              {canLoadMoreQuestions && questions.length > 0 && (
+              {canLoadMoreQuestions && questions && questions.length > 0 && (
                 <Button
                   block
                   className="mt-4"
@@ -571,15 +572,15 @@ function ProfileSection() {
             </Container>
           )}
           {((!vents && activitySection === "posts") ||
-            (!comments && activitySection === "comments")) && (
-            <Container className="w-full items-center justify-center">
-              <LoadingHeart />
-            </Container>
+            (!comments && activitySection === "comments") ||
+            (!questions && activitySection === "questions")) && (
+            <LoadingHeart />
           )}
         </Container>
 
         <SubscribeColumn />
       </Container>
+      )}
       {starterModal && (
         <StarterModal
           activeModal={starterModal}

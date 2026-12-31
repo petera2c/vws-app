@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 
 import Container from "../../../components/containers/Container";
 import EmptyState from "../../../components/EmptyState";
+import LoadingHeart from "../../../components/views/loaders/Heart";
 import Page from "../../../components/containers/Page";
 
 import {
@@ -18,7 +19,7 @@ import { getQuotes } from "./util";
 function QuoteWinnersPage() {
   const isMounted = useIsMounted();
 
-  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>();
 
   useEffect(() => {
     getQuotes(isMounted, setQuotes);
@@ -31,8 +32,9 @@ function QuoteWinnersPage() {
         <p className="text-center">Some of our favourites</p>
       </Container>
 
-      <Container className="flex-col w-full gap-8">
-        {getQuoteRows(quotes).map((quoteRow) => (
+      <Container className="flex-col flex-1 w-full gap-8">
+        {!quotes && <LoadingHeart />}
+        {quotes && getQuoteRows(quotes).map((quoteRow) => (
           <Container
             className="w-full flex-col items-start gap-8 min-[940px]:flex-row"
             key={quoteRow[0].id}
@@ -42,7 +44,7 @@ function QuoteWinnersPage() {
             ))}
           </Container>
         ))}
-        {quotes.length === 0 && <EmptyState>No quotes yet.</EmptyState>}
+        {quotes && quotes.length === 0 && <EmptyState>No quotes yet.</EmptyState>}
       </Container>
     </Page>
   );

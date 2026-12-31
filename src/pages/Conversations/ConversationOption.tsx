@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { off } from "../../db/database";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { Button, Dropdown, message, Modal } from "antd";
+import { Button, Dropdown } from "antd";
+import { message, modal } from "../../antdMessage";
 
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -13,6 +15,7 @@ import { faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import KarmaBadge from "../../components/views/KarmaBadge";
 import MakeAvatar from "../../components/views/MakeAvatar";
 
@@ -47,7 +50,7 @@ function ConversationOption({
   isActive?: boolean;
   setActiveConversation: (value: Conversation | undefined) => void;
   setActiveChatUserBasicInfos: (value: UserBasicInfo[]) => void;
-  setConversations: (value: Conversation[]) => void;
+  setConversations: Dispatch<SetStateAction<Conversation[] | undefined>>;
   userID?: string;
 }) {
   const isMounted = useIsMounted();
@@ -110,7 +113,7 @@ function ConversationOption({
     userID,
   ]);
 
-  if (!conversation) return <div>loading</div>;
+  if (!conversation) return <LoadingHeart />;
 
   return (
     <Container
@@ -199,7 +202,7 @@ function ConversationOption({
               key: "block",
               label: "Block User",
               onClick: () => {
-                Modal.confirm({
+                modal.confirm({
                   title: "Block User",
                   content:
                     "Blocking this user will remove you from all conversations with this user and you will no longer see any of their vents or comments. Are you sure you would like to block this user?",
@@ -221,7 +224,7 @@ function ConversationOption({
               danger: true,
               label: "Leave Chat",
               onClick: () => {
-                Modal.confirm({
+                modal.confirm({
                   title: "Leave Chat",
                   content:
                     "Leaving this conversation will be permanent. Are you sure you would like to leave this chat?",

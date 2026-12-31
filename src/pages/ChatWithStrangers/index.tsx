@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Alert, Button, message } from "antd";
+import { Alert, Button } from "antd";
+import { message } from "../../antdMessage";
 
 import { faHandshakeAngle } from "@fortawesome/free-solid-svg-icons";
 import { faPersonWalkingArrowRight } from "@fortawesome/free-solid-svg-icons";

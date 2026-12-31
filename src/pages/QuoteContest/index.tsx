@@ -2,13 +2,15 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import TextArea from "react-textarea-autosize";
 import dayjs from "dayjs";
-import { Button, message } from "antd";
+import { Button } from "antd";
+import { message } from "../../antdMessage";
 
 import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import Options from "../../components/Options";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
@@ -54,7 +56,7 @@ function QuoteContestPage() {
   );
   const [myQuote, setMyQuote] = useState("");
   const [quoteID, setQuoteID] = useState<string>();
-  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>();
   const [starterModal, setStarterModal] = useState<boolean | string>();
 
   useEffect(() => {
@@ -97,7 +99,8 @@ function QuoteContestPage() {
                   </p>
                 </Container>
               </Container>
-              {quotes.map((quote, index) => {
+              {!quotes && <LoadingHeart />}
+              {quotes && quotes.map((quote, index) => {
                 return (
                   <Quote
                     isLast={index === quotes.length - 1}
@@ -112,7 +115,7 @@ function QuoteContestPage() {
                   />
                 );
               })}
-              {canLoadMoreQuotes && quotes.length > 0 && (
+              {canLoadMoreQuotes && quotes && quotes.length > 0 && (
                 <Button
                   onClick={() =>
                     getQuotes(
@@ -127,7 +130,7 @@ function QuoteContestPage() {
                   Load More Quotes
                 </Button>
               )}
-              {quotes.length === 0 && !canLoadMoreQuotes && (
+              {quotes && quotes.length === 0 && !canLoadMoreQuotes && (
                 <EmptyState>No quotes yet.</EmptyState>
               )}
             </Container>
@@ -222,7 +225,7 @@ function Quote({
   setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>;
   setMyQuote: Dispatch<SetStateAction<string>>;
   setQuoteID: Dispatch<SetStateAction<string | undefined>>;
-  setQuotes: Dispatch<SetStateAction<Quote[]>>;
+  setQuotes: Dispatch<SetStateAction<Quote[] | undefined>>;
   setStarterModal: Dispatch<SetStateAction<boolean | string | undefined>>;
   user?: User;
 }) {
@@ -268,6 +271,8 @@ function Quote({
         }));
     });
   }, [isMounted, quote1.id]);
+
+  if (user && isContentBlocked === undefined) return <LoadingHeart />;
 
   if (isContentBlocked) return <div />;
 

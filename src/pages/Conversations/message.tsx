@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Button, Dropdown, Modal } from "antd";
+import { Button, Dropdown } from "antd";
+import { modal } from "../../antdMessage";
 import dayjs from "dayjs";
 
 import Container from "../../components/containers/Container";
@@ -93,7 +94,7 @@ function Message({
                       danger: true,
                       label: "Delete Message",
                       onClick: () => {
-                        Modal.confirm({
+                        modal.confirm({
                           title: "Delete Message",
                           content:
                             "Are you sure you would like to delete this message?",

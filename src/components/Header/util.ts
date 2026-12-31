@@ -40,7 +40,7 @@ export const getNotifications = async (
   notifications: Notification[] | undefined,
   setCanShowLoadMore: Dispatch<SetStateAction<boolean>> | undefined,
   setNotificationCounter: Dispatch<SetStateAction<number>> | undefined,
-  setNotifications: Dispatch<SetStateAction<Notification[]>>,
+  setNotifications: Dispatch<SetStateAction<Notification[] | undefined>>,
   user: User
 ) => {
   let startAt = getEndAtValueTimestamp(notifications);
@@ -87,7 +87,7 @@ export const getNotifications = async (
 export const newNotificationsListener = (
   isMounted: IsMounted,
   setNotificationCounter: Dispatch<SetStateAction<number>> | undefined,
-  setNotifications: Dispatch<SetStateAction<Notification[]>>,
+  setNotifications: Dispatch<SetStateAction<Notification[] | undefined>>,
   user: User,
   first = true
 ) => {
@@ -119,7 +119,7 @@ export const newNotificationsListener = (
             ...snapshot.docs[0].data(),
             doc: snapshot.docs[0],
           },
-          ...oldNotifications,
+          ...(oldNotifications || []),
         ]);
 
         soundNotify();
@@ -176,9 +176,10 @@ export const howCompleteIsUserProfile = (
 };
 
 export const readNotifications = (
-  notifications: Notification[],
+  notifications: Notification[] | undefined,
   setNotificationCounter?: Dispatch<SetStateAction<number>>
 ) => {
+  if (!notifications) return;
   for (let index in notifications) {
     const notification = notifications[index];
     if (!notification.hasSeen) {

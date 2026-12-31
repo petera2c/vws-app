@@ -15,6 +15,7 @@ import {
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 
 dayjs.extend(relativeTime);
@@ -28,7 +29,7 @@ function RewardsPage() {
   );
   const [recentRewards, setRecentRewards] = useState<
     { karma_gained?: number; server_timestamp?: number; title?: string }[]
-  >([]);
+  >();
   const [userRewards, setUserRewards] = useState<{
     created_comment_supports_counter?: number;
     created_comments_counter?: number;
@@ -40,7 +41,7 @@ function RewardsPage() {
     received_comment_supports_counter?: number;
     received_quote_supports_counter?: number;
     received_vent_supports_counter?: number;
-  }>({});
+  }>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
@@ -53,8 +54,10 @@ function RewardsPage() {
 
   return (
     <Page className="p-4">
+      {(!userRewards || !recentRewards) && <LoadingHeart />}
+      {userRewards && recentRewards && (
       <Container className="w-full">
-        <Space className="w-full flex-col flex-1" direction="vertical" size="middle">
+        <Space className="w-full flex-col flex-1" orientation="vertical" size="middle">
           <Container className="w-full flex-col bg-surface p-4 min-[940px]:p-8 rounded-lg">
             <h1 className="text-center mb-8">Your Upcoming Rewards</h1>
             <Container
@@ -62,7 +65,7 @@ function RewardsPage() {
                 "gap-8 " + (isMobileOrTablet ? "flex-col" : "items-center")
               }
             >
-              <Space className="flex-1" direction="vertical" size="large">
+              <Space className="flex-1" orientation="vertical" size="large">
                 <CounterDisplay
                   counter={userRewards.created_vents_counter}
                   size="small"
@@ -82,7 +85,7 @@ function RewardsPage() {
                   title="Vent Supports Received"
                 />
               </Space>
-              <Space className="flex-1" direction="vertical" size="large">
+              <Space className="flex-1" orientation="vertical" size="large">
                 <CounterDisplay
                   counter={userRewards.created_comments_counter}
                   size="small"
@@ -102,7 +105,7 @@ function RewardsPage() {
                   title="Comment Supports Received"
                 />
               </Space>
-              <Space className="flex-1" direction="vertical" size="large">
+              <Space className="flex-1" orientation="vertical" size="large">
                 <CounterDisplay
                   counter={userRewards.created_quotes_counter}
                   size="small"
@@ -148,6 +151,7 @@ function RewardsPage() {
           </Container>
         </Space>
       </Container>
+      )}
     </Page>
   );
 }
@@ -164,7 +168,7 @@ function CounterDisplay({
   title: string;
 }) {
   return (
-    <Space className="w-full" direction="vertical">
+    <Space className="w-full" orientation="vertical">
       <Space align="center" className="w-full">
         <h4 className="shrink-0">
           {counter}/{getNextMilestone(counter, size)}

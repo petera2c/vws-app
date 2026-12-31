@@ -16,7 +16,7 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { db } from "../../config/db_init";
 
-import { message } from "antd";
+import { message } from "../../antdMessage";
 
 import { trackEvent } from "../../analytics";
 import { calculateKarma, userSignUpProgress } from "../../util";

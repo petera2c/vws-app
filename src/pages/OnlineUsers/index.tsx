@@ -51,19 +51,21 @@ function OnlineUsers() {
 
   return (
     <Page className="flex-col items-center bg-page gap-4 p-4">
-      <Container className="justify-center flex shrink-0 flex-wrap gap-4">
-        {onlineUsers.map(({ lastOnline, userID }, index) => {
-          return (
-            <UserComp
-              isUserOnline
-              key={index}
-              lastOnline={lastOnline}
-              showMessageUser
-              userID={userID}
-            />
-          );
-        })}
-      </Container>
+      {!isLoading && (
+        <Container className="justify-center flex shrink-0 flex-wrap gap-4">
+          {onlineUsers.map(({ lastOnline, userID }, index) => {
+            return (
+              <UserComp
+                isUserOnline
+                key={index}
+                lastOnline={lastOnline}
+                showMessageUser
+                userID={userID}
+              />
+            );
+          })}
+        </Container>
+      )}
       {isLoading && <LoadingHeart />}
       {!isLoading && onlineUsers.length === 0 && !canLoadMoreUsers && (
         <EmptyState>No one is online right now.</EmptyState>

@@ -13,6 +13,7 @@ import { faUserTie } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../../components/containers/Container";
+import LoadingHeart from "../../../components/views/loaders/Heart";
 import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 
@@ -53,6 +54,7 @@ function AvatarSection() {
 
   const [activeSection, setActiveSection] = useState(0);
   const [avatar, setAvatar] = useState<AvatarInfo>({});
+  const [avatarLoaded, setAvatarLoaded] = useState(false);
   const sectionsArray = [
     topArray,
     accessoriesArray,
@@ -66,14 +68,18 @@ function AvatarSection() {
   ];
 
   useEffect(() => {
+    setAvatarLoaded(false);
     getUserBasicInfo((userInfo) => {
-      if (userInfo && userInfo.avatar && isMounted())
-        setAvatar(userInfo.avatar);
+      if (!isMounted()) return;
+      if (userInfo && userInfo.avatar) setAvatar(userInfo.avatar);
+      setAvatarLoaded(true);
     }, user?.uid);
   }, [isMounted, setAvatar, user]);
 
   return (
     <Page className="p-4">
+      {!avatarLoaded && <LoadingHeart />}
+      {avatarLoaded && (
       <Container className="w-full flex-1">
         <Container className="flex-col flex-1">
           <Container className="overflow-hidden gap-4 flex-col min-[940px]:flex-row min-[940px]:max-h-[calc(70vh-80px)]">
@@ -189,6 +195,7 @@ function AvatarSection() {
         </Container>
         <SubscribeColumn />
       </Container>
+      )}
     </Page>
   );
 }

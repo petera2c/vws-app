@@ -10,14 +10,14 @@ import {
 
 import { db } from "../../../config/db_init";
 
-import { getEndAtValueTimestamp } from "../../../util";
+import { appendUniqueById, getEndAtValueTimestamp } from "../../../util";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Vent } from "../../../types";
 
 export const getTagVents = async (
   isMounted: IsMounted,
   setCanLoadMoreVents: Dispatch<SetStateAction<boolean>>,
-  setVents: Dispatch<SetStateAction<Vent[]>>,
+  setVents: Dispatch<SetStateAction<Vent[] | undefined>>,
   tagID: string,
   vents?: Vent[]
 ) => {
@@ -48,9 +48,10 @@ export const getTagVents = async (
   if (newVents.length < 10) setCanLoadMoreVents(false);
   else setCanLoadMoreVents(true);
 
-  if (vents)
+  if (vents && vents.length > 0)
     return setVents((oldVents) => {
-      if (oldVents) return [...oldVents, ...newVents];
+      if (oldVents && oldVents.length > 0)
+        return appendUniqueById(oldVents, newVents);
       else return newVents;
     });
   else return setVents(newVents);

@@ -4,11 +4,13 @@ import { Button } from "antd";
 
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import Page from "../../components/containers/Page";
 import UserComp from "../../components/User";
 
 import { UserContext } from "../../context";
 import { getIsMobileOrTablet } from "../../util";
+import type { UserBasicInfo } from "../../types";
 import { getUserInfo, getUserMatches, hasUserCompletedProfile } from "./util";
 
 function MakeFriendsPage() {
@@ -17,23 +19,33 @@ function MakeFriendsPage() {
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
-  const [matches, setMatches] = useState([]);
-  const [userInfo, setUserInfo] = useState({});
+  const [matches, setMatches] = useState<UserBasicInfo[]>();
+  const [userInfo, setUserInfo] = useState<UserBasicInfo>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
 
-    if (user)
+    if (user) {
+      setUserInfo(undefined);
+      setMatches(undefined);
       getUserInfo((newUserInfo) => {
         setUserInfo(newUserInfo);
         if (hasUserCompletedProfile(newUserInfo))
           getUserMatches(setMatches, user.uid);
+        else setMatches([]);
       }, user.uid);
-    else {
+    } else {
       setUserInfo({});
       setMatches([]);
     }
   }, [user]);
+
+  if (user && !userInfo)
+    return (
+      <Page className="bg-page items-center p-4">
+        <LoadingHeart />
+      </Page>
+    );
 
   return (
     <Page className="bg-page items-center p-4">
@@ -51,7 +63,7 @@ function MakeFriendsPage() {
         </Container>
       )}
 
-      {user && !hasUserCompletedProfile(userInfo) && (
+      {user && userInfo && !hasUserCompletedProfile(userInfo) && (
         <Container
           className={
             "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
@@ -81,9 +93,10 @@ function MakeFriendsPage() {
         </h4>
       </Container>
 
-      {user && hasUserCompletedProfile(userInfo) && (
-        <Container className="flex shrink-0 flex-wrap relative justify-center gap-4 mb-8 mt-4">
-          {matches.map((matchedUserInfo, index) => {
+      {user && userInfo && hasUserCompletedProfile(userInfo) && (
+        <Container className="flex-1 shrink-0 flex-wrap relative justify-center gap-4 mb-8 mt-4">
+          {!matches && <LoadingHeart />}
+          {matches && matches.map((matchedUserInfo, index) => {
             return (
               <UserComp
                 key={index}
@@ -92,7 +105,7 @@ function MakeFriendsPage() {
               />
             );
           })}
-          {matches.length === 0 && <EmptyState>No matches yet.</EmptyState>}
+          {matches && matches.length === 0 && <EmptyState>No matches yet.</EmptyState>}
         </Container>
       )}
       <Container className="flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg">

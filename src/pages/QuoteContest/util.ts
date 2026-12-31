@@ -18,10 +18,10 @@ import {
 import { db } from "../../config/db_init";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
-import { message } from "antd";
+import { message } from "../../antdMessage";
 
 import { trackEvent } from "../../analytics";
-import { getEndAtValueTimestamp } from "../../util";
+import { appendUniqueById, getEndAtValueTimestamp } from "../../util";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, Quote } from "../../types";
@@ -32,12 +32,13 @@ export const deleteQuote = async (
   quoteID: string,
   setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>,
   setQuoteID: Dispatch<SetStateAction<string | null>>,
-  setQuotes?: Dispatch<SetStateAction<Quote[]>>
+  setQuotes?: Dispatch<SetStateAction<Quote[] | undefined>>
 ) => {
   await deleteDoc(doc(db, "quotes", quoteID));
 
   if (setQuotes)
     setQuotes((quotes) => {
+      if (!quotes) return quotes;
       const quoteIndex = quotes.findIndex((comment) => comment.id === quoteID);
       if (quoteIndex === -1) return quotes;
       quotes.splice(quoteIndex, 1);
@@ -111,7 +112,7 @@ export const getQuotes = async (
   isMounted: IsMounted,
   quotes: Quote[] | undefined,
   setCanLoadMoreQuotes: Dispatch<SetStateAction<boolean>>,
-  setQuotes: Dispatch<SetStateAction<Quote[]>>
+  setQuotes: Dispatch<SetStateAction<Quote[] | undefined>>
 ) => {
   let startAt = getEndAtValueTimestamp(quotes);
   const thisMonthFormattedDate = dayjs().utcOffset(0).format("MM-YYYY");
@@ -143,15 +144,22 @@ export const getQuotes = async (
 
       if (newQuotes.length < 10) setCanLoadMoreQuotes(false);
       else setCanLoadMoreQuotes(true);
-      if (quotes) {
+      if (quotes && quotes.length > 0) {
         return setQuotes((oldQuotes) => {
-          if (oldQuotes) return [...oldQuotes, ...newQuotes];
+          if (oldQuotes && oldQuotes.length > 0)
+            return appendUniqueById(oldQuotes, newQuotes);
           else return newQuotes;
         });
       } else return setQuotes(newQuotes);
-    } else setCanLoadMoreQuotes(false);
+    } else {
+      setCanLoadMoreQuotes(false);
+      if (!quotes || quotes.length === 0) setQuotes([]);
+    }
   } catch {
-    if (isMounted()) setCanLoadMoreQuotes(false);
+    if (isMounted()) {
+      setCanLoadMoreQuotes(false);
+      if (!quotes || quotes.length === 0) setQuotes([]);
+    }
   }
 };
 
@@ -195,7 +203,7 @@ export const saveQuote = async (
   quoteID: string | null | undefined,
   setCanUserCreateQuote: Dispatch<SetStateAction<boolean>>,
   setMyQuote: Dispatch<SetStateAction<string>>,
-  setQuotes: Dispatch<SetStateAction<Quote[]>>,
+  setQuotes: Dispatch<SetStateAction<Quote[] | undefined>>,
   userID: string
 ) => {
   if (quote.length > 150)
@@ -207,6 +215,7 @@ export const saveQuote = async (
 
     if (isMounted()) {
       setQuotes((oldQuotes) => {
+        if (!oldQuotes) return oldQuotes;
         const quoteIndex = oldQuotes.findIndex((quote) => quote.id === quoteID);
         if (quoteIndex === -1) return oldQuotes;
         oldQuotes[quoteIndex].value = quote;
@@ -230,7 +239,7 @@ export const saveQuote = async (
     if (isMounted()) {
       setQuotes((oldQuotes) => [
         { id: newQuote.id, doc: newQuoteDoc, ...newQuoteDoc.data() },
-        ...oldQuotes,
+        ...(oldQuotes || []),
       ]);
       setCanUserCreateQuote(false);
       setMyQuote("");

@@ -15,7 +15,8 @@ import Vent from "../../components/Vent";
 
 import { UserContext } from "../../context";
 
-import { useIsMounted } from "../../util";
+import { appendUniqueById, useIsMounted } from "../../util";
+import type { Vent as VentType } from "../../types";
 import { getVents, getWhatPage, newVentListener } from "./util";
 
 const cookies = new Cookies();
@@ -27,7 +28,7 @@ function VentsPage() {
 
   const { user } = useContext(UserContext);
 
-  const [vents, setVents] = useState([]);
+  const [vents, setVents] = useState<VentType[]>();
   const [waitingVents, setWaitingVents] = useState([]);
   const { pathname, search } = location;
   const [canLoadMore, setCanLoadMore] = useState(true);
@@ -46,7 +47,7 @@ function VentsPage() {
     let newVentListenerUnsubscribe;
 
     setWaitingVents([]);
-    setVents([]);
+    setVents(undefined);
     setCanLoadMore(true);
 
     getVents(isMounted, setCanLoadMore, setVents, user, null, whatPage);
@@ -84,6 +85,7 @@ function VentsPage() {
             />
           </Container>
 
+          {!vents && <LoadingHeart />}
           {vents && (
             <InfiniteScroll
               dataLength={vents.length}
@@ -97,12 +99,9 @@ function VentsPage() {
                 )
               }
               hasMore={canLoadMore}
-              loader={
-                <Container className="w-full items-center justify-center">
-                  <LoadingHeart />
-                </Container>
-              }
-              next={() =>
+              loader={<LoadingHeart />}
+              next={() => {
+                if (!vents.length || !whatPage) return;
                 getVents(
                   isMounted,
                   setCanLoadMore,
@@ -110,17 +109,17 @@ function VentsPage() {
                   user,
                   vents,
                   whatPage
-                )
-              }
+                );
+              }}
               scrollableTarget="scrollable-div"
               style={{ overflow: "visible" }}
             >
-              <Space className="w-full" direction="vertical" size="middle">
+              <Space className="w-full" orientation="vertical" size="middle">
                 {waitingVents.length > 0 && (
                   <Button
                     className="w-full "
                     onClick={() => {
-                      setVents((vents) => [...waitingVents, ...vents]);
+                      setVents((vents) => appendUniqueById(waitingVents, vents));
                       setWaitingVents([]);
                     }}
                     shape="round"

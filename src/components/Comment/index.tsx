@@ -11,6 +11,7 @@ import { faHeart as faHeart2 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
+import LoadingHeart from "../views/loaders/Heart";
 import DisplayName from "../views/DisplayName";
 import KarmaBadge from "../views/KarmaBadge";
 import MakeAvatar from "../views/MakeAvatar";
@@ -50,7 +51,7 @@ type CommentProps = {
   comment2?: CommentType;
   commentID?: string;
   commentIndex?: number;
-  setComments?: Dispatch<SetStateAction<CommentType[]>>;
+  setComments?: Dispatch<SetStateAction<CommentType[] | undefined>>;
 };
 
 function Comment({
@@ -67,7 +68,7 @@ function Comment({
   const [commentString, setCommentString] = useState("");
   const [editingComment, setEditingComment] = useState(false);
   const [hasLiked, setHasLiked] = useState(false);
-  const [isContentBlocked, setIsContentBlocked] = useState(user ? true : false);
+  const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
   const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>({});
@@ -113,6 +114,8 @@ function Comment({
   useEffect(() => {
     return listenToComment(commentID, isMounted, setComment);
   }, [commentID, isMounted]);
+
+  if (user && isContentBlocked === undefined) return <LoadingHeart />;
 
   if (isContentBlocked) return <div />;
 

@@ -1,6 +1,6 @@
 import { getAuth, sendPasswordResetEmail } from "../../../auth";
 
-import { message } from "antd";
+import { message } from "../../../antdMessage";
 
 import { readErrorMessage } from "../../../util";
 

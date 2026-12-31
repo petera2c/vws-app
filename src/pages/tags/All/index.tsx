@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import Container from "../../../components/containers/Container";
 import EmptyState from "../../../components/EmptyState";
+import LoadingHeart from "../../../components/views/loaders/Heart";
 import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 
@@ -13,7 +14,7 @@ import { getTags } from "./util";
 function AllTags() {
   const isMounted = useIsMounted();
 
-  const [tags, setTags] = useState<VentTag[]>([]);
+  const [tags, setTags] = useState<VentTag[]>();
 
   useEffect(() => {
     getTags(isMounted, setTags);
@@ -21,7 +22,7 @@ function AllTags() {
 
   return (
     <Page className="p-4">
-      <Container>
+      <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 gap-4">
           <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
             <h1 className="text-center leading-none">All Tag Categories</h1>
@@ -29,11 +30,12 @@ function AllTags() {
               Click on a category to find problems just like yours
             </p>
           </Container>
-          <Container className="items-center justify-center flex shrink-0 flex-wrap gap-4">
-            {tags.map((tag) => (
+          <Container className="flex-1 items-center justify-center flex shrink-0 flex-wrap gap-4">
+            {!tags && <LoadingHeart />}
+            {tags && tags.map((tag) => (
               <Tag key={tag.id} tag={tag} />
             ))}
-            {tags.length === 0 && <EmptyState>No tags found.</EmptyState>}
+            {tags && tags.length === 0 && <EmptyState>No tags found.</EmptyState>}
           </Container>
         </Container>
         <SubscribeColumn />

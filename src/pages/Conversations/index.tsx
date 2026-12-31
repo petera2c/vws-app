@@ -6,6 +6,7 @@ import Chat from "./chat";
 import Container from "../../components/containers/Container";
 import ConversationOption from "./ConversationOption";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 import MobileIndex from "./MobileIndex";
 import Page from "../../components/containers/Page";
 import StarterModal from "../../components/modals/Starter";
@@ -36,7 +37,7 @@ function Conversations() {
     members?: string[];
   }>();
   const [canLoadMore, setCanLoadMore] = useState(false);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>();
   const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
@@ -75,7 +76,8 @@ function Conversations() {
     <Page className="bg-page overflow-hidden">
       <Container className="flex-1 w-full gap-4 overflow-hidden p-4">
         <Container className="relative min-w-[320px] w-[320px] max-w-[500px] flex-col overflow-auto bg-surface rounded-lg p-4">
-          {conversations.length === 0 && (
+          {!conversations && <LoadingHeart />}
+          {conversations && conversations.length === 0 && (
             <EmptyState
               action={
                 <Link to="/people-online">
@@ -88,6 +90,7 @@ function Conversations() {
           )}
 
           {user &&
+            conversations &&
             conversations.map((conversation) => {
               return (
                 <ConversationOption
@@ -105,12 +108,12 @@ function Conversations() {
                 />
               );
             })}
-          {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
+          {!userSignUpProgress(user, true) && canLoadMore && conversations && conversations.length > 0 && (
             <Button
               className="my-2"
               onClick={() => {
                 getConversations(
-                  conversations,
+                  conversations || [],
                   isMounted,
                   (newConversations) => {
                     if (isMounted()) {
@@ -179,7 +182,7 @@ function Conversations() {
                 activeConversation={activeConversation}
                 activeChatUserBasicInfos={activeChatUserBasicInfos}
                 isChatInConversationsArray={Boolean(
-                  conversations.find(
+                  conversations?.find(
                     (conversation) => conversation.id === activeConversation.id
                   )
                 )}

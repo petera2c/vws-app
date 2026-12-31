@@ -5,7 +5,7 @@ import type { UserBasicInfo, Vent } from "../../types";
 
 export const searchUsers = async (
   search: string,
-  setUsers: Dispatch<SetStateAction<UserBasicInfo[]>>
+  setUsers: Dispatch<SetStateAction<UserBasicInfo[] | undefined>>
 ) => {
   const queries = [search];
   const capitolizedSearch = search.charAt(0).toUpperCase() + search.slice(1);
@@ -41,7 +41,7 @@ export const searchUsers = async (
 
 export const searchVents = async (
   search: string,
-  setVents: Dispatch<SetStateAction<Vent[]>>
+  setVents: Dispatch<SetStateAction<Vent[] | undefined>>
 ) => {
   const snapshot = await getDocs(
     query(

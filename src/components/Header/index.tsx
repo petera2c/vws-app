@@ -2,7 +2,8 @@ import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
 import { sendEmailVerification } from "../../auth";
-import { Alert, Button, Dropdown, message } from "antd";
+import { Alert, Button, Dropdown } from "antd";
+import { message } from "../../antdMessage";
 
 import { faBell } from "@fortawesome/free-solid-svg-icons";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
@@ -40,7 +41,13 @@ function Header() {
   const { colorScheme } = useContext(ThemeContext);
 
   const [notificationCounter, setNotificationCounter] = useState(0);
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<
+    {
+      link?: string;
+      message?: string;
+      server_timestamp?: number;
+    }[]
+  >();
   const [showFeedbackContainer, setShowFeedbackContainer] = useState(false);
 
   const [ventSearchString, setVentSearchString] = useState(
@@ -202,7 +209,7 @@ function Header() {
                 <Dropdown
                   popupRender={() => (
                     <Container
-                      className="flex-col relative min-w-[320px] w-[320px] max-w-[500px] bg-surface shadow-[var(--shadow)] overflow-auto rounded-lg"
+                      className="flex-col relative min-w-[320px] w-[320px] max-w-[500px] min-h-[120px] bg-surface shadow-[var(--shadow)] overflow-auto rounded-lg"
                       style={{
                         maxHeight: "300px",
                       }}

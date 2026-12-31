@@ -2,7 +2,8 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import loadable from "@loadable/component";
 import TextArea from "react-textarea-autosize";
-import { Button, message, Space, Tooltip } from "antd";
+import { Button, Space, Tooltip } from "antd";
+import { message } from "../../antdMessage";
 
 import { faCircleQuestion } from "@fortawesome/free-solid-svg-icons";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -183,7 +184,7 @@ function NewVentComponent({
           typeof userVentTimeOut === "number" &&
           userVentTimeOut > 0 &&
           !ventID && (
-          <Space direction="vertical">
+          <Space orientation="vertical">
             <p className="text-center">
               To avoid spam, people can only post once every few hours. With
               more Karma Points you can post more often. Please come back in
@@ -234,7 +235,7 @@ function NewVentComponent({
           )}
         </Container>
         {!isMinified && (
-          <Space className="w-full" direction="vertical">
+          <Space className="w-full" orientation="vertical">
             <label className="font-normal" htmlFor="vent-title">
               Title
             </label>
@@ -267,7 +268,7 @@ function NewVentComponent({
           </Space>
         )}
         {!isMinified && (
-          <Space className="w-full" direction="vertical">
+          <Space className="w-full" orientation="vertical">
             <label className="font-normal" htmlFor="vent-tags">
               Tag this vent
             </label>

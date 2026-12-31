@@ -17,10 +17,16 @@ export const getUserMatches = async (
 ) => {
   const authorDoc = await getDoc(doc(db, "user_matches", userID));
 
-  if (!authorDoc.exists()) return;
+  if (!authorDoc.exists()) {
+    callback([]);
+    return;
+  }
 
   const matches = authorDoc.data()?.matches;
-  if (!Array.isArray(matches)) return;
+  if (!Array.isArray(matches) || matches.length === 0) {
+    callback([]);
+    return;
+  }
 
   let counter = 0;
   let userMatchesWithInfo: UserBasicInfo[] = [];

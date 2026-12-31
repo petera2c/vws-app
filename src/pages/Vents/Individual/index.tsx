@@ -83,7 +83,7 @@ function VentPage() {
         )}
         {ventFound !== false && ventID && (
           <Container
-            className="flex-col flex-1"
+            className="flex-col flex-1 w-full"
             style={{ maxWidth: isMobileOrTablet ? "" : "calc(100% - 316px)" }}
           >
             <Vent

@@ -6,7 +6,8 @@ import relativeTime from "dayjs/plugin/relativeTime";
 
 import { MentionsInput, Mention } from "react-mentions";
 import type { SuggestionDataItem } from "react-mentions";
-import { Button, Dropdown, message } from "antd";
+import { Button, Dropdown } from "antd";
+import { message } from "../../antdMessage";
 
 import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
 import { faClock, faHeart } from "@fortawesome/free-regular-svg-icons";
@@ -112,10 +113,10 @@ function Vent({
   const [activeSort, setActiveSort] = useState("First");
   const [author, setAuthor] = useState<UserBasicInfo>({});
   const [canLoadMoreComments, setCanLoadMoreComments] = useState(false);
-  const [comments, setComments] = useState<CommentType[]>([]);
+  const [comments, setComments] = useState<CommentType[]>();
   const [commentString, setCommentString] = useState("");
   const [hasLiked, setHasLiked] = useState(false);
-  const [isContentBlocked, setIsContentBlocked] = useState(user ? true : false);
+  const [isContentBlocked, setIsContentBlocked] = useState<boolean>();
   const [isUserOnline, setIsUserOnline] = useState<boolean | string>(false);
   const [starterModal, setStarterModal] = useState<StarterModalState>(false);
   const [vent, setVent] = useState<VentType | null | undefined>(ventInit);
@@ -246,10 +247,10 @@ function Vent({
 
   if ((!vent || (vent && !vent.server_timestamp)) && isOnSingleVentPage)
     return (
-      <Container className="w-full items-center justify-center">
-        <LoadingHeart />
-      </Container>
+      <LoadingHeart />
     );
+
+  if (user && isContentBlocked === undefined) return <LoadingHeart />;
 
   if (isContentBlocked) return <div />;
 
@@ -486,18 +487,15 @@ function Vent({
                 </Container>
               )}
               {vent.comment_counter === 0 &&
-                (!comments || (comments && comments.length === 0)) && (
+                comments &&
+                comments.length === 0 && (
                   <EmptyState>
                     There are no comments yet.
                   </EmptyState>
                 )}
             </Container>
           )}
-          {displayCommentField && !comments && (
-            <Container className="w-full items-center justify-center">
-              <LoadingHeart />
-            </Container>
-          )}
+          {displayCommentField && !comments && <LoadingHeart />}
 
           {!searchPreviewMode && displayCommentField && (
             <Container

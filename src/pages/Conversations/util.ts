@@ -27,7 +27,7 @@ import {
 } from "../../db/database";
 import { db, db2 } from "../../config/db_init";
 
-import { message } from "antd";
+import { message } from "../../antdMessage";
 
 import { trackEvent } from "../../analytics";
 import {
@@ -42,7 +42,7 @@ import type { ChatMessage, Conversation, IsMounted } from "../../types";
 export const conversationListener = (
   currentConversation: Conversation,
   isMounted: boolean | IsMounted,
-  setConversations: Dispatch<SetStateAction<Conversation[]>>
+  setConversations: Dispatch<SetStateAction<Conversation[] | undefined>>
 ) => {
   if (!currentConversation.id) return () => {};
   const unsubscribe = onSnapshot(
@@ -52,6 +52,7 @@ export const conversationListener = (
 
       if (isMounted)
         setConversations((oldConversations) => {
+          if (!oldConversations) return oldConversations;
           const indexOfUpdatedConversation = oldConversations.findIndex(
             (conversation) => conversation.id === updatedConversation.id
           );
@@ -79,10 +80,11 @@ export const deleteConversation = async (
   conversationID: string,
   navigate: NavigateFunction,
   setActiveConversation: Dispatch<SetStateAction<Conversation | false | undefined>>,
-  setConversations: Dispatch<SetStateAction<Conversation[]>>,
+  setConversations: Dispatch<SetStateAction<Conversation[] | undefined>>,
   userID: string
 ) => {
   setConversations((oldConversations) => {
+    if (!oldConversations) return oldConversations;
     const deleteIndex = oldConversations.findIndex(
       (conversation) => conversation.id === conversationID
     );
@@ -238,7 +240,7 @@ export const messageListener = (
   conversationID: string,
   isMounted: IsMounted,
   scrollToBottom: () => void,
-  setMessages: Dispatch<SetStateAction<ChatMessage[]>>,
+  setMessages: Dispatch<SetStateAction<ChatMessage[] | undefined>>,
   first = true
 ) => {
   const unsubscribe = onSnapshot(
@@ -258,7 +260,7 @@ export const messageListener = (
           if (isMounted()) {
             console.log(querySnapshot.docs[0].data().body);
             setMessages((oldMessages) => [
-              ...oldMessages,
+              ...(oldMessages || []),
               {
                 id: querySnapshot.docs[0].id,
                 ...querySnapshot.docs[0].data(),
@@ -323,7 +325,7 @@ export const getMessages = async (
   messages: ChatMessage[] | undefined,
   scrollToBottom: () => void,
   setCanLoadMore: Dispatch<SetStateAction<boolean>>,
-  setMessages: Dispatch<SetStateAction<ChatMessage[]>>,
+  setMessages: Dispatch<SetStateAction<ChatMessage[] | undefined>>,
   first = true
 ) => {
   let startAt = getEndAtValueTimestampFirst(messages);
@@ -367,7 +369,7 @@ export const getMessages = async (
 
 export const mostRecentConversationListener = (
   isMounted: IsMounted,
-  setConversations: Dispatch<SetStateAction<Conversation[]>>,
+  setConversations: Dispatch<SetStateAction<Conversation[] | undefined>>,
   userID: string,
   first = true
 ) => {
@@ -386,6 +388,7 @@ export const mostRecentConversationListener = (
         first = false;
       } else if (conversationDoc && isMounted() && !conversationDoc.data().is_group) {
         setConversations((oldConversations) => {
+          if (!oldConversations) return oldConversations;
           const isConversationAlreadyListening = oldConversations.some(
             (obj) => obj.id === conversationDoc.id
           );
@@ -459,7 +462,7 @@ export const setInitialConversationsAndActiveConversation = async (
   openFirstChat: boolean,
   setActiveConversation: Dispatch<SetStateAction<Conversation | false | undefined>>,
   setCanLoadMore: Dispatch<SetStateAction<boolean>>,
-  setConversations: Dispatch<SetStateAction<Conversation[]>>
+  setConversations: Dispatch<SetStateAction<Conversation[] | undefined>>
 ) => {
   if (!isMounted()) return;
 

@@ -5,7 +5,7 @@ import type { IsMounted, Quote } from "../../../types";
 
 export const getQuotes = async (
   isMounted: IsMounted,
-  setQuotes: Dispatch<SetStateAction<Quote[]>>
+  setQuotes: Dispatch<SetStateAction<Quote[] | undefined>>
 ) => {
   const snapshot = await getDocs(
     query(

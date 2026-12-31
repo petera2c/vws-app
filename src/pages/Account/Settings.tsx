@@ -2,7 +2,8 @@ import React, { useContext, useEffect, useState } from "react";
 import { doc, updateDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
 import { useDocument } from "../../db/useDocument";
-import { Button, Checkbox, Radio, message } from "antd";
+import { Button, Checkbox, Radio } from "antd";
+import { message } from "../../antdMessage";
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -63,8 +64,8 @@ function SettingsSection() {
 
   return (
     <Page className="p-4">
-      <Container>
-        <Container className="flex-col flex-1 bg-surface rounded-lg gap-4 p-4">
+      <Container className="flex-1 w-full">
+        <Container className="flex-col flex-1 w-full bg-surface rounded-lg gap-4 p-4">
           <Container className="flex-col">
             <h2 className="font-bold">Appearance</h2>
             <Radio.Group
@@ -88,7 +89,11 @@ function SettingsSection() {
             </Radio.Group>
           </Container>
 
-          {!settingsSnapshot && <LoadingHeart />}
+          {!settingsSnapshot && (
+            <Container className="flex-1 w-full items-center justify-center">
+              <LoadingHeart />
+            </Container>
+          )}
 
           {settingsSnapshot && (
           <>

@@ -9,7 +9,7 @@ import {
   updateDoc,
 } from "../../db/firestore";
 import { db } from "../../config/db_init";
-import { message } from "antd";
+import { message } from "../../antdMessage";
 import { trackEvent } from "../../analytics";
 import type { User } from "../../auth";
 import type { Dispatch, SetStateAction } from "react";
@@ -17,12 +17,13 @@ import type { Comment, IsMounted } from "../../types";
 
 export const deleteComment = async (
   commentID: string,
-  setComments?: Dispatch<SetStateAction<Comment[]>>
+  setComments?: Dispatch<SetStateAction<Comment[] | undefined>>
 ) => {
   await deleteDoc(doc(db, "comments", commentID));
 
   if (setComments)
     setComments((comments) => {
+      if (!comments) return comments;
       comments.splice(
         comments.findIndex((comment) => comment.id === commentID),
         1
@@ -35,7 +36,7 @@ export const deleteComment = async (
 export const editComment = async (
   commentID: string,
   commentString: string,
-  setComments: Dispatch<SetStateAction<Comment[]>>
+  setComments: Dispatch<SetStateAction<Comment[] | undefined>>
 ) => {
   updateDoc(doc(db, "comments", commentID), {
     text: commentString,
@@ -43,6 +44,7 @@ export const editComment = async (
   });
 
   setComments((comments) => {
+    if (!comments) return comments;
     const commentIndex = comments.findIndex(
       (comment) => comment.id === commentID
     );

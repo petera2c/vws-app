@@ -21,7 +21,13 @@ function NotificationsPage() {
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<
+    {
+      link?: string;
+      message?: string;
+      server_timestamp?: number;
+    }[]
+  >();
 
   useEffect(() => {
     if (isMounted()) setIsMobileOrTablet(getIsMobileOrTablet());
@@ -70,7 +76,7 @@ function NotificationsPage() {
         <Container className="flex-1 bg-surface overflow-hidden rounded-lg">
           <NotificationList notifications={notifications} />
         </Container>
-        {canShowLoadMore && notifications.length > 0 && (
+        {canShowLoadMore && notifications && notifications.length > 0 && (
           <Button
             onClick={() =>
               getNotifications(

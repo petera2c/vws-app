@@ -2,7 +2,8 @@ import React, { useContext, useEffect, useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import TextArea from "react-textarea-autosize";
-import { Button, Modal, message } from "antd";
+import { Button } from "antd";
+import { message, modal } from "../../antdMessage";
 
 import { faClock } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -69,7 +70,7 @@ function Question({ question, setQuestions }: QuestionProps) {
         {canDelete && (
           <Button
             onClick={() => {
-              Modal.confirm({
+              modal.confirm({
                 title: "Delete Question",
                 content: "Are you sure you would like to delete this question?",
                 centered: true,

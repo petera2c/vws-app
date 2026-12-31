@@ -2,7 +2,8 @@ import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
 import { sendEmailVerification } from "../../auth";
-import { Alert, Button, Drawer, message, Space } from "antd";
+import { Alert, Button, Drawer, Space } from "antd";
+import { message } from "../../antdMessage";
 
 import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { faBell } from "@fortawesome/free-solid-svg-icons";
@@ -72,7 +73,12 @@ function Header() {
   const [accountSectionActive, setAccountSectionActive] = useState(false);
   const [mobileHeaderActive, setMobileHeaderActive] = useState(false);
   const [notificationCounter, setNotificationCounter] = useState(0);
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<
+    {
+      hasSeen?: boolean;
+      id?: string;
+    }[]
+  >();
   const [waitingCount, setWaitingCount] = useState(0);
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(
     false
@@ -275,7 +281,7 @@ function Header() {
                 <AnonymousSwitch />
               </Container>
               {accountSectionActive && (
-                <Space className="w-full pt-1" direction="vertical" size={2}>
+                <Space className="w-full pt-1" orientation="vertical" size={2}>
                   <Link
                     className={
                       mobileLinkClassName + isPageActive("/profile", pathname)
@@ -329,7 +335,7 @@ function Header() {
             </Container>
           )}
 
-          <Space className="w-full" direction="vertical" size={2}>
+          <Space className="w-full" orientation="vertical" size={2}>
             <Link
               className={
                 mobileLinkClassName +

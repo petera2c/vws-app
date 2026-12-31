@@ -8,13 +8,13 @@ import {
 } from "../../../db/firestore";
 import { db } from "../../../config/db_init";
 
-import { getEndAtValueTimestamp } from "../../../util";
+import { appendUniqueById, getEndAtValueTimestamp } from "../../../util";
 import type { Dispatch, SetStateAction } from "react";
 import type { IsMounted, VentTag } from "../../../types";
 
 export const getTags = async (
   isMounted: IsMounted,
-  setTags: Dispatch<SetStateAction<VentTag[]>>,
+  setTags: Dispatch<SetStateAction<VentTag[] | undefined>>,
   tags?: VentTag[]
 ) => {
   let startAt = getEndAtValueTimestamp(tags);
@@ -40,9 +40,10 @@ export const getTags = async (
     });
   }
 
-  if (tags)
+  if (tags && tags.length > 0)
     return setTags((oldTags) => {
-      if (oldTags) return [...oldTags, ...newTags];
+      if (oldTags && oldTags.length > 0)
+        return appendUniqueById(oldTags, newTags);
       else return newTags;
     });
   else return setTags(newTags);

@@ -1,4 +1,4 @@
-import { message } from "antd";
+import { message } from "../../../antdMessage";
 
 import { getAuth, signInWithEmailAndPassword } from "../../../auth";
 import { trackEvent } from "../../../analytics";

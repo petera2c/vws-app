@@ -15,7 +15,7 @@ import {
   where,
 } from "../../db/firestore";
 import { db } from "../../config/db_init";
-import { message } from "antd";
+import { message } from "../../antdMessage";
 
 import { trackEvent } from "../../analytics";
 import { ventPath } from "../../seo/slug";
@@ -130,7 +130,7 @@ export const getVentPartialLink = (vent: Vent) => {
 
 export const newVentCommentListener = (
   isMounted: IsMounted,
-  setComments: Dispatch<SetStateAction<Comment[]>>,
+  setComments: Dispatch<SetStateAction<Comment[] | undefined>>,
   ventID: string,
   first = true
 ) => {
@@ -155,6 +155,7 @@ export const newVentCommentListener = (
               useToPaginate: false,
             };
             setComments((oldComments) => {
+              if (!oldComments) return oldComments;
               if (oldComments.some((comment) => comment.id === nextComment.id))
                 return oldComments;
               return [...oldComments, nextComment];
@@ -173,7 +174,7 @@ export const getVentComments = async (
   comments: Comment[] | undefined,
   isMounted: boolean | IsMounted,
   setCanLoadMoreComments: Dispatch<SetStateAction<boolean>>,
-  setComments: Dispatch<SetStateAction<Comment[]>>,
+  setComments: Dispatch<SetStateAction<Comment[] | undefined>>,
   useOldComments: boolean,
   ventID: string
 ) => {

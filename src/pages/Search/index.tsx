@@ -11,6 +11,7 @@ import User from "../../components/User";
 import Vent from "../../components/Vent";
 
 import { capitolizeFirstChar, getIsMobileOrTablet, readSearchParam } from "../../util";
+import type { UserBasicInfo, Vent as VentType } from "../../types";
 import { searchUsers, searchVents } from "./util";
 
 function SearchPage() {
@@ -21,15 +22,17 @@ function SearchPage() {
     getIsMobileOrTablet()
   );
   const [isUsers, setIsUsers] = useState(true);
-  const [users, setUsers] = useState([]);
-  const [vents, setVents] = useState([]);
+  const [users, setUsers] = useState<UserBasicInfo[]>();
+  const [vents, setVents] = useState<VentType[]>();
 
   useEffect(() => {
     setIsMobileOrTablet(getIsMobileOrTablet());
 
     if (isUsers) {
+      setUsers(undefined);
       searchUsers(search, setUsers);
     } else {
+      setVents(undefined);
       searchVents(search, setVents);
     }
   }, [search, isUsers]);
@@ -49,7 +52,7 @@ function SearchPage() {
       {isUsers && (
         <Container
           className={
-            "flex shrink-0 flex-wrap items-center justify-center gap-4 " +
+            "flex-1 flex shrink-0 flex-wrap items-center justify-center gap-4 " +
             (isMobileOrTablet
               ? "relative min-w-0 w-full max-w-[800px]"
               : "relative min-w-0 w-full max-w-[1000px]")
@@ -79,14 +82,14 @@ function SearchPage() {
       {!isUsers && (
         <Container
           className={
-            "flex-col items-center " +
+            "flex-1 flex-col items-center " +
             (isMobileOrTablet
               ? "relative min-w-0 w-full max-w-[800px]"
               : "relative min-w-0 w-full max-w-[1000px]")
           }
         >
           {vents && (
-            <Space className="w-full" direction="vertical" size="middle">
+            <Space className="w-full" orientation="vertical" size="middle">
               {vents &&
                 vents.map((vent, index) => (
                   <Vent

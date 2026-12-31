@@ -77,7 +77,7 @@ export const getNextMilestone = (counter: number, size: string) => {
 
 export const getUserRecentRewards = async (
   isMounted: IsMounted,
-  setRecentRewards: Dispatch<SetStateAction<Reward[]>>,
+  setRecentRewards: Dispatch<SetStateAction<Reward[] | undefined>>,
   userID: string
 ) => {
   const recentRewardsSnapshot = await getDocs(
@@ -118,4 +118,5 @@ export const getUserRewardsProgress = async (
         ])
       )
     );
+  else setUserRewards({});
 };

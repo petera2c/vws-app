@@ -14,7 +14,7 @@ import { trackEvent } from "./analytics";
 import { db, db2 } from "./config/db_init";
 import reactStringReplace from "react-string-replace";
 import dayjs from "dayjs";
-import { message, Modal } from "antd";
+import { message, modal } from "./antdMessage";
 import type { User } from "./auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
@@ -149,6 +149,32 @@ export const getEndAtValueTimestampAsc = (array?: PaginatedItem[]) => {
 export const getEndAtValueTimestampFirst = (array?: PaginatedItem[]) => {
   if (array && array[0] && array[0].doc) return array[0].doc;
   return 10000000000000;
+};
+
+export const appendUniqueById = <T extends { id?: string }>(
+  oldItems: T[],
+  newItems: T[]
+) => {
+  const seen = new Set<string>();
+  const uniqueItems: T[] = [];
+
+  for (const item of oldItems) {
+    if (item.id) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+    }
+    uniqueItems.push(item);
+  }
+
+  for (const item of newItems) {
+    if (item.id) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+    }
+    uniqueItems.push(item);
+  }
+
+  return uniqueItems;
 };
 
 const getInvalidCharacters = (displayName: string) => {
@@ -363,14 +389,14 @@ export const userSignUpProgress = (user?: User | null, noAlert?: boolean) => {
       user.reload();
       sendEmailVerification(user)
         .then(() => {
-          Modal.info({
+          modal.info({
             title: "Verify Email",
             centered: true,
             content: "We have re-sent you a verification email",
           });
         })
         .catch((err) => {
-          Modal.error({
+          modal.error({
             title: "Verify Email",
             content: readErrorMessage(err),
           });
@@ -391,14 +417,14 @@ export const userSignUpProgressFunction = (
       user.reload();
       sendEmailVerification(user)
         .then(() => {
-          return Modal.info({
+          modal.info({
             title: "Verify Email",
             centered: true,
             content: "We have re-sent you a verification email",
           });
         })
         .catch((err) => {
-          return Modal.error({
+          modal.error({
             title: "Verify Email",
             content: readErrorMessage(err),
           });

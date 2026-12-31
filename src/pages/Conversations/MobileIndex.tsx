@@ -10,6 +10,7 @@ import StarterModal from "../../components/modals/Starter";
 import Page from "../../components/containers/Page";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
+import LoadingHeart from "../../components/views/loaders/Heart";
 
 import ConversationOption from "./ConversationOption";
 import Chat from "./chat";
@@ -36,7 +37,7 @@ function MobileConversations() {
     { displayName?: string; id?: string }[]
   >();
   const [canLoadMore, setCanLoadMore] = useState(false);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>();
   const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
@@ -76,18 +77,19 @@ function MobileConversations() {
         className="flex-1 flex-col overflow-auto bg-surface p-4 rounded-lg"
         style={{ display: activeConversation ? "none" : "flex" }}
       >
-        {conversations.length === 0 && (
-          <EmptyState
-            action={
-              <Link to="/people-online">
-                <Button type="primary">See who is online</Button>
-              </Link>
-            }
-          >
+        {!conversations && <LoadingHeart />}
+        {conversations && conversations.length === 0 && (
+            <EmptyState
+              action={
+                <Link to="/people-online">
+                  <Button type="primary">See who is online</Button>
+                </Link>
+              }
+            >
             Start a conversation with someone!
           </EmptyState>
         )}
-        {conversations.map((conversation) => {
+        {conversations && conversations.map((conversation) => {
           return (
             <ConversationOption
               conversation={conversation}
@@ -104,12 +106,12 @@ function MobileConversations() {
             />
           );
         })}
-        {!userSignUpProgress(user, true) && canLoadMore && conversations.length > 0 && (
+        {!userSignUpProgress(user, true) && canLoadMore && conversations && conversations.length > 0 && (
           <Button
             className="my-2"
             onClick={() => {
               getConversations(
-                conversations,
+                conversations || [],
                 isMounted,
                 (newConversations) => {
                   if (isMounted()) {
@@ -178,7 +180,7 @@ function MobileConversations() {
                 activeConversation={activeConversation}
                 activeChatUserBasicInfos={activeChatUserBasicInfos}
                 isChatInConversationsArray={Boolean(
-                  conversations.find(
+                  conversations?.find(
                     (conversation) => conversation.id === activeConversation.id
                   )
                 )}

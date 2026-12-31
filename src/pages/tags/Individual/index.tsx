@@ -4,11 +4,13 @@ import { Button } from "antd";
 
 import Container from "../../../components/containers/Container";
 import EmptyState from "../../../components/EmptyState";
+import LoadingHeart from "../../../components/views/loaders/Heart";
 import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 import Vent from "../../../components/Vent";
 
 import { useIsMounted, viewTagFunction } from "../../../util";
+import type { Vent as VentType } from "../../../types";
 import { getTagVents } from "./util";
 
 function IndividualTag() {
@@ -16,10 +18,11 @@ function IndividualTag() {
   const isMounted = useIsMounted();
 
   const [canLoadMoreVents, setCanLoadMoreVents] = useState(false);
-  const [vents, setVents] = useState([]);
+  const [vents, setVents] = useState<VentType[]>();
 
   useEffect(() => {
     setCanLoadMoreVents(false);
+    setVents(undefined);
     getTagVents(isMounted, setCanLoadMoreVents, setVents, tagID);
   }, [isMounted, setVents, tagID]);
 
@@ -34,7 +37,7 @@ function IndividualTag() {
       keywords={viewTagFunction(tagID)}
       title={`Vents About ${viewTagFunction(tagID)}`}
     >
-      <Container>
+      <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 gap-4">
           <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
             <h1 className="text-center">{`Recent Vents About ${viewTagFunction(
@@ -44,8 +47,9 @@ function IndividualTag() {
               View All Tags
             </Link>
           </Container>
-          <Container className="flex-col gap-4">
-            {vents.map((vent, index) => (
+          <Container className="flex-col flex-1 gap-4">
+            {!vents && <LoadingHeart />}
+            {vents && vents.map((vent, index) => (
               <Vent
                 key={vent.id}
                 previewMode={true}
@@ -55,11 +59,11 @@ function IndividualTag() {
                 ventInit={{ ...vent, id: vent.id }}
               />
             ))}
-            {vents.length === 0 && !canLoadMoreVents && (
+            {vents && vents.length === 0 && !canLoadMoreVents && (
               <EmptyState>No vents found.</EmptyState>
             )}
           </Container>
-          {canLoadMoreVents && vents.length > 0 && (
+          {canLoadMoreVents && vents && vents.length > 0 && (
             <Button
               onClick={() => {
                 getTagVents(
