@@ -206,7 +206,13 @@ describe("reporter bans", () => {
       shouldBanReporter(
         actor({ uid: "spam", posts: 1, reportsFiled: 20, email: "spam@gmail.com" })
       ),
-      true
+      false
+    );
+    assert.equal(
+      shouldBanReporter(
+        actor({ uid: "bomber", posts: 39, reportsFiled: 336, email: "bomber@gmail.com" })
+      ),
+      false
     );
     assert.equal(shouldBanReporter(actor({ uid: "real" })), false);
   });

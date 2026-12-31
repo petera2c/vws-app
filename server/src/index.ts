@@ -13,6 +13,13 @@ import {
 } from "./anonymous";
 import { attachProfile, attachProfiles } from "./attachProfiles";
 import { readAuthUser, verifyIdToken } from "./auth";
+import {
+  banAdminReview,
+  dismissAdminReview,
+  ensureOnlyAdmin,
+  isAdminUser,
+  listAdminReviews,
+} from "./admin";
 import { addAuthRoutes } from "./authRoutes";
 import { deleteAccount, ensureAuthIndexes } from "./authUsers";
 import {
@@ -125,6 +132,7 @@ const start = async () => {
   await loadEnv();
   await connectMongo();
   await ensureAuthIndexes();
+  await ensureOnlyAdmin();
   await notifyQuoteContestWinner();
   setInterval(() => {
     notifyQuoteContestWinner().catch((error) => console.error(error));
@@ -158,6 +166,26 @@ const start = async () => {
   });
 
   addAuthRoutes(app);
+
+  app.post("/api/admin/reviews", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!isAdminUser(user?.uid)) return res.status(403).json({ error: "forbidden" });
+    res.json({ reviews: await listAdminReviews() });
+  });
+
+  app.post("/api/admin/dismiss", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!isAdminUser(user?.uid)) return res.status(403).json({ error: "forbidden" });
+    await dismissAdminReview(String(req.body.id || ""));
+    res.json({ ok: true });
+  });
+
+  app.post("/api/admin/ban", async (req, res) => {
+    const user = await readAuthUser(req);
+    if (!isAdminUser(user?.uid)) return res.status(403).json({ error: "forbidden" });
+    await banAdminReview(String(req.body.id || ""));
+    res.json({ ok: true });
+  });
 
   app.post("/api/getDoc", async (req, res) => {
     const user = await readAuthUser(req);

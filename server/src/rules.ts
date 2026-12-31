@@ -278,7 +278,12 @@ export const canReadQuery = async (
   collection: string,
   user?: AuthUser
 ) => {
-  if (collection === "auth_users" || collection === "unban_requests") return false;
+  if (
+    collection === "auth_users" ||
+    collection === "unban_requests" ||
+    collection === "admin_notifications"
+  )
+    return false;
   if (
     collection === "vents" ||
     collection === "comments" ||

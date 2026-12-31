@@ -20,6 +20,7 @@ import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
+import { faShield } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { faUserAstronaut } from "@fortawesome/free-solid-svg-icons";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons";
@@ -434,6 +435,15 @@ function Header() {
               <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faBookOpen} />
               <span className="!text-inherit !text-[15px] font-normal">Venting websites</span>
             </Link>
+            {userBasicInfo.is_admin && (
+              <Link
+                className={mobileLinkClassName + isPageActive("/admin", pathname)}
+                to="/admin"
+              >
+                <FontAwesomeIcon className="w-4 text-[14px] !text-inherit" icon={faShield} />
+                <span className="!text-inherit !text-[15px] font-normal">Review</span>
+              </Link>
+            )}
           </Space>
           {!user && !authLoading && (
             <Space className="px-3 py-2">

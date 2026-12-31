@@ -3,7 +3,6 @@ export const trustedReporterAgeMs = 7 * 24 * 60 * 60 * 1000;
 export const trustedReporterPosts = 5;
 export const trustedReportersToBan = 3;
 export const reportSpamCount = 8;
-export const reportSpamMaxPosts = 3;
 export const clusterTargetOverlap = 0.6;
 export const clusterMinSharedTargets = 3;
 
@@ -149,17 +148,17 @@ export const isTrustedReporter = (actor: Actor, now: number) => {
   if (isDisposableEmail(actor.email)) return false;
   if (actor.createdAt <= 0 || now - actor.createdAt < trustedReporterAgeMs) return false;
   if (actor.posts < trustedReporterPosts) return false;
-  if (actor.reportsFiled >= reportSpamCount && actor.posts < trustedReporterPosts * 2)
-    return false;
+  if (isReportSpam(actor.posts, actor.reportsFiled)) return false;
   return true;
 };
+
+export const isReportSpam = (posts: number, reportsFiled: number) =>
+  reportsFiled >= reportSpamCount && reportsFiled > posts;
 
 export const shouldBanReporter = (actor: Actor) => {
   if (!actor.uid || actor.banned) return false;
   if (isDisposableEmail(actor.email)) return true;
   if (hasAbusiveName(actor.displayName)) return true;
-  if (actor.posts < reportSpamMaxPosts && actor.reportsFiled >= reportSpamCount)
-    return true;
   return false;
 };
 
@@ -230,8 +229,7 @@ export const isTrollReporter = (
   if (reporter.banned) return true;
   if (isDisposableEmail(reporter.email)) return true;
   if (hasAbusiveName(reporter.displayName)) return true;
-  if (reporter.posts < reportSpamMaxPosts && reporter.reportsFiled >= reportSpamCount)
-    return true;
+  if (isReportSpam(reporter.posts, reporter.reportsFiled)) return true;
   if (
     isFarmEmail(reporter.email) &&
     (reporter.posts === 0 || reporter.reportsFiled >= 3)
@@ -259,8 +257,7 @@ export const shouldBanFarmAccount = (actor: Actor) => {
   if (!actor.uid) return false;
   if (isDisposableEmail(actor.email)) return true;
   if (hasAbusiveName(actor.displayName)) return true;
-  if (actor.posts < reportSpamMaxPosts && actor.reportsFiled >= reportSpamCount)
-    return true;
+  if (isReportSpam(actor.posts, actor.reportsFiled)) return true;
   if (!isFarmEmail(actor.email)) return false;
   if (actor.posts === 0) return true;
   if (actor.reportsFiled >= 3) return true;

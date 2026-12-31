@@ -151,6 +151,7 @@ const pageSeoByPath: Record<string, PageSeo> = {
 
 const privatePaths = new Set([
   "/account",
+  "/admin",
   "/avatar",
   "/birthday-post",
   "/chat",
@@ -212,6 +213,7 @@ export const getPageSeo = (pathname: string): PageSeo | null => {
   if (privatePaths.has(page)) {
     if (page === "/unban-request") return privateSeo("Request an Unban");
     if (page === "/account") return privateSeo("Account");
+    if (page === "/admin") return privateSeo("Review");
     if (page === "/avatar") return privateSeo("Avatar");
     if (page === "/settings") return privateSeo("Notification Settings");
     if (page === "/chat") return privateSeo("Chat");

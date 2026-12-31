@@ -69,6 +69,7 @@ const SubSuccessPage = React.lazy(() => import("./Subscribe/Success"));
 
 const IndividualVentPage = React.lazy(() => import("./Vents/Individual"));
 const VentsPage = React.lazy(() => import("./Vents"));
+const AdminPage = React.lazy(() => import("./Admin"));
 
 function BannedShell() {
   const location = useLocation();
@@ -298,6 +299,7 @@ function RoutesComp() {
                       element={<QuoteContestPage />}
                     />
                     <Route path="recent" element={<VentsPage />} />
+                    <Route path="admin" element={<AdminPage />} />
                     <Route path="rewards" element={<RewardsPage />} />
                     <Route path="rules" element={<RulesPage />} />
                     <Route path="search" element={<SearchPage />} />

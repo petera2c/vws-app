@@ -11,6 +11,7 @@ import { faHandsPraying } from "@fortawesome/free-solid-svg-icons";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
 import { faFaceSmile } from "@fortawesome/free-solid-svg-icons";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
+import { faShield } from "@fortawesome/free-solid-svg-icons";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -46,7 +47,7 @@ function Sidebar() {
     setTotalOnlineUsers,
   } = useContext(OnlineUsersContext);
 
-  const { user } = useContext(UserContext);
+  const { user, userBasicInfo } = useContext(UserContext);
   const [waitingCount, setWaitingCount] = useState(0);
   const [unreadConversationsCount, setUnreadConversationsCount] = useState<number>();
 
@@ -175,6 +176,14 @@ function Sidebar() {
           pathname={pathname}
           text="Venting websites"
         />
+        {userBasicInfo.is_admin && (
+          <SideBarLink
+            icon={faShield}
+            link="/admin"
+            pathname={pathname}
+            text="Review"
+          />
+        )}
       </Container>
     </Space>
     </nav>
