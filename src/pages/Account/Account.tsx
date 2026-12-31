@@ -4,12 +4,7 @@ import TextArea from "react-textarea-autosize";
 import { Button, message } from "antd";
 import DatePicker from "./DatePicker";
 
-import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
 import { faEye } from "@fortawesome/free-solid-svg-icons";
-import { faLock } from "@fortawesome/free-solid-svg-icons";
-import { faMonument } from "@fortawesome/free-solid-svg-icons";
-import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
-import { faVenusMars } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../components/containers/Container";
@@ -92,7 +87,6 @@ function AccountSection() {
               >
                 <label className="mb-2" htmlFor="account-display-name">Display Name</label>
                 <Container className="items-center">
-                  <FontAwesomeIcon className="text-muted mr-2" icon={faMonument} />
                   <input
                     className="w-full rounded"
                     id="account-display-name"
@@ -110,7 +104,6 @@ function AccountSection() {
               >
                 <label className="mb-2" htmlFor="account-email">Email</label>
                 <Container className="items-center">
-                  <FontAwesomeIcon className="text-muted mr-2" icon={faPaperPlane} />
                   <input
                     className="w-full rounded"
                     id="account-email"
@@ -132,7 +125,6 @@ function AccountSection() {
               >
                 <label className="mb-2" htmlFor="account-gender">Gender</label>
                 <Container className="items-center">
-                  <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
                   <input
                     className="w-full rounded"
                     id="account-gender"
@@ -157,7 +149,6 @@ function AccountSection() {
               >
                 <label className="mb-2" htmlFor="account-pronouns">Pronouns</label>
                 <Container className="items-center">
-                  <FontAwesomeIcon className="text-muted mr-2" icon={faVenusMars} />
                   <input
                     autoComplete="off"
                     className="w-full rounded"
@@ -200,7 +191,6 @@ function AccountSection() {
               <Container className="flex-col pr-2 mb-4">
                 <Container className="items-center justify-start py-2">
                   <label className="mr-2 mb-2" htmlFor="account-birthday">Birthday</label>
-                  <FontAwesomeIcon className="text-muted" icon={faCakeCandles} />
                 </Container>
 
                 <Container className="items-center">
@@ -244,8 +234,6 @@ function AccountSection() {
               >
                 <label className="mb-2" htmlFor="account-new-password">New Password</label>
                 <Container className="items-center">
-                  <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
-
                   <input
                     autoComplete="new-password"
                     className="w-full rounded"
@@ -265,7 +253,6 @@ function AccountSection() {
                 <label className="mb-2" htmlFor="account-confirm-password">Confirm Password</label>
                 <Container className="items-center">
                   <Container className="flex-1 items-center">
-                    <FontAwesomeIcon className="text-muted mr-2" icon={faLock} />
                     <input
                       autoComplete="new-password"
                       className="w-full rounded"
