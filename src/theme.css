@@ -235,13 +235,18 @@
   a {
     color: var(--text-link);
     font-weight: normal;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration: none;
   }
   header a,
   nav a {
     text-decoration: none;
   }
+}
+
+p a,
+li a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .sr-only {
