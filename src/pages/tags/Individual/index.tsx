@@ -53,7 +53,7 @@ function IndividualTag() {
                 showVentHeader={false}
                 ventID={vent.id}
                 ventIndex={index}
-                ventInit={{ ...vent, id: vent.id }}
+                ventInit={vent}
               />
             ))}
             {vents && vents.length === 0 && !canLoadMoreVents && (

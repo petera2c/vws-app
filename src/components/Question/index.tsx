@@ -9,7 +9,11 @@ import RelativeTime from "../views/RelativeTime";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
-import type { Question as QuestionType, StarterModalState } from "../../types";
+import type {
+  Question as QuestionType,
+  StarterModalState,
+  UserBasicInfo,
+} from "../../types";
 import type { Dispatch, SetStateAction } from "react";
 import { useAuthor } from "../../hooks/useAuthor";
 
@@ -19,6 +23,8 @@ import {
   userSignUpProgressFunction,
 } from "../../util";
 import { answerQuestion, deleteQuestion, selectAnswerPlaceholder } from "./util";
+
+const anonymousAsker: UserBasicInfo = { displayName: "Anonymous" };
 
 const questionTime = (question: QuestionType) => {
   if (question.answered && question.answered_timestamp)
@@ -52,7 +58,7 @@ function Question({ question, setQuestions }: QuestionProps) {
   if (question.is_anonymous) askerUserID = undefined;
   const askerBasicInfo = useAuthor(
     askerUserID,
-    question.is_anonymous ? { displayName: "Anonymous" } : question.author
+    question.is_anonymous ? anonymousAsker : question.author
   );
 
   return (

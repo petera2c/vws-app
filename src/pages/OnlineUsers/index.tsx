@@ -92,7 +92,7 @@ function OnlineUsers() {
                 key={index}
                 lastOnline={lastOnline}
                 showMessageUser
-                userBasicInfo={userID ? userInfos[userID] || { id: userID } : undefined}
+                userBasicInfo={userID ? userInfos[userID] : undefined}
                 userID={userID}
               />
             );
