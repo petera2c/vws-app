@@ -479,7 +479,7 @@ function Tag({
 }) {
   return (
     <button
-      className="cursor-pointer text-secondary border border-secondary hover:text-accent hover:border-accent rounded px-2 py-1"
+      className="cursor-pointer text-secondary bg-transparent border border-line hover:text-accent hover:border-accent rounded px-2 py-1"
       onClick={() => {
         if (postingDisableFunction) return postingDisableFunction();
 

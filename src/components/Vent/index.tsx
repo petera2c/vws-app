@@ -650,7 +650,7 @@ function Vent({
 function Tag({ tag }: { tag: string }) {
   return (
     <Link
-      className="cursor-pointer text-secondary border border-secondary hover:text-accent hover:border-accent rounded px-2 py-1 text-sm"
+      className="cursor-pointer !text-secondary border border-line hover:!text-accent hover:border-accent rounded px-2 py-1 text-sm"
       key={tag}
       onClick={(e) => e.stopPropagation()}
       to={"/tags/" + tag}
