@@ -156,6 +156,7 @@ function VentsPage() {
                 )
               }
               scrollableTarget="scrollable-div"
+              style={{ overflow: "visible" }}
             >
               <Space className="w-full" direction="vertical" size="middle">
                 {waitingVents.length > 0 && (
