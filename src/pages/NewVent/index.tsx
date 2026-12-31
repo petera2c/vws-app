@@ -31,7 +31,7 @@ function NewVentPage() {
         <Container className="flex-1">
           <NewVentComponent ventID={ventID} />
         </Container>
-        <SubscribeColumn slot="3872937497" />
+        <SubscribeColumn />
       </Container>
 
       {starterModal && (

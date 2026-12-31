@@ -49,7 +49,7 @@ function RulesPage() {
             </Space>
           </ol>
         </Space>
-        <SubscribeColumn slot="5139839598" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

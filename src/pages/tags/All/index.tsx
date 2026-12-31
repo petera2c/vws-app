@@ -36,7 +36,7 @@ function AllTags() {
             {tags.length === 0 && <EmptyState>No tags found.</EmptyState>}
           </Container>
         </Container>
-        <SubscribeColumn slot="3294940691" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

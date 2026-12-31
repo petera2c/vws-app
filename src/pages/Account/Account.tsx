@@ -467,7 +467,7 @@ function AccountSection() {
             </button>
           </Container>
         </Container>
-        <SubscribeColumn slot="1200594581" />
+        <SubscribeColumn />
       </Container>
       {deleteAccountModal && (
         <DeleteAccountModal

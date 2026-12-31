@@ -215,7 +215,7 @@ function AboutUsPage() {
             </a>
           </Container>
         </Container>
-        <SubscribeColumn slot="1935732380" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

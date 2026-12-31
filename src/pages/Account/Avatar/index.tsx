@@ -219,7 +219,7 @@ function AvatarSection() {
             </button>
           </Container>
         </Container>
-        <SubscribeColumn slot="9793400477" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

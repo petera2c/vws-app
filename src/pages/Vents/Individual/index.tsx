@@ -86,7 +86,7 @@ function VentPage() {
             />
           </Container>
         )}
-        <SubscribeColumn slot="3336443960" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

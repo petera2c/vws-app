@@ -113,7 +113,6 @@ const App = () => (
     <Container className="flex-col relative min-w-[280px] w-[50vw] max-w-[1000px] items-center bg-surface p-8 rounded-lg">
       <h1 className="text-secondary fill-secondary text-center mb-4">Subscribing will...</h1>
       <ul className="text-lg !text-primary mb-4">
-        <li>Get rid of ads</li>
         <li>All 'pay to use' future features</li>
       </ul>
       <Container className="items-center justify-center mb-4">

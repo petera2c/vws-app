@@ -726,7 +726,7 @@ function ProfileSection() {
           )}
         </Container>
 
-        <SubscribeColumn slot="8314288538" />
+        <SubscribeColumn />
       </Container>
       {starterModal && (
         <StarterModal

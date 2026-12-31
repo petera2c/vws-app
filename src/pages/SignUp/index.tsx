@@ -19,7 +19,7 @@ function SignUpPage() {
             Please <span className="!text-accent !fill-accent">sign in</span> to view your profile :)
           </h1>
         </Container>
-        <SubscribeColumn slot="2023362297" />
+        <SubscribeColumn />
       </Container>
       {starterModal && (
         <StarterModal

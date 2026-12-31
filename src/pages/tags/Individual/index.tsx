@@ -77,7 +77,7 @@ function IndividualTag() {
             </Button>
           )}
         </Container>
-        <SubscribeColumn slot="3444073995" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

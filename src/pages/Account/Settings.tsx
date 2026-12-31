@@ -250,7 +250,7 @@ function SettingsSection() {
           </>
           )}
         </Container>
-        <SubscribeColumn slot="1120703532" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );

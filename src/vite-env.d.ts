@@ -2,7 +2,6 @@
 
 interface Window {
   MSStream?: unknown;
-  adsbygoogle?: Record<string, unknown>[];
   gtag?: (...args: unknown[]) => void;
   opera?: string;
 }

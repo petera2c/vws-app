@@ -33,7 +33,7 @@ function NewVentPage() {
             ventID={search ? search.substring(1) : null}
           />
         </Container>
-        <SubscribeColumn slot="3226323822" />
+        <SubscribeColumn />
       </Container>
       {starterModal && (
         <StarterModal

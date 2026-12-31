@@ -1,19 +1,16 @@
 import React, { useContext } from "react";
 
 import Container from "../containers/Container";
-import MakeAd from "../MakeAd";
 import UniqueShareLink from "../views/UniqueShareLink";
 
 import { UserContext } from "../../context";
 import { getIsMobileOrTablet } from "../../util";
 
 type SubscribeColumnProps = {
-  slot: string;
   uniqueShareLink?: boolean;
 };
 
 function SubscribeColumn({
-  slot,
   uniqueShareLink = true,
 }: SubscribeColumnProps) {
   const { user } = useContext(UserContext);
@@ -23,7 +20,6 @@ function SubscribeColumn({
       <Container className="relative min-w-0 w-[320px] max-w-[320px] flex-col pl-4">
         <Container className="sticky z-[1] top-0 flex-col w-full gap-4">
           {uniqueShareLink && <UniqueShareLink user={user} />}
-          <MakeAd slot={slot} />
         </Container>
       </Container>
     );

@@ -190,7 +190,7 @@ function QuoteContestPage() {
             </Container>
           </Container>
         </Container>
-        <SubscribeColumn slot="1425588771" />
+        <SubscribeColumn />
       </Container>
       {starterModal && (
         <StarterModal

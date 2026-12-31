@@ -7,7 +7,6 @@ import { Button, Space } from "antd";
 import Container from "../../components/containers/Container";
 import EmptyState from "../../components/EmptyState";
 import LoadingHeart from "../../components/views/loaders/Heart";
-import MakeAd from "../../components/MakeAd";
 import NewVentComponent from "../../components/NewVent";
 import Page from "../../components/containers/Page";
 import SubscribeColumn from "../../components/SubscribeColumn";
@@ -214,7 +213,7 @@ function VentsPage() {
                   </Button>
                 )}
                 {vents &&
-                  vents.map((vent, index) => {
+                  vents.map((vent) => {
                     return (
                       <Container className="flex-col w-full gap-2" key={vent.id}>
                         <Vent
@@ -222,13 +221,6 @@ function VentsPage() {
                           ventID={vent.id}
                           ventInit={vent.title ? vent : undefined}
                         />
-                        {index % 3 === 0 && (
-                          <MakeAd
-                            banner
-                            layoutKey="-em+1v+cz-83-96"
-                            slot="1835301248"
-                          />
-                        )}
                       </Container>
                     );
                   })}
@@ -237,7 +229,7 @@ function VentsPage() {
           )}
         </Container>
 
-        <SubscribeColumn slot="7871419499" />
+        <SubscribeColumn />
       </Container>
     </Page>
   );
