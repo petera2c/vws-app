@@ -250,7 +250,8 @@ function Vent({
       <LoadingHeart />
     );
 
-  if (user && isContentBlocked === undefined) return <LoadingHeart />;
+  if (user && isContentBlocked === undefined && isOnSingleVentPage)
+    return <LoadingHeart />;
 
   if (isContentBlocked) return <div />;
 

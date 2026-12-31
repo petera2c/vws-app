@@ -272,8 +272,6 @@ function Quote({
     });
   }, [isMounted, quote1.id]);
 
-  if (user && isContentBlocked === undefined) return <LoadingHeart />;
-
   if (isContentBlocked) return <div />;
 
   return (
