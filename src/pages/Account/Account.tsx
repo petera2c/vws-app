@@ -224,12 +224,6 @@ function AccountSection() {
                     size="large"
                   />
                 </Container>
-
-                <p className="mt-8">
-                  This information will be used to connect you with other users
-                  with common interests. This information will not be sold or
-                  shared with any 3rd party.
-                </p>
               </Container>
             </Container>
 
