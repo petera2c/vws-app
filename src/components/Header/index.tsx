@@ -97,8 +97,8 @@ function Header() {
   return (
     <header className="flex flex-col w-full">
       <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
-        <Container className="w-full items-center gap-4 px-6 py-2">
-          <Container className="items-center justify-center">
+        <Container className="w-full items-center gap-4 pr-6 py-2">
+          <Container className="w-[280px] min-w-[280px] shrink-0 items-center justify-center">
             <Link to="/">
               <img
                 alt="Go Home"
@@ -109,7 +109,7 @@ function Header() {
           </Container>
 
           <form
-            className="flex flex-1 items-center min-w-0 max-w-[500px] bg-surface-muted py-1 px-2 rounded gap-2"
+            className="flex flex-1 items-center min-w-0 max-w-[500px] ml-auto bg-surface-muted py-1 px-2 rounded gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               if (ventSearchString) navigate(searchHref(ventSearchString));
@@ -135,7 +135,7 @@ function Header() {
               value={ventSearchString}
             />
           </form>
-          <Link className="ml-auto" to="/vent-to-strangers">
+          <Link to="/vent-to-strangers">
             <Button type="primary">
               Post a Vent
             </Button>
