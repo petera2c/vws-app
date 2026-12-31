@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 import TextArea from "react-textarea-autosize";
-import { Button, Select, message } from "antd";
+import { Button, message } from "antd";
 import DatePicker from "./DatePicker";
 
 import { faCakeCandles } from "@fortawesome/free-solid-svg-icons";
@@ -20,13 +20,6 @@ import SubscribeColumn from "../../components/SubscribeColumn";
 import { UserContext } from "../../context";
 import type { UserBasicInfo } from "../../types";
 
-import {
-  educationList,
-  kidsList,
-  partyingList,
-  politicalBeliefsList,
-  religiousBeliefsList,
-} from "../../PersonalOptions";
 import { calculateKarma, getIsMobileOrTablet, useIsMounted } from "../../util";
 import { deleteAccountAndAllData, getUser, updateUser } from "./util";
 
@@ -51,22 +44,11 @@ function AccountSection() {
   const [pronouns, setPronouns] = useState("");
   const [userInfo, setUserInfo] = useState<UserBasicInfo>({});
 
-  const [education, setEducation] = useState<string | number>();
-  const [kids, setKids] = useState<string | number>();
-  const [partying, setPartying] = useState<string | number>();
-  const [politics, setPolitics] = useState<string | number>();
-  const [religion, setReligion] = useState<string | number>();
-
   const setAccountInfo = (userInfo: UserBasicInfo) => {
     if (userInfo.bio) setBio(userInfo.bio);
     if (userInfo.birth_date) setBirthDate(dayjs(userInfo.birth_date));
-    if (userInfo.education !== undefined) setEducation(userInfo.education);
     if (userInfo.gender) setGender(userInfo.gender);
-    if (userInfo.kids !== undefined) setKids(userInfo.kids);
-    if (userInfo.partying !== undefined) setPartying(userInfo.partying);
-    if (userInfo.politics !== undefined) setPolitics(userInfo.politics);
     if (userInfo.pronouns) setPronouns(userInfo.pronouns);
-    if (userInfo.religion !== undefined) setReligion(userInfo.religion);
   };
 
   useEffect(() => {
@@ -91,15 +73,10 @@ function AccountSection() {
                 birthDate,
                 confirmPassword,
                 displayName,
-                education,
                 email,
                 gender,
-                kids,
                 newPassword,
-                partying,
-                politics,
                 pronouns,
-                religion,
                 setUserBasicInfo,
                 user,
                 userInfo
@@ -254,77 +231,6 @@ function AccountSection() {
                   with common interests. This information will not be sold or
                   shared with any 3rd party.
                 </p>
-                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <label className="mr-2 mb-2" htmlFor="account-partying">Partying</label>
-                  <Select
-                    allowClear
-                    className="w-full max-w-[320px]"
-                    id="account-partying"
-                    onChange={(value) => setPartying(value)}
-                    options={partyingList.map((str, index) => ({
-                      label: str,
-                      value: index,
-                    }))}
-                    value={typeof partying === "number" ? partying : undefined}
-                  />
-                </Container>
-
-                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <label className="mr-2 mb-2" htmlFor="account-politics">Political Beliefs</label>
-                  <Select
-                    allowClear
-                    className="w-full max-w-[320px]"
-                    id="account-politics"
-                    onChange={(value) => setPolitics(value)}
-                    options={politicalBeliefsList.map((str, index) => ({
-                      label: str,
-                      value: index,
-                    }))}
-                    value={typeof politics === "number" ? politics : undefined}
-                  />
-                </Container>
-                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <label className="mr-2 mb-2" htmlFor="account-religion">Religious Beliefs</label>
-                  <Select
-                    allowClear
-                    className="w-full max-w-[320px]"
-                    id="account-religion"
-                    onChange={(value) => setReligion(value)}
-                    options={religiousBeliefsList.map((str) => ({
-                      label: str,
-                      value: str,
-                    }))}
-                    value={typeof religion === "string" ? religion : undefined}
-                  />
-                </Container>
-                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <label className="mr-2 mb-2" htmlFor="account-education">Education</label>
-                  <Select
-                    allowClear
-                    className="w-full max-w-[320px]"
-                    id="account-education"
-                    onChange={(value) => setEducation(value)}
-                    options={educationList.map((str, index) => ({
-                      label: str,
-                      value: index,
-                    }))}
-                    value={typeof education === "number" ? education : undefined}
-                  />
-                </Container>
-                <Container className="w-full flex-col items-start justify-center py-2 mt-4">
-                  <label className="mb-2 mr-2" htmlFor="account-kids">Do you have kids?</label>
-                  <Select
-                    allowClear
-                    className="w-full max-w-[320px]"
-                    id="account-kids"
-                    onChange={(value) => setKids(value)}
-                    options={kidsList.map((str, index) => ({
-                      label: str,
-                      value: index,
-                    }))}
-                    value={typeof kids === "number" ? kids : undefined}
-                  />
-                </Container>
               </Container>
             </Container>
 

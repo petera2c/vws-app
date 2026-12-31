@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -44,12 +43,6 @@ import type { User } from "../../auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
 import type { Comment, IsMounted, Question, UserBasicInfo, Vent } from "../../types";
-
-const deleteAccountField = async (field: string, userID: string) => {
-  await updateDoc(doc(db, "users_info", userID), {
-    [field]: deleteField(),
-  });
-};
 
 export const deleteAccountAndAllData = async () => {
   const currentUser = getAuth().currentUser;
@@ -330,15 +323,10 @@ export const updateUser = async (
   birthDate: Dayjs | null | undefined,
   confirmPassword: string | undefined,
   displayName: string | undefined,
-  education: string | number | undefined,
   email: string | undefined,
   gender: string | undefined,
-  kids: string | number | undefined,
   newPassword: string | undefined,
-  partying: string | number | undefined,
-  politics: string | number | undefined,
   pronouns: string | undefined,
-  religion: string | number | undefined,
   setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>,
   user: User,
   userInfo: UserBasicInfo
@@ -361,13 +349,8 @@ export const updateUser = async (
   if (
     birthdayChanged ||
     (userInfo.bio || "") !== (bio || "") ||
-    userInfo.education !== education ||
     (userInfo.gender || "") !== (gender || "") ||
-    userInfo.kids !== kids ||
-    userInfo.partying !== partying ||
-    userInfo.politics !== politics ||
-    (userInfo.pronouns || "") !== (pronouns || "") ||
-    userInfo.religion !== religion
+    (userInfo.pronouns || "") !== (pronouns || "")
   ) {
     if (gender && gender.length > 15)
       return message.error("Gender can only be a maximum of 15 characters.");
@@ -378,17 +361,6 @@ export const updateUser = async (
 
     changesFound = true;
 
-    if (education === undefined && userInfo.education !== undefined)
-      deleteAccountField("education", user.uid);
-    if (kids === undefined && userInfo.kids !== undefined)
-      deleteAccountField("kids", user.uid);
-    if (partying === undefined && userInfo.partying !== undefined)
-      deleteAccountField("partying", user.uid);
-    if (politics === undefined && userInfo.politics !== undefined)
-      deleteAccountField("politics", user.uid);
-    if (religion === undefined && userInfo.religion !== undefined)
-      deleteAccountField("religion", user.uid);
-
     setDoc(
       doc(db, "users_info", user.uid),
       {
@@ -396,14 +368,6 @@ export const updateUser = async (
         birth_date: birthDate ? birthDate.valueOf() : null,
         gender,
         pronouns,
-        ...whatInformationHasChanged(
-          education,
-          kids,
-          partying,
-          politics,
-          religion,
-          userInfo
-        ),
       },
       { merge: true }
     );
@@ -468,32 +432,4 @@ export const updateUser = async (
     } else message.error("Passwords are not the same!");
 
   if (!changesFound) message.info("No changes!");
-};
-
-const whatInformationHasChanged = (
-  education: string | number | undefined,
-  kids: string | number | undefined,
-  partying: string | number | undefined,
-  politics: string | number | undefined,
-  religion: string | number | undefined,
-  userInfo: UserBasicInfo
-) => {
-  let temp: {
-    education?: string | number;
-    kids?: string | number;
-    partying?: string | number;
-    politics?: string | number;
-    religion?: string | number;
-  } = {};
-
-  if (userInfo.education !== education && education !== undefined)
-    temp.education = education;
-  if (userInfo.kids !== kids && kids !== undefined) temp.kids = kids;
-  if (userInfo.partying !== partying && partying !== undefined)
-    temp.partying = partying;
-  if (userInfo.politics !== politics && politics !== undefined)
-    temp.politics = politics;
-  if (userInfo.religion !== religion && religion !== undefined)
-    temp.religion = religion;
-  return temp;
 };

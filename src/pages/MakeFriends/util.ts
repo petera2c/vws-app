@@ -54,13 +54,5 @@ export const getUserMatches = async (
 };
 
 export const hasUserCompletedProfile = (userInfo?: UserBasicInfo) => {
-  return Boolean(
-    userInfo &&
-      userInfo.education !== undefined &&
-      userInfo.kids !== undefined &&
-      userInfo.partying !== undefined &&
-      userInfo.politics !== undefined &&
-      userInfo.religion !== undefined &&
-      userInfo.birth_date !== undefined
-  );
+  return Boolean(userInfo && userInfo.birth_date !== undefined);
 };

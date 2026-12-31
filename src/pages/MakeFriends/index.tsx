@@ -59,7 +59,7 @@ function MakeFriendsPage() {
           }
         >
           <p className="text-center">
-            Complete your profile interests so we can start making you
+            Complete your profile so we can start making you
             recommendations.
           </p>
           <Link to="/account">
@@ -86,9 +86,7 @@ function MakeFriendsPage() {
           {matches.map((matchedUserInfo, index) => {
             return (
               <UserComp
-                additionalUserInfo={matchedUserInfo}
                 key={index}
-                showAdditionaluserInformation
                 showMessageUser
                 userID={matchedUserInfo.userID}
               />

@@ -2,14 +2,9 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { Button, Space } from "antd";
+import { Button } from "antd";
 
-import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
-import { faChampagneGlasses } from "@fortawesome/free-solid-svg-icons";
-import { faLandmark } from "@fortawesome/free-solid-svg-icons";
-import { faPersonPraying } from "@fortawesome/free-solid-svg-icons";
-import { faSchool } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../containers/Container";
@@ -22,12 +17,6 @@ import type { UserBasicInfo } from "../../types";
 
 import { startConversation } from "../../components/Vent/util";
 import {
-  educationList,
-  kidsList,
-  partyingList,
-  politicalBeliefsList,
-} from "../../PersonalOptions";
-import {
   calculateKarma,
   getUserBasicInfo,
   profileHref,
@@ -37,27 +26,18 @@ import {
 
 dayjs.extend(relativeTime);
 
-const listLabel = (list: string[], value: string | number) => {
-  if (typeof value === "number") return list[value];
-  return value;
-};
-
 type UserComponentProps = {
-  additionalUserInfo?: UserBasicInfo;
   displayName?: string;
   isUserOnline?: boolean;
   lastOnline?: number;
-  showAdditionaluserInformation?: boolean;
   showMessageUser?: boolean;
   userID?: string;
 };
 
 function UserComponent({
-  additionalUserInfo,
   displayName,
   isUserOnline,
   lastOnline,
-  showAdditionaluserInformation,
   showMessageUser,
   userID,
 }: UserComponentProps) {
@@ -134,51 +114,6 @@ function UserComponent({
               </Container>
             )}
           </Container>
-        )}
-
-        {showAdditionaluserInformation && (
-          <Space wrap>
-            {additionalUserInfo.education !== undefined && (
-              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                <p>
-                  <FontAwesomeIcon className="mr-2" icon={faSchool} />
-                  {listLabel(educationList, additionalUserInfo.education)}
-                </p>
-              </Container>
-            )}
-            {additionalUserInfo.kids !== undefined && (
-              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                <p>
-                  <FontAwesomeIcon className="mr-2" icon={faBaby} />
-                  {listLabel(kidsList, additionalUserInfo.kids)}
-                </p>
-              </Container>
-            )}
-            {additionalUserInfo.partying !== undefined && (
-              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                <p>
-                  <FontAwesomeIcon className="mr-2" icon={faChampagneGlasses} />
-                  {listLabel(partyingList, additionalUserInfo.partying)}
-                </p>
-              </Container>
-            )}
-            {additionalUserInfo.politics !== undefined && (
-              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                <p>
-                  <FontAwesomeIcon className="mr-2" icon={faLandmark} />
-                  {listLabel(politicalBeliefsList, additionalUserInfo.politics)}
-                </p>
-              </Container>
-            )}
-            {additionalUserInfo.religion !== undefined && (
-              <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                <p>
-                  <FontAwesomeIcon className="mr-2" icon={faPersonPraying} />
-                  {additionalUserInfo.religion}
-                </p>
-              </Container>
-            )}
-          </Space>
         )}
       </Container>
       </Link>

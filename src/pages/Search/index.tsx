@@ -65,7 +65,6 @@ function SearchPage() {
                 <User
                   displayName={displayName}
                   key={user.objectID}
-                  showAdditionaluserInformation={false}
                   showMessageUser={false}
                   userID={user.objectID}
                 />

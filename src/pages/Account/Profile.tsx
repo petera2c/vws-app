@@ -7,14 +7,9 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import TextArea from "react-textarea-autosize";
 import { Button, Dropdown, Modal, Radio, Space, message } from "antd";
 
-import { faBaby } from "@fortawesome/free-solid-svg-icons";
 import { faComments } from "@fortawesome/free-solid-svg-icons";
 import { faMeteor } from "@fortawesome/free-solid-svg-icons";
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
-import { faChampagneGlasses } from "@fortawesome/free-solid-svg-icons";
-import { faLandmark } from "@fortawesome/free-solid-svg-icons";
-import { faPersonPraying } from "@fortawesome/free-solid-svg-icons";
-import { faSchool } from "@fortawesome/free-solid-svg-icons";
 import { faUserLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -41,12 +36,6 @@ import type {
 
 import { askQuestion } from "../../components/Question/util";
 import { startConversation } from "../../components/Vent/util";
-import {
-  educationList,
-  kidsList,
-  partyingList,
-  politicalBeliefsList,
-} from "../../PersonalOptions";
 import {
   blockUser,
   calculateKarma,
@@ -263,60 +252,6 @@ function ProfileSection() {
                 </Container>
               )}
 
-              {(userInfo.education !== undefined ||
-                userInfo.kids !== undefined ||
-                userInfo.partying !== undefined ||
-                userInfo.politics !== undefined ||
-                userInfo.religion !== undefined) && (
-                <Container className="flex shrink-0 flex-wrap gap-2">
-                  {userInfo.education !== undefined && (
-                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                      <FontAwesomeIcon className="mr-2" icon={faSchool} />
-                      <p>
-                        {typeof userInfo.education === "number"
-                          ? educationList[userInfo.education]
-                          : userInfo.education}
-                      </p>
-                    </Container>
-                  )}
-                  {userInfo.kids !== undefined && (
-                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                      <FontAwesomeIcon className="mr-2" icon={faBaby} />
-                      <p>
-                        {typeof userInfo.kids === "number"
-                          ? kidsList[userInfo.kids]
-                          : userInfo.kids}
-                      </p>
-                    </Container>
-                  )}
-                  {userInfo.partying !== undefined && (
-                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                      <FontAwesomeIcon className="mr-2" icon={faChampagneGlasses} />
-                      <p>
-                        {typeof userInfo.partying === "number"
-                          ? partyingList[userInfo.partying]
-                          : userInfo.partying}
-                      </p>
-                    </Container>
-                  )}
-                  {userInfo.politics !== undefined && (
-                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                      <FontAwesomeIcon className="mr-2" icon={faLandmark} />
-                      <p>
-                        {typeof userInfo.politics === "number"
-                          ? politicalBeliefsList[userInfo.politics]
-                          : userInfo.politics}
-                      </p>
-                    </Container>
-                  )}
-                  {userInfo.religion !== undefined && (
-                    <Container className="border border-line [&.active]:border-accent items-center px-2 py-1 rounded">
-                      <FontAwesomeIcon className="mr-2" icon={faPersonPraying} />
-                      <p>{userInfo.religion}</p>
-                    </Container>
-                  )}
-                </Container>
-              )}
               {userBasicInfo.displayName &&
                 search &&
                 (user ? search !== user.uid : true) && (
