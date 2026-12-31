@@ -6,7 +6,7 @@ const meta = preview.meta({
   component: KarmaBadge,
 });
 
-export const Medal = meta.story({
+export const Shield = meta.story({
   args: {
     noOnClick: true,
     userBasicInfo: { displayName: "alex", karma: 80 },

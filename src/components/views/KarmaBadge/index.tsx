@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 
 import { faRocket } from "@fortawesome/free-solid-svg-icons";
-import { faMedal } from "@fortawesome/free-solid-svg-icons";
+import { faShield } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import Container from "../../containers/Container";
@@ -73,16 +73,16 @@ const KarmaBadge: React.FC<Props> = ({
     badgeIcon = faRocket;
   } else if (karma >= 500) {
     badgeColor = "#66a1ff";
-    badgeIcon = faMedal;
+    badgeIcon = faShield;
   } else if (karma >= 250) {
     badgeColor = "#07c556";
-    badgeIcon = faMedal;
+    badgeIcon = faShield;
   } else if (karma >= 100) {
     badgeColor = "#ff6670";
-    badgeIcon = faMedal;
+    badgeIcon = faShield;
   } else if (karma >= 50) {
     badgeColor = "#ff9666";
-    badgeIcon = faMedal;
+    badgeIcon = faShield;
   }
 
   if (badgeColor && badgeIcon)
