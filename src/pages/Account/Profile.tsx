@@ -196,8 +196,7 @@ function ProfileSection() {
                   size="large"
                   userBasicInfo={userBasicInfo}
                 />
-              <Container className="flex flex-1 shrink-0 flex-wrap gap-4">
-                <Container className="flex-col">
+                <Container className="flex-col flex-1">
                   <Container className="items-center gap-2">
                     {isUserOnline && isUserOnline.state === "online" && (
                       <div className="shrink-0 size-2.5 rounded-full bg-online" />
@@ -209,58 +208,58 @@ function ProfileSection() {
                   </Container>
                   <p>{calculateKarma(userBasicInfo)} Karma Points</p>
                 </Container>
-
-                {(Boolean(
-                  dayjs().year() - dayjs(userInfo.birth_date).year()
-                ) ||
-                  userInfo.gender ||
-                  userInfo.pronouns) && (
-                  <Container>
-                    {Boolean(
-                      dayjs().year() - dayjs(userInfo.birth_date).year()
-                    ) && (
-                      <Container className="flex-col">
-                        <h6>Age</h6>
-                        <p>
-                          {dayjs().diff(
-                            dayjs(userInfo.birth_date),
-                            "years"
-                          )}
-                        </p>
-                      </Container>
-                    )}
-
-                    {userInfo.gender && (
-                      <Container className="flex-col ml-2">
-                        <h6>Gender</h6>
-                        <p>{userInfo.gender}</p>
-                      </Container>
-                    )}
-                    {userInfo.pronouns && (
-                      <Container className="flex-col ml-2">
-                        <h6>Pronouns</h6>
-                        <p>{userInfo.pronouns}</p>
-                      </Container>
-                    )}
-                  </Container>
-                )}
-                {userBasicInfo.server_timestamp && (
-                  <Container className="flex-col">
-                    <h6>Created Account</h6>
-                    <p>
-                      {dayjs(userBasicInfo.server_timestamp).format(
-                        "MMMM D YYYY"
-                      )}
-                    </p>
-                  </Container>
-                )}
               </Container>
-              </Container>
+
+              {(Boolean(
+                dayjs().year() - dayjs(userInfo.birth_date).year()
+              ) ||
+                userInfo.gender ||
+                userInfo.pronouns ||
+                userBasicInfo.server_timestamp) && (
+                <Container className="flex flex-wrap gap-4">
+                  {Boolean(
+                    dayjs().year() - dayjs(userInfo.birth_date).year()
+                  ) && (
+                    <Container className="flex-col">
+                      <h6>Age</h6>
+                      <p>
+                        {dayjs().diff(
+                          dayjs(userInfo.birth_date),
+                          "years"
+                        )}
+                      </p>
+                    </Container>
+                  )}
+
+                  {userInfo.gender && (
+                    <Container className="flex-col">
+                      <h6>Gender</h6>
+                      <p>{userInfo.gender}</p>
+                    </Container>
+                  )}
+                  {userInfo.pronouns && (
+                    <Container className="flex-col">
+                      <h6>Pronouns</h6>
+                      <p>{userInfo.pronouns}</p>
+                    </Container>
+                  )}
+                  {userBasicInfo.server_timestamp && (
+                    <Container className="flex-col">
+                      <h6>Created Account</h6>
+                      <p>
+                        {dayjs(userBasicInfo.server_timestamp).format(
+                          "MMMM D YYYY"
+                        )}
+                      </p>
+                    </Container>
+                  )}
+                </Container>
+              )}
 
               {userInfo.bio && (
                 <Container className="flex-col">
                   <h6>Bio</h6>
-                  <p className="break-all overflow-hidden text-secondary fill-secondary">{userInfo.bio}</p>
+                  <p className="break-words overflow-hidden text-secondary fill-secondary">{userInfo.bio}</p>
                 </Container>
               )}
 
@@ -321,7 +320,7 @@ function ProfileSection() {
               {userBasicInfo.displayName &&
                 search &&
                 (user ? search !== user.uid : true) && (
-                  <Container className="items-center justify-between">
+                  <Container className="w-full flex-wrap items-center justify-between gap-2">
                     <Button
                       onClick={() => {
                         const userInteractionIssues = userSignUpProgress(user);
