@@ -90,9 +90,7 @@ export type Question = PaginatedItem & {
 };
 
 export type Conversation = PaginatedItem & {
-  chat_name?: string;
   go_to_inbox?: boolean;
-  group_owner?: string;
   is_group?: boolean;
   last_message?: string;
   last_updated?: number;

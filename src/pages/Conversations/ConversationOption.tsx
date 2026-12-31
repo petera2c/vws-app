@@ -41,7 +41,6 @@ function ConversationOption({
   setActiveConversation,
   setActiveChatUserBasicInfos,
   setConversations,
-  setIsCreateGroupModalVisible,
   userID,
 }: {
   conversation: Conversation;
@@ -49,7 +48,6 @@ function ConversationOption({
   setActiveConversation: (value: Conversation | undefined) => void;
   setActiveChatUserBasicInfos: (value: UserBasicInfo[]) => void;
   setConversations: (value: Conversation[]) => void;
-  setIsCreateGroupModalVisible?: (value: boolean) => void;
   userID?: string;
 }) {
   const isMounted = useIsMounted();
@@ -149,16 +147,15 @@ function ConversationOption({
             ))}
           </Container>
 
-          {(conversation.chat_name || userBasicInfoArray) && (
+          {userBasicInfoArray && (
             <DisplayOnlineAndName
-              chatName={conversation.chat_name}
               hasSeen={hasSeen}
               userBasicInfo={
                 userBasicInfoArray.length > 0 ? userBasicInfoArray[0] : {}
               }
             />
           )}
-          {!conversation.chat_name && userBasicInfoArray.length === 1 && (
+          {userBasicInfoArray.length === 1 && (
             <KarmaBadge
               noOnClick
               userBasicInfo={
@@ -258,12 +255,10 @@ function ConversationOption({
 }
 
 function DisplayOnlineAndName({
-  chatName,
   hasSeen,
   style,
   userBasicInfo,
 }: {
-  chatName?: string;
   hasSeen?: unknown;
   style?: React.CSSProperties;
   userBasicInfo?: { displayName?: string; id?: string };
@@ -274,29 +269,28 @@ function DisplayOnlineAndName({
   useEffect(() => {
     let isUserOnlineSubscribe: (() => void) | undefined;
 
-    if (!chatName)
-      isUserOnlineSubscribe = getIsUserOnline((isUserOnlineObj) => {
-        if (isUserOnlineObj && isUserOnlineObj.state && isMounted()) {
-          if (isUserOnlineObj.state === "online") setIsUserOnline(true);
-          else setIsUserOnline(false);
-        }
-      }, userBasicInfo.id);
+    isUserOnlineSubscribe = getIsUserOnline((isUserOnlineObj) => {
+      if (isUserOnlineObj && isUserOnlineObj.state && isMounted()) {
+        if (isUserOnlineObj.state === "online") setIsUserOnline(true);
+        else setIsUserOnline(false);
+      }
+    }, userBasicInfo.id);
 
     return () => {
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
     };
-  }, [chatName, isMounted, userBasicInfo]);
+  }, [isMounted, userBasicInfo]);
+
+  const displayName = userBasicInfo
+    ? capitolizeFirstChar(userBasicInfo.displayName)
+    : "Anonymous";
 
   return (
     <Container className="flex-1 items-center overflow-hidden gap-2" style={style}>
       <h6 className={"truncate " + (hasSeen ? "text-secondary fill-secondary" : "!text-primary")}>
-        {chatName
-          ? chatName
-          : userBasicInfo
-          ? capitolizeFirstChar(userBasicInfo.displayName)
-          : "Anonymous"}
+        {displayName}
       </h6>
-      {!chatName && isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
+      {isUserOnline && <div className="shrink-0 size-2.5 rounded-full bg-online" />}
     </Container>
   );
 }

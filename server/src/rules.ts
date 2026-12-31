@@ -33,6 +33,32 @@ const changedKeys = (before: DocData | null, after: DocData) => {
   return changed;
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+const isDirectConversationCreate = (after: DocData, userID: string) => {
+  if (after.is_group || after.chat_name || after.group_owner) return false;
+  if (!Array.isArray(after.members) || after.members.length !== 2) return false;
+  if (!after.members.includes(userID)) return false;
+  return after.members.every((member) => typeof member === "string" && member.length > 0);
+};
+
+const isLeavingConversation = (
+  beforeMembers: unknown,
+  afterMembers: unknown,
+  userID: string
+) => {
+  if (!Array.isArray(beforeMembers) || !beforeMembers.includes(userID)) return false;
+  if (isRecord(afterMembers))
+    return afterMembers.type === "arrayRemove" && afterMembers.value === userID;
+  if (!Array.isArray(afterMembers) || afterMembers.includes(userID)) return false;
+  if (afterMembers.some((member) => typeof member !== "string")) return false;
+  if (!afterMembers.every((member) => beforeMembers.includes(member))) return false;
+  return beforeMembers.every(
+    (member) => member === userID || afterMembers.includes(member)
+  );
+};
+
 export const canReadDoc = async (
   collection: string,
   id: string,
@@ -148,11 +174,13 @@ export const canWriteDoc = async (
   if (collection === "conversations") {
     if (!after) return false;
     if (!(await karmaAllowsPost(user))) return false;
-    if (!before)
-      return Array.isArray(after.members) && after.members.includes(user.uid);
+    if (!before) return isDirectConversationCreate(after, user.uid);
     if (!Array.isArray(before.members) || !before.members.includes(user.uid)) return false;
-    const blocked = ["group_owner", "is_group", "server_timestamp"];
-    return !changedKeys(before, after).some((key) => blocked.includes(key));
+    const blocked = ["chat_name", "group_owner", "is_group", "server_timestamp"];
+    if (changedKeys(before, after).some((key) => blocked.includes(key))) return false;
+    if (JSON.stringify(before.members) !== JSON.stringify(after.members))
+      return isLeavingConversation(before.members, after.members, user.uid);
+    return true;
   }
 
   if (collection === "messages") {

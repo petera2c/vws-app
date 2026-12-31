@@ -29,9 +29,7 @@ function MobileConversations() {
   const { user } = useContext(UserContext);
 
   const [activeConversation, setActiveConversation] = useState<{
-    chat_name?: string;
     id?: string;
-    is_group?: boolean;
     members?: string[];
   }>();
   const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState<

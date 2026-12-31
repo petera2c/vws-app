@@ -283,26 +283,36 @@ export const getConversations = async (
   setConversations: (conversations: Conversation[]) => void,
   userID: string
 ) => {
-  const startAt = getEndAtValueTimestamp(conversations);
-
-  const conversationsQuerySnapshot = await getDocs(
-    query(
-      collection(db, "conversations"),
-      where("members", "array-contains", userID),
-      orderBy("last_updated", "desc"),
-      startAfter(startAt),
-      limit(5)
-    )
-  );
-
+  let startAt = getEndAtValueTimestamp(conversations);
   let newConversations: Conversation[] = [];
-  conversationsQuerySnapshot.docs.forEach((item, i) => {
-    newConversations.push({
-      id: item.id,
-      ...item.data(),
-      doc: conversationsQuerySnapshot.docs[i],
+  let fetchedFullPage = true;
+
+  while (newConversations.length < 5 && fetchedFullPage) {
+    const conversationsQuerySnapshot = await getDocs(
+      query(
+        collection(db, "conversations"),
+        where("members", "array-contains", userID),
+        orderBy("last_updated", "desc"),
+        startAfter(startAt),
+        limit(5)
+      )
+    );
+
+    fetchedFullPage = conversationsQuerySnapshot.docs.length >= 5;
+
+    conversationsQuerySnapshot.docs.forEach((item, i) => {
+      startAt = conversationsQuerySnapshot.docs[i];
+      if (item.data().is_group) return;
+      if (newConversations.length >= 5) return;
+      newConversations.push({
+        id: item.id,
+        ...item.data(),
+        doc: conversationsQuerySnapshot.docs[i],
+      });
     });
-  });
+
+    if (conversationsQuerySnapshot.docs.length === 0) fetchedFullPage = false;
+  }
 
   if (isMounted()) setConversations(newConversations);
 };
@@ -374,7 +384,7 @@ export const mostRecentConversationListener = (
 
       if (first) {
         first = false;
-      } else if (conversationDoc && isMounted()) {
+      } else if (conversationDoc && isMounted() && !conversationDoc.data().is_group) {
         setConversations((oldConversations) => {
           const isConversationAlreadyListening = oldConversations.some(
             (obj) => obj.id === conversationDoc.id
@@ -454,11 +464,14 @@ export const setInitialConversationsAndActiveConversation = async (
   if (!isMounted()) return;
 
   const search = readSearchParam(window.location.search, "id");
+  const directConversations = newConversations.filter(
+    (conversation) => !conversation.is_group
+  );
 
   if (isMounted()) setCanLoadMore(newConversations.length >= 5);
 
   if (search) {
-    const foundConversation = newConversations.find(
+    const foundConversation = directConversations.find(
       (conversation) => conversation.id === search
     );
 
@@ -469,7 +482,7 @@ export const setInitialConversationsAndActiveConversation = async (
           doc(db, "conversations", search)
         );
 
-        if (conversationDoc.exists())
+        if (conversationDoc.exists() && !conversationDoc.data().is_group)
           setActiveConversation({
             id: conversationDoc.id,
             doc: conversationDoc,
@@ -480,9 +493,9 @@ export const setInitialConversationsAndActiveConversation = async (
         console.log(e);
       }
     }
-  } else if (openFirstChat && newConversations.length > 0) {
-    setActiveConversation(newConversations[0]);
+  } else if (openFirstChat && directConversations.length > 0) {
+    setActiveConversation(directConversations[0]);
   } else setActiveConversation(false);
 
-  if (isMounted()) setConversations(newConversations);
+  if (isMounted()) setConversations(directConversations);
 };

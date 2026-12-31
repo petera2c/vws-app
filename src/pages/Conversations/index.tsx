@@ -5,7 +5,6 @@ import { Button } from "antd";
 import Chat from "./chat";
 import Container from "../../components/containers/Container";
 import ConversationOption from "./ConversationOption";
-import CreateGroupChatModal from "../../components/modals/CreateGroupChat";
 import EmptyState from "../../components/EmptyState";
 import MobileIndex from "./MobileIndex";
 import Page from "../../components/containers/Page";
@@ -33,16 +32,11 @@ function Conversations() {
     { displayName?: string; id?: string }[]
   >();
   const [activeConversation, setActiveConversation] = useState<{
-    chat_name?: string;
     id?: string;
-    is_group?: boolean;
     members?: string[];
   }>();
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [groupChatEditting, setGroupChatEditting] = useState<unknown>();
-  const [isCreateGroupModalVisible, setIsCreateGroupModalVisible] =
-    useState<boolean>();
   const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
@@ -81,19 +75,6 @@ function Conversations() {
     <Page className="bg-page overflow-hidden">
       <Container className="flex-1 w-full gap-4 overflow-hidden p-4">
         <Container className="relative min-w-[320px] w-[320px] max-w-[500px] flex-col overflow-auto bg-surface rounded-lg p-4">
-          {user && user.emailVerified && (
-            <Button
-              className="mb-2"
-              onClick={() => {
-                setGroupChatEditting(false);
-                setIsCreateGroupModalVisible(true);
-              }}
-              size="large"
-              type="primary"
-            >
-              New Group Chat
-            </Button>
-          )}
           {conversations.length === 0 && (
             <EmptyState
               action={
@@ -120,7 +101,6 @@ function Conversations() {
                   setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
                   setActiveConversation={setActiveConversation}
                   setConversations={setConversations}
-                  setIsCreateGroupModalVisible={setIsCreateGroupModalVisible}
                   userID={user.uid}
                 />
               );
@@ -205,8 +185,6 @@ function Conversations() {
                 )}
                 setActiveConversation={setActiveConversation}
                 setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
-                setGroupChatEditting={setGroupChatEditting}
-                setIsCreateGroupModalVisible={setIsCreateGroupModalVisible}
                 userID={user.uid}
               />
             )}
@@ -216,12 +194,6 @@ function Conversations() {
         <StarterModal
           activeModal={starterModal}
           setActiveModal={setStarterModal}
-        />
-      )}
-      {isCreateGroupModalVisible && (
-        <CreateGroupChatModal
-          close={() => setIsCreateGroupModalVisible(false)}
-          groupChatEditting={groupChatEditting}
         />
       )}
     </Page>

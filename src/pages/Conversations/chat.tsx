@@ -11,7 +11,7 @@ import MakeAvatar from "../../components/views/MakeAvatar";
 import Message from "./message";
 
 import type { Dispatch, SetStateAction } from "react";
-import type { ChatMessage, Conversation, UserBasicInfo } from "../../types";
+import type { ChatMessage, UserBasicInfo } from "../../types";
 import {
   capitolizeFirstChar,
   getIsMobileOrTablet,
@@ -38,8 +38,6 @@ function Chat({
   isChatInConversationsArray,
   setActiveChatUserBasicInfos,
   setActiveConversation,
-  setGroupChatEditting,
-  setIsCreateGroupModalVisible,
   userID,
 }: {
   activeChatUserBasicInfos?: {
@@ -47,16 +45,12 @@ function Chat({
     id?: string;
   }[];
   activeConversation?: {
-    chat_name?: string;
     id?: string;
-    is_group?: boolean;
     members?: string[];
   };
   isChatInConversationsArray?: boolean;
   setActiveChatUserBasicInfos?: (value: UserBasicInfo[]) => void;
   setActiveConversation?: (value: unknown) => void;
-  setGroupChatEditting?: (value: unknown) => void;
-  setIsCreateGroupModalVisible?: (value: boolean) => void;
   userID?: string;
 }) {
   const isMounted = useIsMounted();
@@ -165,86 +159,41 @@ function Chat({
   return (
     <Container className="flex-col flex-1 w-full items-center justify-center overflow-hidden rounded-lg">
       <Container className="justify-between w-full border-b border-line [&.active]:border-accent p-4">
-        {activeConversation.is_group ? (
-          <Button
-            onClick={() => {
-              setGroupChatEditting(activeConversation);
-              setIsCreateGroupModalVisible(true);
-            }}
-            type="text"
-          >
-            <Container className="items-center gap-1">
-              <Container className="items-end">
-                {activeChatUserBasicInfos &&
-                  activeChatUserBasicInfos.map((userBasicInfo, index) => (
-                    <Container
-                      className="relative"
-                      key={userBasicInfo.id}
-                      style={{
-                        marginLeft: index === 0 ? 0 : -8,
-                      }}
-                    >
-                      <MakeAvatar
-                        displayName={userBasicInfo.displayName}
-                        userBasicInfo={userBasicInfo}
-                        size="small"
-                      />
-                    </Container>
-                  ))}
-              </Container>
-              <h5
-                className="hover:underline"
-                style={{
-                  transform:
-                    activeChatUserBasicInfos &&
-                    activeChatUserBasicInfos.length > 1
-                      ? "translateX(-" +
-                        (activeChatUserBasicInfos.length - 1) * 28 +
-                        "px)"
-                      : "",
-                }}
-              >
-                {activeConversation.chat_name}
-              </h5>
-            </Container>
-          </Button>
-        ) : (
-          <Container className="items-center gap-1">
-            <Container className="items-end">
-              {activeChatUserBasicInfos &&
-                activeChatUserBasicInfos.map((userBasicInfo, index) => (
-                  <Container
-                    className="relative"
-                    key={userBasicInfo.id}
-                    style={{
-                      marginLeft: index === 0 ? 0 : -8,
-                    }}
-                  >
-                    <MakeAvatar
-                      displayName={userBasicInfo.displayName}
-                      userBasicInfo={userBasicInfo}
-                      size="small"
-                    />
-                  </Container>
-                ))}
-            </Container>
-            {activeChatUserBasicInfos && activeChatUserBasicInfos[0] && (
-              <Link
-                className="flex"
-                to={profileHref(activeChatUserBasicInfos[0].id || "")}
-              >
-                <h5 className="hover:underline mr-2">
-                  {capitolizeFirstChar(activeChatUserBasicInfos[0].displayName)}
-                </h5>
-
-                <KarmaBadge
-                  noOnClick
-                  userBasicInfo={activeChatUserBasicInfos[0]}
-                />
-              </Link>
-            )}
+        <Container className="items-center gap-1">
+          <Container className="items-end">
+            {activeChatUserBasicInfos &&
+              activeChatUserBasicInfos.map((userBasicInfo, index) => (
+                <Container
+                  className="relative"
+                  key={userBasicInfo.id}
+                  style={{
+                    marginLeft: index === 0 ? 0 : -8,
+                  }}
+                >
+                  <MakeAvatar
+                    displayName={userBasicInfo.displayName}
+                    userBasicInfo={userBasicInfo}
+                    size="small"
+                  />
+                </Container>
+              ))}
           </Container>
-        )}
+          {activeChatUserBasicInfos && activeChatUserBasicInfos[0] && (
+            <Link
+              className="flex"
+              to={profileHref(activeChatUserBasicInfos[0].id || "")}
+            >
+              <h5 className="hover:underline mr-2">
+                {capitolizeFirstChar(activeChatUserBasicInfos[0].displayName)}
+              </h5>
+
+              <KarmaBadge
+                noOnClick
+                userBasicInfo={activeChatUserBasicInfos[0]}
+              />
+            </Link>
+          )}
+        </Container>
 
         {isMobileOrTablet && (
           <Button
