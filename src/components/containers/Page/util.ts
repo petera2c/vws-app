@@ -11,6 +11,16 @@ export const getMetaData = (page: string, search: string) => {
     };
   }
 
+  if (page.startsWith("/vent/")) {
+    return {
+      description:
+        "Read this anonymous vent on Vent With Strangers and leave a supportive comment.",
+      keywords: "",
+      noindex: false,
+      title: "Vent | Vent With Strangers",
+    };
+  }
+
   if (page === "/profile" && !search) {
     return {
       description: "",

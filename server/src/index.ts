@@ -31,10 +31,14 @@ import {
 import { connectMongo } from "./mongo";
 import { emitCollection, emitDoc, emitPath, setIo } from "./realtime";
 import { canReadDoc, canReadQuery, canWriteDoc } from "./rules";
+import { compressionMiddleware } from "./compress";
 import {
   readRequestSeo,
   renderIndexHtml,
-  renderSitemapXml,
+  renderSitemapIndexXml,
+  renderStaticSitemapXml,
+  renderTagsSitemapXml,
+  renderVentsSitemapXml,
   robotsTxt,
 } from "./seoHtml";
 import { attachVideoChat, readIceServers } from "./videoChat";
@@ -145,6 +149,7 @@ const start = async () => {
     return res.redirect(301, "https://www.ventwithstrangers.com" + req.originalUrl);
   });
   app.use(cors({ origin: true, credentials: true }));
+  app.use(compressionMiddleware);
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/api/health", (_req, res) => {
@@ -347,10 +352,40 @@ const start = async () => {
   });
 
   app.get("/robots.txt", (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=3600");
     res.type("text/plain").send(robotsTxt);
   });
+
+  const sendSitemap = async (
+    res: express.Response,
+    render: () => Promise<string>
+  ) => {
+    try {
+      const xml = await render();
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.type("application/xml").send(xml);
+    } catch (error) {
+      console.error("Sitemap generation failed", error);
+      res.status(500).type("text/plain").send("Sitemap unavailable");
+    }
+  };
+
   app.get("/sitemap.xml", async (_req, res) => {
-    res.type("application/xml").send(await renderSitemapXml());
+    await sendSitemap(res, renderSitemapIndexXml);
+  });
+  app.get("/sitemaps/static.xml", async (_req, res) => {
+    await sendSitemap(res, renderStaticSitemapXml);
+  });
+  app.get("/sitemaps/tags.xml", async (_req, res) => {
+    await sendSitemap(res, renderTagsSitemapXml);
+  });
+  app.get("/sitemaps/vents-:page.xml", async (req, res) => {
+    const page = Number(req.params.page);
+    if (!Number.isInteger(page) || page < 1) {
+      res.status(404).type("text/plain").send("Sitemap not found");
+      return;
+    }
+    await sendSitemap(res, () => renderVentsSitemapXml(page));
   });
 
   const distPath = path.resolve(
@@ -358,12 +393,54 @@ const start = async () => {
     "../../dist",
   );
   if (existsSync(distPath)) {
-    app.use(express.static(distPath, { index: false }));
+    app.use((req, res, next) => {
+      if (req.method !== "GET" && req.method !== "HEAD") return next();
+      if (req.path === "/index.html" || req.path === "/index.htm") {
+        const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+        return res.redirect(301, "/" + query);
+      }
+      if (req.path.length > 1 && req.path.endsWith("/")) {
+        const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+        return res.redirect(301, req.path.slice(0, -1) + query);
+      }
+      next();
+    });
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+            return;
+          }
+          if (filePath.endsWith(".html")) {
+            res.setHeader("Cache-Control", "no-cache");
+            return;
+          }
+          res.setHeader("Cache-Control", "public, max-age=86400");
+        },
+      })
+    );
     app.get("/{*splat}", async (req, res) => {
-      const html = await readFile(path.join(distPath, "index.html"), "utf8");
-      const pathname = normalizePath(req.path);
-      const { seo, status } = await readRequestSeo(pathname);
-      res.status(status).type("html").send(renderIndexHtml(html, seo, pathname));
+      try {
+        const html = await readFile(path.join(distPath, "index.html"), "utf8");
+        const pathname = normalizePath(req.path);
+        const result = await readRequestSeo(pathname);
+        if (result.kind === "redirect") {
+          const query = req.url.includes("?")
+            ? req.url.slice(req.url.indexOf("?"))
+            : "";
+          return res.redirect(result.status, result.location + query);
+        }
+        res.setHeader("Cache-Control", "no-cache");
+        res
+          .status(result.status)
+          .type("html")
+          .send(renderIndexHtml(html, result.seo, result.pathname));
+      } catch (error) {
+        console.error("Failed to render page", error);
+        res.status(500).type("text/plain").send("Unable to load the page.");
+      }
     });
   }
 

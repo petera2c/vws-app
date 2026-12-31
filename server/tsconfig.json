@@ -10,5 +10,11 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src", "../src/seo/pages.ts", "../src/seo/html.ts"]
+  "include": [
+    "src",
+    "../src/seo/pages.ts",
+    "../src/seo/html.ts",
+    "../src/seo/slug.ts",
+    "../src/seo/quality.ts"
+  ]
 }

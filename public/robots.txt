@@ -1,12 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /account
-Disallow: /avatar
-Disallow: /chat
-Disallow: /settings
-Disallow: /notifications
-Disallow: /search
-Disallow: /profile
-Disallow: /rewards
-Disallow: /my-feed
+Disallow: /api/
 Sitemap: https://www.ventwithstrangers.com/sitemap.xml

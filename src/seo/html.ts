@@ -1,5 +1,6 @@
 import {
   canonicalUrl,
+  crawlNavHtml,
   defaultImage,
   escapeHtml,
   siteName,
@@ -11,51 +12,74 @@ const seoArticle = (seo: PageSeo, pathname: string) => {
   const paragraphs = seo.body
     .map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>")
     .join("");
-  const links =
-    '<p><a href="/">Vent With Strangers</a> · <a href="/chat-with-strangers">Talk with strangers on video</a> · <a href="/omegle-alternative">Omegle alternative for conversation</a> · <a href="/rules">Rules</a></p>';
+  const main =
+    seo.contentHtml ||
+    "<h1>" + escapeHtml(seo.heading) + "</h1>" + paragraphs;
   return (
-    '<article id="seo-fallback"><h1>' +
-    escapeHtml(seo.heading) +
-    "</h1>" +
-    paragraphs +
-    links +
+    '<div id="seo-content"><article>' +
+    main +
+    "</article>" +
+    crawlNavHtml() +
     '<p><a href="' +
-    escapeHtml(canonicalUrl(pathname)) +
+    escapeHtml(canonicalUrl(seo.canonicalPath || pathname)) +
     '">' +
     escapeHtml(siteName) +
-    "</a></p></article>"
+    "</a></p></div>"
   );
 };
 
-const jsonLd = (seo: PageSeo, pathname: string) => {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteName,
-    url: siteOrigin + "/",
-    description: seo.description,
-    publisher: {
-      "@type": "Organization",
+const defaultJsonLd = (seo: PageSeo, pathname: string) => {
+  const url = canonicalUrl(seo.canonicalPath || pathname);
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
       name: siteName,
       url: siteOrigin + "/",
+      description: seo.description,
+      publisher: {
+        "@type": "Organization",
+        name: siteName,
+        url: siteOrigin + "/",
+      },
     },
-  };
-  const pageData = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: seo.title,
-    description: seo.description,
-    url: canonicalUrl(pathname),
-    isPartOf: { "@type": "WebSite", name: siteName, url: siteOrigin + "/" },
-  };
-  return (
-    '<script type="application/ld+json">' +
-    JSON.stringify(data) +
-    "</script>" +
-    '<script type="application/ld+json">' +
-    JSON.stringify(pageData) +
-    "</script>"
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: seo.title,
+      description: seo.description,
+      url,
+      isPartOf: { "@type": "WebSite", name: siteName, url: siteOrigin + "/" },
+    },
+  ];
+};
+
+const jsonLdScripts = (seo: PageSeo, pathname: string) => {
+  const blocks = seo.jsonLd && seo.jsonLd.length > 0 ? seo.jsonLd : defaultJsonLd(seo, pathname);
+  return blocks
+    .map(
+      (block) =>
+        '<script type="application/ld+json">' + JSON.stringify(block) + "</script>"
+    )
+    .join("");
+};
+
+const stripSeoTags = (html: string) => {
+  let next = html.replace(/<title[^>]*>[\s\S]*?<\/title>/gi, "");
+  next = next.replace(
+    /<meta\b[^>]*(?:name|property)=["'](?:description|robots|title|keywords|twitter:[^"']+|og:[^"']+|image)["'][^>]*>/gi,
+    ""
   );
+  next = next.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, "");
+  next = next.replace(
+    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+    ""
+  );
+  next = next.replace(
+    /<style>\s*#seo-fallback[\s\S]*?<\/style>/gi,
+    ""
+  );
+  return next;
 };
 
 export const renderIndexHtml = (
@@ -63,39 +87,36 @@ export const renderIndexHtml = (
   seo: PageSeo,
   pathname: string
 ) => {
-  const canonical = canonicalUrl(pathname);
+  const canonical = canonicalUrl(seo.canonicalPath || pathname);
   const robots = seo.noindex ? "noindex,follow" : "index,follow";
-  let next = html.replace(
-    /<title[^>]*>[\s\S]*?<\/title>/,
-    "<title>" + escapeHtml(seo.title) + "</title>"
-  );
-  next = next.replace(
-    /<meta[^>]*name="description"[^>]*>/,
-    '<meta name="description" content="' + escapeHtml(seo.description) + '" />'
-  );
-  next = next.replace(
-    /<meta[^>]*property="og:title"[^>]*>/,
-    '<meta property="og:title" content="' + escapeHtml(seo.title) + '" />'
-  );
-  next = next.replace(
-    /<meta[^>]*property="og:description"[^>]*>/,
-    '<meta property="og:description" content="' +
-      escapeHtml(seo.description) +
-      '" />'
-  );
-  next = next.replace(/<link rel="canonical"[^>]*>/, "");
+  const ogType = seo.ogType || "website";
+  let next = stripSeoTags(html);
 
   const extraHead =
+    "<title>" +
+    escapeHtml(seo.title) +
+    "</title>" +
+    '<meta name="description" content="' +
+    escapeHtml(seo.description) +
+    '" />' +
     '<link rel="canonical" href="' +
     escapeHtml(canonical) +
     '" />' +
     '<meta name="robots" content="' +
     robots +
     '" />' +
+    '<meta property="og:title" content="' +
+    escapeHtml(seo.title) +
+    '" />' +
+    '<meta property="og:description" content="' +
+    escapeHtml(seo.description) +
+    '" />' +
     '<meta property="og:url" content="' +
     escapeHtml(canonical) +
     '" />' +
-    '<meta property="og:type" content="website" />' +
+    '<meta property="og:type" content="' +
+    escapeHtml(ogType) +
+    '" />' +
     '<meta property="og:site_name" content="' +
     escapeHtml(siteName) +
     '" />' +
@@ -109,13 +130,19 @@ export const renderIndexHtml = (
     '<meta name="twitter:description" content="' +
     escapeHtml(seo.description) +
     '" />' +
-    jsonLd(seo, pathname);
+    jsonLdScripts(seo, pathname);
 
   next = next.replace("</head>", extraHead + "</head>");
   next = next.replace(
-    '<div id="root"></div>',
+    /<div id="root"><\/div>/,
     '<div id="root">' + seoArticle(seo, pathname) + "</div>"
   );
+  if (!next.includes('id="seo-content"')) {
+    next = next.replace(
+      /<div id="root">[\s\S]*?<\/div>/,
+      '<div id="root">' + seoArticle(seo, pathname) + "</div>"
+    );
+  }
   return next;
 };
 

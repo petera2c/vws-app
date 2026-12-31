@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "antd";
 
 import Container from "../../../components/containers/Container";
@@ -8,27 +8,20 @@ import Page from "../../../components/containers/Page";
 import SubscribeColumn from "../../../components/SubscribeColumn";
 import Vent from "../../../components/Vent";
 
+import { getVent } from "../../../components/Vent/util";
+import { isIndexableVent } from "../../../seo/quality";
+import { parseVentPath, ventPath } from "../../../seo/slug";
 import { getIsMobileOrTablet } from "../../../util";
 import { getMeta } from "./util";
-
-const getVentIdFromURL = (pathname: string) => {
-  if (pathname) {
-    const ventIdStart = pathname.slice(6, pathname.length);
-    let ventID = "";
-    for (let index = 0; index < ventIdStart.length; index++) {
-      if (ventIdStart[index] === "/") break;
-      ventID += ventIdStart[index];
-    }
-
-    return ventID;
-  }
-};
+import type { Vent as VentType } from "../../../types";
 
 function VentPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { pathname } = location;
 
   const [title, setTitle] = useState("");
+  const [noindex, setNoindex] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
@@ -44,9 +37,8 @@ function VentPage() {
     }
   }
 
-  const regexMatch = getVentIdFromURL(pathname);
-  let ventID;
-  if (regexMatch) ventID = regexMatch;
+  const parsed = parseVentPath(pathname);
+  const ventID = parsed?.id;
 
   if (ventFromMeta && ventFromMeta.id !== ventID) ventFromMeta = null;
 
@@ -54,8 +46,27 @@ function VentPage() {
     setIsMobileOrTablet(getIsMobileOrTablet());
   }, []);
 
+  useEffect(() => {
+    if (!ventID) return;
+    getVent((vent: VentType | null) => {
+      if (!vent) {
+        setVentFound(false);
+        return;
+      }
+      const canonical = ventPath(vent.id || ventID, vent.title);
+      if (pathname !== canonical) {
+        navigate(canonical, { replace: true });
+        return;
+      }
+      setTitle(vent.title || "");
+      setNoindex(
+        !isIndexableVent(vent.title, vent.description, vent.new_tags)
+      );
+    }, ventID);
+  }, [navigate, pathname, ventID]);
+
   return (
-    <Page className="p-4" title={title}>
+    <Page className="p-4" noindex={noindex || ventFound === false} title={title}>
       <Container className="flex-1">
         {ventFound === false && (
           <EmptyState
