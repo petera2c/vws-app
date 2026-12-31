@@ -524,6 +524,7 @@ function ProfileSection() {
                 );
               }}
               scrollableTarget="scrollable-div"
+              style={{ overflow: "visible" }}
             >
               <Space className="w-full" orientation="vertical" size="middle">
                 {vents &&
