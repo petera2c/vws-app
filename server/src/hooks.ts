@@ -139,8 +139,29 @@ export const onUserRewardsWrite = async (
   }
 };
 
+const createdCountCollection = (field: string) => {
+  if (field === "created_comments_counter") return "comments";
+  if (field === "created_vents_counter") return "vents";
+  if (field === "created_quotes_counter") return "quotes";
+  return undefined;
+};
+
 const bumpRewards = async (userID: string, field: string) => {
-  const before = await getRawDoc("user_rewards", userID);
+  let before = await getRawDoc("user_rewards", userID);
+  const collection = createdCountCollection(field);
+  if (collection) {
+    const live = await getDb()
+      .collection(collection)
+      .countDocuments({ userID });
+    const stored =
+      before && typeof before[field] === "number" ? before[field] : undefined;
+    if (stored === undefined || stored < live - 1) {
+      await setDocFields("user_rewards", userID, {
+        [field]: Math.max(0, live - 1),
+      });
+      before = await getRawDoc("user_rewards", userID);
+    }
+  }
   await incrementField("user_rewards", userID, field, 1);
   const after = await getRawDoc("user_rewards", userID);
   await onUserRewardsWrite(userID, before, after);

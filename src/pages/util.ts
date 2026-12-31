@@ -64,6 +64,7 @@ export const newRewardListener = (
   userID: string,
   first = true
 ) => {
+  let lastRewardId: string | undefined;
   const unsubscribe = onSnapshot(
     query(
       collection(db, "rewards"),
@@ -72,20 +73,22 @@ export const newRewardListener = (
       limit(1)
     ),
     (querySnapshot) => {
+      const latest = querySnapshot.docs?.[0];
+      const latestId = latest?.id;
       if (first) {
         first = false;
-      } else if (
-        querySnapshot.docs &&
-        querySnapshot.docs[0] &&
-        isMounted.current
-      ) {
-        setNewReward(() => {
-          return {
-            id: querySnapshot.docs[0].id,
-            ...querySnapshot.docs[0].data(),
-          };
-        });
+        lastRewardId = latestId;
+        return;
       }
+      if (!latest || !latestId || latestId === lastRewardId || !isMounted.current)
+        return;
+      lastRewardId = latestId;
+      setNewReward(() => {
+        return {
+          id: latest.id,
+          ...latest.data(),
+        };
+      });
     }
   );
 
