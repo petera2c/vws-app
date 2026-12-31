@@ -3,7 +3,6 @@ import { Button } from "antd";
 import { off } from "../../db/database";
 
 import Container from "../containers/Container";
-import LoadingHeart from "../views/loaders/Heart";
 import DisplayName from "../views/DisplayName";
 import LikeButton from "../views/LikeButton";
 import MentionsField from "../MentionsField";
@@ -94,7 +93,7 @@ function Comment({
     return listenToComment(commentID, isMounted, setComment);
   }, [commentID, isMounted]);
 
-  if (user && isContentBlocked === undefined) return <LoadingHeart />;
+  if (user && isContentBlocked === undefined) return null;
 
   if (isContentBlocked) return <div />;
 
