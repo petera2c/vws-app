@@ -121,5 +121,6 @@ export const deleteQuestion = async (
       questions.filter((question) => question.id !== questionID)
     );
   await deleteDoc(doc(db, "questions", questionID));
+  trackEvent("delete_question");
   message.success("Question deleted!");
 };

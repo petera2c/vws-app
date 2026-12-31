@@ -81,6 +81,7 @@ export const sendVideoChat = (text: string) => {
 
 export const reportVideoPartner = () => {
   getSocket().emit("video:report");
+  trackEvent("report_video");
 };
 
 export const videoWaitingListener = (callback: (count: number) => void) => {

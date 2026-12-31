@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import { trackEvent } from "../../analytics";
 import { searchHref } from "../../util";
 
 type SearchFormProps = {
@@ -33,7 +34,10 @@ function SearchForm({
       }
       onSubmit={(event) => {
         event.preventDefault();
-        if (ventSearchString) navigate(searchHref(ventSearchString));
+        if (ventSearchString) {
+          trackEvent("search");
+          navigate(searchHref(ventSearchString));
+        }
         onSearch?.();
       }}
     >

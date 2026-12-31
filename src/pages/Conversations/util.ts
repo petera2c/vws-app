@@ -103,6 +103,7 @@ export const deleteConversation = async (
   setActiveConversation(false);
   navigate("/chat");
 
+  trackEvent("delete_conversation");
   message.success("Success!");
 };
 
@@ -121,6 +122,7 @@ export const deleteMessage = async (
   await deleteDoc(
     doc(db, "conversation_extra_data", conversationID, "messages", messageID)
   );
+  trackEvent("delete_message");
   message.success("Message deleted!");
 };
 
@@ -137,6 +139,7 @@ export const reportMessage = async (
     userID,
   });
 
+  trackEvent("report_message");
   message.success("Report successful");
 };
 
@@ -426,6 +429,8 @@ export const muteChat = async (
   value: boolean | null
 ) => {
   set(ref(db2, "muted/" + conversationID + "/" + userID), value);
+  if (value) trackEvent("mute_chat");
+  else trackEvent("unmute_chat");
 };
 
 export const readConversation = async (

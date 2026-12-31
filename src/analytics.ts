@@ -11,10 +11,6 @@ export const trackEvent = (
   window.gtag("event", name, params);
 };
 
-export const trackPageView = (pagePath: string) => {
-  trackEvent("page_view", { page_path: pagePath });
-};
-
 const featureFromPath = (pathname: string) => {
   if (
     pathname === "/" ||
@@ -48,7 +44,27 @@ const featureFromPath = (pathname: string) => {
   ) {
     return "account";
   }
+  if (pathname === "/vent-chat") return "vent_chat";
+  if (pathname === "/vent-anonymously") return "vent_anonymously";
+  if (pathname === "/venting-websites") return "venting_websites";
+  if (pathname === "/omegle-alternative") return "omegle_alternative";
+  if (
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/verified-email"
+  ) {
+    return "auth";
+  }
   return "other";
+};
+
+export const trackPageView = (pagePath: string) => {
+  trackEvent("page_view", {
+    page_path: pagePath,
+    feature: featureFromPath(pagePath),
+  });
 };
 
 const isPrivateLink = (pathname: string) =>

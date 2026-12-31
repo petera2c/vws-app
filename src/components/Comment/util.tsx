@@ -29,6 +29,7 @@ export const deleteComment = async (
       return [...comments];
     });
   await deleteDoc(doc(db, "comments", commentID));
+  trackEvent("delete_comment");
   message.success("Comment deleted!");
 };
 
@@ -50,6 +51,7 @@ export const editComment = async (
     comments[commentIndex].text = commentString;
     return [...comments];
   });
+  trackEvent("edit_comment");
 };
 
 export const getComment = async (commentID: string) => {
@@ -126,6 +128,7 @@ export const reportComment = async (
     ventID,
   });
 
+  trackEvent("report_comment");
   message.success("Report successful");
 };
 

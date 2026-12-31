@@ -200,7 +200,8 @@ export const saveVent = async (
   } else {
     const newVent = await addDoc(collection(db, "vents"), ventObject);
     newVentID = newVent.id;
-    trackEvent("post_vent");
+    if (isBirthdayPost) trackEvent("post_vent", { birthday: true });
+    else trackEvent("post_vent");
   }
 
   return { id: newVentID, title: ventObject.title };

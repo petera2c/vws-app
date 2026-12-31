@@ -4,6 +4,7 @@ import { Switch } from "antd";
 import Container from "../containers/Container";
 
 import { UserContext } from "../../context";
+import { trackEvent } from "../../analytics";
 import { doc, setDoc } from "../../db/firestore";
 import { db } from "../../config/db_init";
 
@@ -18,6 +19,7 @@ function AnonymousSwitch() {
         checked={anonymous}
         onChange={async (checked) => {
           setAnonymous(checked);
+          trackEvent("set_anonymous", { anonymous: checked });
           if (!user) return;
           await setDoc(
             doc(db, "users_settings", user.uid),

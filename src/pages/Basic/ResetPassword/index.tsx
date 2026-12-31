@@ -6,6 +6,7 @@ import { message } from "../../../antdMessage";
 import Page from "../../../components/containers/Page";
 
 import { resetPassword } from "../../../auth";
+import { trackEvent } from "../../../analytics";
 import { readErrorMessage } from "../../../util";
 
 function ResetPassword() {
@@ -37,6 +38,7 @@ function ResetPassword() {
                 return message.error("Passwords do not match.");
               try {
                 await resetPassword(oobCode, password);
+                trackEvent("reset_password");
                 message.success("Password updated");
                 navigate("/");
               } catch (error) {

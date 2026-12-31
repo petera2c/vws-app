@@ -50,6 +50,7 @@ export const deleteQuote = async (
   setQuoteID(null);
 
   await deleteDoc(doc(db, "quotes", quoteID));
+  trackEvent("delete_quote");
   message.success("Quote deleted!");
 };
 
@@ -206,6 +207,7 @@ export const reportQuote = (
     userID,
   });
 
+  trackEvent("report_quote");
   message.success("Report successful");
 };
 

@@ -4,6 +4,7 @@ import { message } from "../../antdMessage";
 
 import { sendEmailVerification } from "../../auth";
 import type { User } from "../../auth";
+import { trackEvent } from "../../analytics";
 import { readErrorMessage } from "../../util";
 
 function VerifyEmailAlert({ user }: { user: User }) {
@@ -16,6 +17,7 @@ function VerifyEmailAlert({ user }: { user: User }) {
             user.reload();
             sendEmailVerification(user)
               .then(() => {
+                trackEvent("resend_verification");
                 message.success("Verification email sent");
               })
               .catch((error) => {

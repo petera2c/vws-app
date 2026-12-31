@@ -51,6 +51,7 @@ export const deleteVent = async (
   ventID: string
 ) => {
   await deleteDoc(doc(db, "vents", ventID));
+  trackEvent("delete_vent");
   message.success("Vent deleted!");
   navigate("/");
 };
@@ -314,6 +315,7 @@ export const reportVent = async (
     ventID,
   });
 
+  trackEvent("report_vent");
   message.success("Report successful");
 };
 

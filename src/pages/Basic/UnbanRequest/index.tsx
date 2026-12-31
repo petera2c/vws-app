@@ -7,6 +7,7 @@ import Container from "../../../components/containers/Container";
 import Page from "../../../components/containers/Page";
 
 import { requestUnban } from "../../../auth";
+import { trackEvent } from "../../../analytics";
 import { readErrorMessage } from "../../../util";
 
 function UnbanRequestPage() {
@@ -38,6 +39,7 @@ function UnbanRequestPage() {
                     password,
                     caseMessage
                   );
+                  trackEvent("unban_request");
                   setSent(true);
                 } catch (error) {
                   message.error(readErrorMessage(error));

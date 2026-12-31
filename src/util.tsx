@@ -75,6 +75,7 @@ export const writeCachedUserBasicInfo = (info: UserBasicInfo) => {
 export const blockUser = async (userID: string, userIDToBlock: string) => {
   await set(ref(db2, "block_check_new/" + userID + "/" + userIDToBlock), true);
 
+  trackEvent("block_user");
   return message.success("User has been blocked");
 };
 

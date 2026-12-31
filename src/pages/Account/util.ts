@@ -50,6 +50,7 @@ export const deleteAccountAndAllData = async () => {
   if (!currentUser) return;
   await currentUser.delete();
 
+  trackEvent("delete_account");
   message.success("Your account is deleted");
 };
 
@@ -311,6 +312,7 @@ export const unblockUser = async (
   });
 
   await set(ref(db2, "block_check_new/" + userID + "/" + blockedUserID), null);
+  trackEvent("unblock_user");
   message.success("User has been unblocked");
 };
 
@@ -413,7 +415,8 @@ export const updateUser = async (
       });
   }
 
-  if (!changesFound) message.info("No changes!");
+  if (changesFound) trackEvent("update_profile");
+  else message.info("No changes!");
 };
 
 export const updateUserPassword = async (
@@ -425,6 +428,7 @@ export const updateUserPassword = async (
     if (newPassword === confirmPassword) {
       updatePassword(user, newPassword)
         .then(() => {
+          trackEvent("update_password");
           message.success("Changed password successfully!");
         })
         .catch((error: { message?: string }) => {
