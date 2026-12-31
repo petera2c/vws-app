@@ -11,6 +11,7 @@ import type { User } from "./auth";
 import type { Dayjs } from "dayjs";
 import type { Dispatch, SetStateAction } from "react";
 import type {
+  Avatar,
   IsMounted,
   OnlineUser,
   PaginatedItem,
@@ -18,6 +19,79 @@ import type {
   UserBasicInfo,
   UserStatus,
 } from "./types";
+
+const userBasicInfoKey = "vwsUserBasicInfo";
+
+const readObjectField = (value: object, key: string) => {
+  for (const [itemKey, item] of Object.entries(value)) {
+    if (itemKey === key) return item;
+  }
+};
+
+const readAvatar = (value: unknown): Avatar | undefined => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+  const avatar: Avatar = {};
+  const accessoriesType = readObjectField(value, "accessoriesType");
+  const clotheType = readObjectField(value, "clotheType");
+  const eyeType = readObjectField(value, "eyeType");
+  const eyebrowType = readObjectField(value, "eyebrowType");
+  const facialHairType = readObjectField(value, "facialHairType");
+  const hairColor = readObjectField(value, "hairColor");
+  const mouthType = readObjectField(value, "mouthType");
+  const skinColor = readObjectField(value, "skinColor");
+  const topType = readObjectField(value, "topType");
+  if (typeof accessoriesType === "string") avatar.accessoriesType = accessoriesType;
+  if (typeof clotheType === "string") avatar.clotheType = clotheType;
+  if (typeof eyeType === "string") avatar.eyeType = eyeType;
+  if (typeof eyebrowType === "string") avatar.eyebrowType = eyebrowType;
+  if (typeof facialHairType === "string") avatar.facialHairType = facialHairType;
+  if (typeof hairColor === "string") avatar.hairColor = hairColor;
+  if (typeof mouthType === "string") avatar.mouthType = mouthType;
+  if (typeof skinColor === "string") avatar.skinColor = skinColor;
+  if (typeof topType === "string") avatar.topType = topType;
+  return avatar;
+};
+
+export const readCachedUserBasicInfo = (uid?: string): UserBasicInfo => {
+  if (!uid) return {};
+  try {
+    const raw = localStorage.getItem(userBasicInfoKey);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const id = readObjectField(parsed, "id");
+    if (id !== uid) return {};
+    const displayName = readObjectField(parsed, "displayName");
+    const karma = readObjectField(parsed, "karma");
+    const isAdmin = readObjectField(parsed, "is_admin");
+    return {
+      avatar: readAvatar(readObjectField(parsed, "avatar")),
+      displayName: typeof displayName === "string" ? displayName : undefined,
+      id,
+      is_admin: typeof isAdmin === "boolean" ? isAdmin : undefined,
+      karma: typeof karma === "number" ? karma : undefined,
+    };
+  } catch {
+    return {};
+  }
+};
+
+export const writeCachedUserBasicInfo = (info: UserBasicInfo) => {
+  if (!info.id) {
+    localStorage.removeItem(userBasicInfoKey);
+    return;
+  }
+  localStorage.setItem(
+    userBasicInfoKey,
+    JSON.stringify({
+      avatar: info.avatar,
+      displayName: info.displayName,
+      id: info.id,
+      is_admin: info.is_admin,
+      karma: info.karma,
+    })
+  );
+};
 
 export const blockUser = async (userID: string, userIDToBlock: string) => {
   await set(ref(db2, "block_check_new/" + userID + "/" + userIDToBlock), true);

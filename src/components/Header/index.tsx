@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
-import { sendEmailVerification } from "../../auth";
+import { hasAuthToken, sendEmailVerification } from "../../auth";
 import { Alert, Button, Dropdown } from "antd";
 import { message } from "../../antdMessage";
 
@@ -38,6 +38,7 @@ function Header() {
   const { pathname, search } = location;
 
   const { authLoading, user, userBasicInfo } = useContext(UserContext);
+  const showAccount = Boolean(user) || (authLoading && hasAuthToken());
   const { colorScheme } = useContext(ThemeContext);
 
   const [notificationCounter, setNotificationCounter] = useState(0);
@@ -103,7 +104,9 @@ function Header() {
               <img
                 alt="Go Home"
                 className="cursor-pointer size-9"
+                height={36}
                 src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
+                width={36}
               />
             </Link>
           </Container>
@@ -141,17 +144,17 @@ function Header() {
             </Button>
           </Link>
           <Container className="items-center justify-end flex shrink-0">
-            {!authLoading && !user && (
+            {!user && !authLoading && (
               <Link className="mx-4" to="/login">
                 <Button>Login</Button>
               </Link>
             )}
-            {!authLoading && !user && (
+            {!user && !authLoading && (
               <Link to="/signup">
                 <Button type="primary">Sign Up</Button>
               </Link>
             )}
-            {!authLoading && user && (
+            {showAccount && (
               <Container className="items-center gap-4">
                 <AnonymousSwitch />
                 <Dropdown
@@ -194,7 +197,7 @@ function Header() {
                         key: "signout",
                         label: "Sign Out",
                         onClick: () => {
-                          signOut2(user.uid);
+                          if (user) signOut2(user.uid);
                         },
                       },
                     ],
@@ -207,7 +210,7 @@ function Header() {
                       <DisplayName
                         displayName={
                           userBasicInfo.displayName ||
-                          user.displayName ||
+                          user?.displayName ||
                           undefined
                         }
                         isLink={false}

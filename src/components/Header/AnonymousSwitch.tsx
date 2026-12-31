@@ -10,8 +10,6 @@ import { db } from "../../config/db_init";
 function AnonymousSwitch() {
   const { anonymous, setAnonymous, user } = useContext(UserContext);
 
-  if (!user) return null;
-
   return (
     <Container className="items-center gap-2">
       <label htmlFor="anonymous-switch">Anonymous</label>
@@ -20,6 +18,7 @@ function AnonymousSwitch() {
         checked={anonymous}
         onChange={async (checked) => {
           setAnonymous(checked);
+          if (!user) return;
           await setDoc(
             doc(db, "users_settings", user.uid),
             { anonymous: checked },

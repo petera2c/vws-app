@@ -24,6 +24,7 @@ type PublicUser = {
 type AuthListener = (user: User | null) => void;
 
 const tokenKey = "vwsAuthToken";
+const userKey = "vwsAuthUser";
 
 let currentUser: User | null = null;
 let currentToken = "";
@@ -35,10 +36,29 @@ const readToken = () => {
   return localStorage.getItem(tokenKey) || "";
 };
 
+const writeCachedUser = (user: PublicUser | null) => {
+  if (user) localStorage.setItem(userKey, JSON.stringify(user));
+  else localStorage.removeItem(userKey);
+};
+
+const readCachedUser = () => {
+  try {
+    const raw = localStorage.getItem(userKey);
+    if (!raw) return;
+    const parsed: unknown = JSON.parse(raw);
+    return readPublicUser(parsed);
+  } catch {
+    return;
+  }
+};
+
 const writeToken = (token: string) => {
   currentToken = token;
   if (token) localStorage.setItem(tokenKey, token);
-  else localStorage.removeItem(tokenKey);
+  else {
+    localStorage.removeItem(tokenKey);
+    writeCachedUser(null);
+  }
 };
 
 const notify = () => {
@@ -111,6 +131,7 @@ const makeUser = (user: PublicUser): User => ({
 const setSession = (token: string, user: PublicUser) => {
   writeToken(token);
   currentUser = makeUser(user);
+  writeCachedUser(user);
   notify();
 };
 
@@ -118,6 +139,7 @@ const restoreSession = async () => {
   const token = readToken();
   if (!token) {
     currentUser = null;
+    writeCachedUser(null);
     return;
   }
   try {
@@ -135,7 +157,6 @@ const restoreSession = async () => {
       return;
     }
     if (!response.ok) {
-      currentUser = null;
       return;
     }
     const data: unknown = await response.json();
@@ -146,15 +167,32 @@ const restoreSession = async () => {
       return;
     }
     currentUser = makeUser(user);
-  } catch {
-    currentUser = null;
-  }
+    writeCachedUser(user);
+  } catch {}
 };
+
+const hydrateCachedSession = () => {
+  const token = readToken();
+  if (!token) {
+    ready = true;
+    return;
+  }
+  const cached = readCachedUser();
+  if (!cached) return;
+  currentUser = makeUser(cached);
+  ready = true;
+};
+
+hydrateCachedSession();
 
 const start = restoreSession().then(() => {
   ready = true;
   notify();
 });
+
+export const hasAuthToken = () => Boolean(readToken());
+
+export const isAuthReady = () => ready;
 
 export const getAuth = () => ({
   get currentUser() {
@@ -242,6 +280,7 @@ export const updateEmail = async (user: User, email: string) => {
   const nextUser = readPublicUser(readField(data, "user"));
   if (!nextUser) throw new Error("Could not update email");
   currentUser = makeUser(nextUser);
+  writeCachedUser(nextUser);
   notify();
   user.email = email;
 };
@@ -260,6 +299,7 @@ export const updateProfile = async (
   const nextUser = readPublicUser(readField(data, "user"));
   if (!nextUser) throw new Error("Could not update profile");
   currentUser = makeUser(nextUser);
+  writeCachedUser(nextUser);
   notify();
 };
 

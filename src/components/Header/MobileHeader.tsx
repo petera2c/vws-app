@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useState from "react-usestateref";
-import { sendEmailVerification } from "../../auth";
+import { hasAuthToken, sendEmailVerification } from "../../auth";
 import { Alert, Button, Drawer, Space } from "antd";
 import { message } from "../../antdMessage";
 
@@ -68,6 +68,7 @@ function Header() {
     totalOnlineUsers,
   } = useContext(OnlineUsersContext);
   const { authLoading, user, userBasicInfo } = useContext(UserContext);
+  const showAccount = Boolean(user) || (authLoading && hasAuthToken());
   const { colorScheme } = useContext(ThemeContext);
 
   const [accountSectionActive, setAccountSectionActive] = useState(false);
@@ -169,8 +170,10 @@ function Header() {
           <img
             alt="Go Home"
             className="cursor-pointer size-9"
+            height={36}
             onClick={() => setMobileHeaderActive(false)}
             src={colorScheme === "dark" ? "/svgs/icon-dark.svg" : "/svgs/icon.svg"}
+            width={36}
           />
         </Link>
         <form
@@ -196,7 +199,7 @@ function Header() {
           />
         </form>
         <Container className="items-center shrink-0 gap-4">
-          {!authLoading && user && (
+          {showAccount && (
             <Link
               aria-label="Notifications"
               className="relative"
@@ -256,7 +259,7 @@ function Header() {
             }
           }}
         >
-          {!authLoading && user && (
+          {user && (
             <Container className="w-full flex-col">
               <Button
                 className="w-full"
@@ -459,7 +462,7 @@ function Header() {
               <span className="!text-inherit !text-[15px] font-normal">Venting websites</span>
             </Link>
           </Space>
-          {!authLoading && !user && (
+          {!user && !authLoading && (
             <Space className="px-3 py-2">
               <Link to="/login">
                 <Button>Login</Button>

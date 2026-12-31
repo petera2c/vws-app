@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from "react-route
 import loadable from "@loadable/component";
 import { useIdleTimer } from "react-idle-timer";
 
-import { getAuth, onAuthStateChanged, type User } from "../auth";
+import { getAuth, isAuthReady, onAuthStateChanged, type User } from "../auth";
 import { OnlineUsersContext, UserContext } from "../context";
 import { doc, onSnapshot } from "../db/firestore";
 import { db } from "../config/db_init";
@@ -15,7 +15,11 @@ import LoadingHeart from "../components/views/loaders/Heart";
 import MobileHeader from "../components/Header/MobileHeader";
 import Sidebar from "../components/Sidebar";
 import ThemeProvider from "../components/ThemeProvider";
-import { getIsMobileOrTablet } from "../util";
+import {
+  getIsMobileOrTablet,
+  readCachedUserBasicInfo,
+  writeCachedUserBasicInfo,
+} from "../util";
 
 const BirthdayModal = loadable(() => import("../components/modals/Birthday"));
 const NewRewardModal = loadable(() => import("../components/modals/NewReward"));
@@ -82,10 +86,14 @@ function RoutesComp() {
   >();
   const [totalOnlineUsers, setTotalOnlineUsers] = useState<number>();
   const [anonymous, setAnonymous] = useState(false);
-  const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>({});
+  const [userBasicInfo, setUserBasicInfo] = useState<UserBasicInfo>(() =>
+    readCachedUserBasicInfo(getAuth().currentUser?.uid)
+  );
   const [userSubscription, setUserSubscription] = useState<boolean>();
-  const [user, setUser] = useState<User>();
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | undefined>(
+    () => getAuth().currentUser ?? undefined
+  );
+  const [loading, setLoading] = useState(() => !isAuthReady());
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     getIsMobileOrTablet()
   );
@@ -107,6 +115,7 @@ function RoutesComp() {
         setUser(undefined);
         setUserSubscription(undefined);
         setUserBasicInfo({});
+        writeCachedUserBasicInfo({});
         setAnonymous(false);
       }
     });
@@ -166,7 +175,10 @@ function RoutesComp() {
 
       import("../util").then((functions) => {
         functions.getUserBasicInfo((newBasicUserInfo) => {
-          if (isMounted.current) setUserBasicInfo(newBasicUserInfo);
+          if (isMounted.current) {
+            setUserBasicInfo(newBasicUserInfo);
+            writeCachedUserBasicInfo(newBasicUserInfo);
+          }
         }, user.uid);
       });
 
