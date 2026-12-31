@@ -368,6 +368,7 @@ function Vent({
               <Container className="items-center gap-4">
                 <Button
                   aria-label="Support"
+                  className="!px-0"
                   onClick={() => {
                     if (signUpProgressFunction)
                       return signUpProgressFunction();
@@ -396,6 +397,7 @@ function Vent({
                 {disablePostOnClick ? (
                   <Button
                     aria-label="Comment"
+                    className="!px-0"
                     onClick={() => textInput.current?.focus()}
                     type="text"
                   >
