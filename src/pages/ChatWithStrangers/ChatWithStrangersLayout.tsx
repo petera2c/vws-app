@@ -7,6 +7,7 @@ import { faForward } from "@fortawesome/free-solid-svg-icons";
 import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import ChatBubble from "../../components/ChatBubble";
 import Container from "../../components/containers/Container";
 import Page from "../../components/containers/Page";
 
@@ -165,23 +166,10 @@ function ChatWithStrangersLayout({
                             {chatMessage.text}
                           </p>
                         );
-                      let rowClassName = "w-full justify-start";
-                      let bubbleClassName =
-                        "rounded px-4 py-2 bg-accent-soft text-primary";
-                      if (chatMessage.fromSelf) {
-                        rowClassName = "w-full justify-end";
-                        bubbleClassName =
-                          "rounded px-4 py-2 bg-accent text-on-accent";
-                      }
                       return (
-                        <Container className={rowClassName} key={index}>
-                          <p
-                            className={bubbleClassName}
-                            style={{ maxWidth: "80%" }}
-                          >
-                            {chatMessage.text}
-                          </p>
-                        </Container>
+                        <ChatBubble fromSelf={chatMessage.fromSelf} key={index}>
+                          {chatMessage.text}
+                        </ChatBubble>
                       );
                     })}
                   </Container>

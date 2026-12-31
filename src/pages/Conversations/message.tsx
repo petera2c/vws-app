@@ -3,6 +3,7 @@ import { Button, Dropdown } from "antd";
 import { modal } from "../../antdMessage";
 import dayjs from "dayjs";
 
+import ChatBubble from "../../components/ChatBubble";
 import Container from "../../components/containers/Container";
 import ReportModal from "../../components/modals/Report";
 
@@ -58,14 +59,8 @@ function Message({
   else
     return (
       <>
-      <Container className="w-full">
-        <Container
-          className={
-            "rounded " + (message.userID === userID ? "bg-accent" : "bg-accent-soft")
-          }
-          style={{ maxWidth: "80%" }}
-        >
-          <Container className="flex-col flex-1 px-4 py-2">
+        <ChatBubble fromSelf={message.userID === userID}>
+          <Container className="flex-col flex-1">
             {message.userID !== userID &&
               shouldShowDisplayName &&
               displayName && <p className="!text-orange !fill-orange">{displayName}</p>}
@@ -125,8 +120,7 @@ function Message({
               {dayjs(message.server_timestamp).format("h:mm A")}
             </Button>
           </Dropdown>
-        </Container>
-      </Container>
+        </ChatBubble>
       {reportModal && (
         <ReportModal
           close={() => setReportModal(false)}
