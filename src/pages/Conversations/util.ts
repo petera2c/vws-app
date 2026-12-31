@@ -108,10 +108,6 @@ export const deleteMessage = async (
   messageID: string,
   setMessages: Dispatch<SetStateAction<ChatMessage[]>>
 ) => {
-  await deleteDoc(
-    doc(db, "conversation_extra_data", conversationID, "messages", messageID)
-  );
-
   setMessages((messages) => {
     messages.splice(
       messages.findIndex((message) => message.id === messageID),
@@ -119,6 +115,9 @@ export const deleteMessage = async (
     );
     return [...messages];
   });
+  await deleteDoc(
+    doc(db, "conversation_extra_data", conversationID, "messages", messageID)
+  );
   message.success("Message deleted!");
 };
 
@@ -250,23 +249,24 @@ export const messageListener = (
       limit(1)
     ),
     (querySnapshot) => {
-      if (first) {
-        first = false;
-      } else if (querySnapshot.docs && querySnapshot.docs[0]) {
+      if (first) first = false;
+      if (querySnapshot.docs && querySnapshot.docs[0]) {
         if (
           querySnapshot.docChanges()[0]?.type === "added" ||
           querySnapshot.docChanges()[0]?.type === "removed"
         ) {
           if (isMounted()) {
-            console.log(querySnapshot.docs[0].data().body);
-            setMessages((oldMessages) => [
-              ...(oldMessages || []),
-              {
-                id: querySnapshot.docs[0].id,
-                ...querySnapshot.docs[0].data(),
-                doc: querySnapshot.docs[0],
-              },
-            ]);
+            const nextMessage = {
+              id: querySnapshot.docs[0].id,
+              ...querySnapshot.docs[0].data(),
+              doc: querySnapshot.docs[0],
+            };
+            setMessages((oldMessages) => {
+              if (!oldMessages) return oldMessages;
+              if (oldMessages.some((message) => message.id === nextMessage.id))
+                return oldMessages;
+              return [...oldMessages, nextMessage];
+            });
           }
           setTimeout(() => {
             scrollToBottom();

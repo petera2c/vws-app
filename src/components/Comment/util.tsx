@@ -19,8 +19,6 @@ export const deleteComment = async (
   commentID: string,
   setComments?: Dispatch<SetStateAction<Comment[] | undefined>>
 ) => {
-  await deleteDoc(doc(db, "comments", commentID));
-
   if (setComments)
     setComments((comments) => {
       if (!comments) return comments;
@@ -30,6 +28,7 @@ export const deleteComment = async (
       );
       return [...comments];
     });
+  await deleteDoc(doc(db, "comments", commentID));
   message.success("Comment deleted!");
 };
 

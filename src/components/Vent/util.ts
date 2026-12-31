@@ -143,9 +143,8 @@ export const newVentCommentListener = (
       limit(1)
     ),
     (querySnapshot) => {
-      if (first) {
-        first = false;
-      } else if (querySnapshot.docs && querySnapshot.docs[0]) {
+      if (first) first = false;
+      if (querySnapshot.docs && querySnapshot.docs[0]) {
         if (querySnapshot.docChanges()[0]?.type === "added") {
           if (isMounted()) {
             const nextComment = {

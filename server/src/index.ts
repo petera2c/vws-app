@@ -221,12 +221,15 @@ const start = async () => {
   });
 
   app.post("/api/addDoc", async (req, res) => {
-    req.body.id = newId();
+    const requestedId = String(req.body.id || "");
+    req.body.id = /^[a-f0-9]{24}$/.test(requestedId) ? requestedId : newId();
     req.body.merge = false;
     const user = await readAuthUser(req);
     const collection = String(req.body.collection || "");
     const id = String(req.body.id);
     const incoming = readRecord(req.body.data);
+    if (/^[a-f0-9]{24}$/.test(requestedId) && (await getRawDoc(collection, id)))
+      return res.status(409).json({ error: "exists" });
     if (!(await canWriteDoc(collection, id, null, incoming, user)))
       return res.status(403).json({ error: "forbidden" });
     const data = user

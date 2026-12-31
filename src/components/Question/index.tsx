@@ -120,12 +120,11 @@ function Question({ question, setQuestions }: QuestionProps) {
                   "Your karma is too low to interact with this"
                 );
               if (!answerString.trim()) return;
+              const nextAnswer = answerString.trim();
+              setAnswerString("");
               setSaving(true);
-              await answerQuestion(answerString.trim(), question, setQuestions);
-              if (isMounted()) {
-                setAnswerString("");
-                setSaving(false);
-              }
+              await answerQuestion(nextAnswer, question, setQuestions);
+              if (isMounted()) setSaving(false);
             }}
             disabled={saving}
             size="large"

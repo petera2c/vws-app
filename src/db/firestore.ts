@@ -6,6 +6,21 @@ import {
   unsubscribeColRoom,
   unsubscribeDocRoom,
 } from "../config/api";
+import {
+  deleteLocalDoc,
+  failLocalWrite,
+  finishLocalWrite,
+  hasPendingWrite,
+  mergeDocIntoQuery,
+  newDocId,
+  overlayPendingDocs,
+  readCachedDoc,
+  rememberDoc,
+  writeLocalDoc,
+  type CachedDoc,
+} from "./localDocs";
+
+export { newDocId };
 
 export const db = {};
 
@@ -43,6 +58,54 @@ type QueryRef = CollectionRef & {
 
 const isDocRef = (value: DocRef | QueryRef): value is DocRef =>
   "id" in value && !("constraints" in value);
+
+type DocListener = {
+  collection: string;
+  id: string;
+  notify: () => void;
+};
+
+type ColListener = {
+  queryRef: QueryRef;
+  notify: (changed: CachedDoc | null, id: string) => void;
+};
+
+const docListeners = new Set<DocListener>();
+const colListeners = new Set<ColListener>();
+
+const snapshotFromCache = (collection: string, id: string) => {
+  const cached = readCachedDoc(collection, id);
+  if (cached === undefined) return makeSnapshot(null, id);
+  return makeSnapshot(cached, id);
+};
+
+const notifyLocalWrite = (
+  collection: string,
+  id: string,
+  doc: CachedDoc | null
+) => {
+  for (const listener of docListeners) {
+    if (listener.collection === collection && listener.id === id) listener.notify();
+  }
+  for (const listener of colListeners) {
+    if (listener.queryRef.collection === collection) listener.notify(doc, id);
+  }
+};
+
+const asQueryRef = (queryRef: QueryRef | CollectionRef): QueryRef => {
+  if ("constraints" in queryRef) return queryRef;
+  return { ...queryRef, constraints: [] };
+};
+
+const docsFromSnapshots = (docs: DocumentSnapshot[]) => {
+  const next: CachedDoc[] = [];
+  for (const item of docs) {
+    const data = item.data();
+    if (!data) continue;
+    next.push({ id: item.id, ...data });
+  }
+  return next;
+};
 
 const makeSnapshot = (doc: ({ id: string } & DocData) | null, id = ""): DocumentSnapshot => {
   if (!doc) {
@@ -194,24 +257,48 @@ const queryBody = (queryRef: QueryRef) => {
 };
 
 export const getDoc = async (ref: DocRef) => {
+  if (hasPendingWrite(ref.collection, ref.id))
+    return snapshotFromCache(ref.collection, ref.id);
   const result = await apiPost<{ doc: ({ id: string } & DocData) | null }>(
     "/api/getDoc",
     { collection: ref.collection, id: ref.id }
   );
+  rememberDoc(ref.collection, ref.id, result.doc);
+  if (hasPendingWrite(ref.collection, ref.id))
+    return snapshotFromCache(ref.collection, ref.id);
   return makeSnapshot(result.doc, ref.id);
 };
 
 export const getDocs = async (queryRef: QueryRef | CollectionRef) => {
-  const request =
-    "constraints" in queryRef
-      ? queryBody(queryRef)
-      : queryBody({ ...queryRef, constraints: [] });
+  const resolved = asQueryRef(queryRef);
+  const request = queryBody(resolved);
   const result = await apiPost<{ docs: Array<{ id: string } & DocData> }>(
     "/api/query",
     request
   );
-  const docs = result.docs.map((item) => makeSnapshot(item));
+  for (const item of result.docs) rememberDoc(resolved.collection, item.id, item);
+  const docs = overlayPendingDocs(result.docs, resolved).map((item) =>
+    makeSnapshot(item)
+  );
   return { docs };
+};
+
+const commitWrite = async (
+  collection: string,
+  id: string,
+  previous: CachedDoc | null | undefined,
+  request: () => Promise<CachedDoc | null>
+) => {
+  try {
+    const doc = await request();
+    finishLocalWrite(collection, id, doc);
+    notifyLocalWrite(collection, id, doc);
+  } catch (error) {
+    failLocalWrite(collection, id, previous);
+    const restored = previous === undefined ? null : previous;
+    notifyLocalWrite(collection, id, restored);
+    throw error;
+  }
 };
 
 export const setDoc = async (
@@ -221,11 +308,25 @@ export const setDoc = async (
 ) => {
   const payload = { ...data };
   if (ref.conversationID) payload.conversationID = ref.conversationID;
-  await apiPost("/api/setDoc", {
-    collection: ref.collection,
-    id: ref.id,
-    data: serializeValue(payload),
-    merge: Boolean(options?.merge),
+  const previous = readCachedDoc(ref.collection, ref.id);
+  const next = writeLocalDoc(
+    ref.collection,
+    ref.id,
+    payload,
+    Boolean(options?.merge)
+  );
+  notifyLocalWrite(ref.collection, ref.id, next);
+  await commitWrite(ref.collection, ref.id, previous, async () => {
+    const result = await apiPost<{ doc: ({ id: string } & DocData) | null }>(
+      "/api/setDoc",
+      {
+        collection: ref.collection,
+        id: ref.id,
+        data: serializeValue(payload),
+        merge: Boolean(options?.merge),
+      }
+    );
+    return result.doc || next;
   });
 };
 
@@ -233,26 +334,49 @@ export const addDoc = async (collectionRef: CollectionRef, data: DocData) => {
   const payload = { ...data };
   if (collectionRef.conversationID)
     payload.conversationID = collectionRef.conversationID;
-  const result = await apiPost<{ doc: { id: string } & DocData }>("/api/addDoc", {
-    collection: collectionRef.collection,
-    data: serializeValue(payload),
+  const id = newDocId();
+  const previous = readCachedDoc(collectionRef.collection, id);
+  const next = writeLocalDoc(collectionRef.collection, id, payload, false);
+  notifyLocalWrite(collectionRef.collection, id, next);
+  await commitWrite(collectionRef.collection, id, previous, async () => {
+    const result = await apiPost<{ doc: { id: string } & DocData }>("/api/addDoc", {
+      collection: collectionRef.collection,
+      id,
+      data: serializeValue(payload),
+    });
+    return result.doc || next;
   });
-  return { id: result.doc.id };
+  return { id };
 };
 
 export const updateDoc = async (ref: DocRef | null, data: DocData) => {
   if (!ref) return;
-  await apiPost("/api/updateDoc", {
-    collection: ref.collection,
-    id: ref.id,
-    data: serializeValue(data),
+  const previous = readCachedDoc(ref.collection, ref.id);
+  const next = writeLocalDoc(ref.collection, ref.id, data, true);
+  notifyLocalWrite(ref.collection, ref.id, next);
+  await commitWrite(ref.collection, ref.id, previous, async () => {
+    const result = await apiPost<{ doc: ({ id: string } & DocData) | null }>(
+      "/api/updateDoc",
+      {
+        collection: ref.collection,
+        id: ref.id,
+        data: serializeValue(data),
+      }
+    );
+    return result.doc || next;
   });
 };
 
 export const deleteDoc = async (ref: DocRef) => {
-  await apiPost("/api/deleteDoc", {
-    collection: ref.collection,
-    id: ref.id,
+  const previous = readCachedDoc(ref.collection, ref.id);
+  deleteLocalDoc(ref.collection, ref.id);
+  notifyLocalWrite(ref.collection, ref.id, null);
+  await commitWrite(ref.collection, ref.id, previous, async () => {
+    await apiPost("/api/deleteDoc", {
+      collection: ref.collection,
+      id: ref.id,
+    });
+    return null;
   });
 };
 
@@ -267,6 +391,32 @@ export const Timestamp = {
   }),
 };
 
+const queryChanges = (
+  previousDocs: DocumentSnapshot[] | undefined,
+  nextDocs: DocumentSnapshot[]
+) => {
+  const changes: { type: "added" | "removed" | "modified" }[] = [];
+  if (!previousDocs) {
+    for (const item of nextDocs) changes.push({ type: "added" });
+    return changes;
+  }
+  const previousById = new Map<string, DocumentSnapshot>();
+  for (const item of previousDocs) previousById.set(item.id, item);
+  const nextIds = new Set(nextDocs.map((item) => item.id));
+
+  for (const item of nextDocs) {
+    const before = previousById.get(item.id);
+    if (!before) changes.push({ type: "added" });
+    else if (JSON.stringify(before.data()) !== JSON.stringify(item.data()))
+      changes.push({ type: "modified" });
+  }
+
+  for (const item of previousDocs) {
+    if (!nextIds.has(item.id)) changes.push({ type: "removed" });
+  }
+  return changes;
+};
+
 export const onSnapshot = (
   ref: DocRef | QueryRef,
   callback: (snapshot: any) => void
@@ -276,35 +426,19 @@ export const onSnapshot = (
   let loadChain: Promise<void> = Promise.resolve();
   let loadID = 0;
 
+  const emitQuery = (nextDocs: DocumentSnapshot[]) => {
+    const changes = queryChanges(previousDocs, nextDocs);
+    previousDocs = nextDocs;
+    callback({
+      docs: nextDocs,
+      docChanges: () => changes,
+    });
+  };
+
   const loadQuery = async (thisLoad: number) => {
     const result = await getDocs(ref);
     if (thisLoad !== loadID) return;
-    const changes: { type: "added" | "removed" | "modified" }[] = [];
-
-    if (!previousDocs) {
-      for (const item of result.docs) changes.push({ type: "added" });
-    } else {
-      const previousById = new Map<string, DocumentSnapshot>();
-      for (const item of previousDocs) previousById.set(item.id, item);
-      const nextIds = new Set(result.docs.map((item) => item.id));
-
-      for (const item of result.docs) {
-        const before = previousById.get(item.id);
-        if (!before) changes.push({ type: "added" });
-        else if (JSON.stringify(before.data()) !== JSON.stringify(item.data()))
-          changes.push({ type: "modified" });
-      }
-
-      for (const item of previousDocs) {
-        if (!nextIds.has(item.id)) changes.push({ type: "removed" });
-      }
-    }
-
-    previousDocs = result.docs;
-    callback({
-      docs: result.docs,
-      docChanges: () => changes,
-    });
+    emitQuery(result.docs);
   };
 
   const load = () => {
@@ -330,8 +464,10 @@ export const onSnapshot = (
   }) => {
     if (!isDocRef(ref) || payload.collection !== ref.collection || payload.id !== ref.id)
       return;
+    if (hasPendingWrite(ref.collection, ref.id)) return;
     if ("doc" in payload) {
       loadID += 1;
+      rememberDoc(ref.collection, ref.id, payload.doc || null);
       callback(makeSnapshot(payload.doc || null, ref.id));
       return;
     }
@@ -343,6 +479,35 @@ export const onSnapshot = (
   const onConnect = () => {
     load();
   };
+
+  let docListener: DocListener | undefined;
+  let colListener: ColListener | undefined;
+  if (isDocRef(ref)) {
+    docListener = {
+      collection: ref.collection,
+      id: ref.id,
+      notify: () => {
+        callback(snapshotFromCache(ref.collection, ref.id));
+      },
+    };
+  } else {
+    colListener = {
+      queryRef: ref,
+      notify: (changed, id) => {
+        if (!previousDocs) return;
+        const nextDocs = mergeDocIntoQuery(
+          docsFromSnapshots(previousDocs),
+          changed,
+          id,
+          ref
+        ).map((item) => makeSnapshot(item));
+        emitQuery(nextDocs);
+      },
+    };
+  }
+
+  if (docListener) docListeners.add(docListener);
+  if (colListener) colListeners.add(colListener);
 
   if (isDocRef(ref)) {
     subscribeDocRoom(ref.collection, ref.id);
@@ -356,6 +521,8 @@ export const onSnapshot = (
   load();
 
   return () => {
+    if (docListener) docListeners.delete(docListener);
+    if (colListener) colListeners.delete(colListener);
     socket.off("connect", onConnect);
     if (isDocRef(ref)) {
       unsubscribeDocRoom(ref.collection, ref.id);

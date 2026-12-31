@@ -342,16 +342,18 @@ function Quote({
               return;
             }
 
-            await likeOrUnlikeQuote(Boolean(hasLiked), quote, user);
-
-            await getHasUserLikedQuote(quote.id, setHasLiked, user.uid);
-
-            quote.like_counter = Math.max(quote.like_counter || 0, 0);
-            if (hasLiked)
-              quote.like_counter = Math.max(quote.like_counter - 1, 0);
-            else quote.like_counter++;
-
-            setQuote({ ...quote });
+            const liked = Boolean(hasLiked);
+            setHasLiked(!liked);
+            setQuote((current) => {
+              const likeCount = current.like_counter || 0;
+              if (liked)
+                return {
+                  ...current,
+                  like_counter: Math.max(likeCount - 1, 0),
+                };
+              return { ...current, like_counter: likeCount + 1 };
+            });
+            await likeOrUnlikeQuote(liked, quote, user);
           }}
           type={hasLiked ? "primary" : "default"}
         >

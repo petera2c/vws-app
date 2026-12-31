@@ -4,6 +4,16 @@ import {
   subscribePathRoom,
   unsubscribePathRoom,
 } from "../config/api";
+import {
+  failLocalPath,
+  finishLocalPath,
+  overlayPendingPath,
+  pathTouches,
+  readLocalPath,
+  rememberPath,
+  updateLocalPath,
+  writeLocalPath,
+} from "./localPaths";
 
 export const db2 = {};
 
@@ -41,10 +51,24 @@ type QueryRef = {
 
 export const ref = (_db: unknown, path: string): DatabaseReference => ({ path });
 
+type PathListener = {
+  path: string;
+  notify: () => void;
+};
+
+const pathListeners = new Set<PathListener>();
+
+const notifyLocalPath = (path: string) => {
+  for (const listener of pathListeners) {
+    if (pathTouches(listener.path, path)) listener.notify();
+  }
+};
+
 export const get = async (reference: DatabaseReference | QueryRef) => {
   const path = reference.path;
   const result = await apiPost<{ value: unknown }>("/api/rtdb/get", { path });
-  let value = result.value;
+  rememberPath(path, result.value);
+  let value = overlayPendingPath(path, result.value);
   if ("filters" in reference && isRecord(value)) {
     value = applyQuery(value, reference);
   }
@@ -123,14 +147,42 @@ const applyQuery = (
 };
 
 export const set = async (reference: DatabaseReference, value: unknown) => {
-  await apiPost("/api/rtdb/set", { path: reference.path, value });
+  const previous = readLocalPath(reference.path);
+  writeLocalPath(reference.path, value);
+  notifyLocalPath(reference.path);
+  try {
+    const result = await apiPost<{ value?: unknown }>("/api/rtdb/set", {
+      path: reference.path,
+      value,
+    });
+    finishLocalPath(
+      reference.path,
+      result.value === undefined ? value : result.value
+    );
+    notifyLocalPath(reference.path);
+  } catch (error) {
+    failLocalPath(reference.path, previous);
+    notifyLocalPath(reference.path);
+    throw error;
+  }
 };
 
 export const update = async (
   reference: DatabaseReference,
   value: Record<string, unknown>
 ) => {
-  await apiPost("/api/rtdb/update", { path: reference.path, value });
+  const previous = readLocalPath(reference.path);
+  updateLocalPath(reference.path, value);
+  notifyLocalPath(reference.path);
+  try {
+    await apiPost("/api/rtdb/update", { path: reference.path, value });
+    finishLocalPath(reference.path, readLocalPath(reference.path));
+    notifyLocalPath(reference.path);
+  } catch (error) {
+    failLocalPath(reference.path, previous);
+    notifyLocalPath(reference.path);
+    throw error;
+  }
 };
 
 export const serverTimestamp = () => Date.now();
@@ -148,9 +200,21 @@ export const onValue = (
     const snapshot = await get(reference);
     callback(snapshot);
   };
+  const listener: PathListener = {
+    path: reference.path,
+    notify: () => {
+      callback(makeSnapshot(reference.path, readLocalPath(reference.path)));
+    },
+  };
   const onPath = (payload: { path: string; value?: unknown }) => {
     if (payload.path === reference.path && "value" in payload) {
-      callback(makeSnapshot(reference.path, payload.value));
+      rememberPath(reference.path, payload.value);
+      callback(
+        makeSnapshot(
+          reference.path,
+          overlayPendingPath(reference.path, payload.value)
+        )
+      );
       return;
     }
     if (
@@ -174,11 +238,13 @@ export const onValue = (
     };
   }
 
+  pathListeners.add(listener);
   subscribePathRoom(reference.path);
   socket.on("path", onPath);
   socket.on("connect", onConnect);
   load();
   return () => {
+    pathListeners.delete(listener);
     unsubscribePathRoom(reference.path);
     socket.off("path", onPath);
     socket.off("connect", onConnect);

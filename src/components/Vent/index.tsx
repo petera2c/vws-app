@@ -574,7 +574,13 @@ function Vent({
 
                     if (!commentString) return;
                     commentVent(commentString, user, vent.id);
-
+                    setVent((current) => {
+                      if (!current) return current;
+                      return {
+                        ...current,
+                        comment_counter: (current.comment_counter || 0) + 1,
+                      };
+                    });
                     setCommentString("");
                   }}
                   size="large"

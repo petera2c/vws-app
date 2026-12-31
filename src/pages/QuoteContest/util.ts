@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -9,6 +8,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  newDocId,
   setDoc,
   startAfter,
   Timestamp,
@@ -34,8 +34,6 @@ export const deleteQuote = async (
   setQuoteID: Dispatch<SetStateAction<string | null>>,
   setQuotes?: Dispatch<SetStateAction<Quote[] | undefined>>
 ) => {
-  await deleteDoc(doc(db, "quotes", quoteID));
-
   if (setQuotes)
     setQuotes((quotes) => {
       if (!quotes) return quotes;
@@ -46,6 +44,8 @@ export const deleteQuote = async (
     });
   setCanUserCreateQuote(true);
   setQuoteID(null);
+
+  await deleteDoc(doc(db, "quotes", quoteID));
   message.success("Quote deleted!");
 };
 
@@ -211,8 +211,6 @@ export const saveQuote = async (
       "Your quote has too many characters. There is a max of 150 characters."
     );
   if (quoteID) {
-    await updateDoc(doc(db, "quotes", quoteID), { userID, value: quote });
-
     if (isMounted()) {
       setQuotes((oldQuotes) => {
         if (!oldQuotes) return oldQuotes;
@@ -223,27 +221,30 @@ export const saveQuote = async (
       });
       setMyQuote("");
     }
+    await updateDoc(doc(db, "quotes", quoteID), { userID, value: quote });
     trackEvent("edit_quote");
     message.success("Updated successfully!");
   } else if (canUserCreateQuote) {
-    const newQuote = await addDoc(collection(db, "quotes"), {
-      userID,
-      value: quote,
-    });
-    trackEvent("save_quote");
-
-    const newQuoteDoc = await getDoc(doc(db, "quotes", newQuote.id));
-
-    message.success("Quote saved!");
-
+    const newQuoteID = newDocId();
     if (isMounted()) {
       setQuotes((oldQuotes) => [
-        { id: newQuote.id, doc: newQuoteDoc, ...newQuoteDoc.data() },
+        {
+          id: newQuoteID,
+          userID,
+          value: quote,
+          like_counter: 0,
+        },
         ...(oldQuotes || []),
       ]);
       setCanUserCreateQuote(false);
       setMyQuote("");
     }
+    await setDoc(doc(db, "quotes", newQuoteID), {
+      userID,
+      value: quote,
+    });
+    trackEvent("save_quote");
+    message.success("Quote saved!");
   } else {
     message.error("You can only create one quote per month");
   }

@@ -24,14 +24,13 @@ export const saveAvatar = async (
   setUserBasicInfo: Dispatch<SetStateAction<UserBasicInfo>>,
   userID: string
 ) => {
-  await updateDoc(doc(db, "users_display_name", userID), { avatar });
-  trackEvent("save_avatar");
-
   setUserBasicInfo((oldInfo) => {
     let temp = { ...oldInfo };
     temp.avatar = avatar;
     return temp;
   });
+  await updateDoc(doc(db, "users_display_name", userID), { avatar });
+  trackEvent("save_avatar");
 
   message.success("Avatar saved!");
 };

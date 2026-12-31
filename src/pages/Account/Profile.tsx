@@ -395,12 +395,14 @@ function ProfileSection() {
                             "Your karma is too low to interact with this"
                           );
                         if (!questionString.trim()) return;
+                        const nextQuestion = questionString.trim();
+                        if (isMounted()) setQuestionString("");
                         await askQuestion(
                           search,
-                          questionString.trim(),
-                          user
+                          nextQuestion,
+                          user,
+                          setQuestions
                         );
-                        if (isMounted()) setQuestionString("");
                       }}
                       size="large"
                       type="primary"
@@ -418,12 +420,12 @@ function ProfileSection() {
               <p>Default when people visit</p>
               <Radio.Group
                 onChange={async (event) => {
-                  await updateDefaultProfileSection(event.target.value, user.uid);
                   if (isMounted())
                     setUserInfo((oldInfo) => ({
                       ...oldInfo,
                       default_profile_section: event.target.value,
                     }));
+                  await updateDefaultProfileSection(event.target.value, user.uid);
                 }}
                 value={readProfileSection(userInfo.default_profile_section)}
               >

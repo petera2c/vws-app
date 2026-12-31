@@ -60,12 +60,12 @@ export const followOrUnfollowUser = async (
   userID: string,
   userIDToFollow: string
 ) => {
+  if (isMounted()) setIsFollowing(option);
+
   await set(
     ref(db2, "following/" + userID + "/" + userIDToFollow),
     option ? option : null
   );
-
-  if (isMounted()) setIsFollowing(option);
   if (option) trackEvent("follow_user");
   else trackEvent("unfollow_user");
   message.success(
@@ -317,8 +317,6 @@ export const unblockUser = async (
   setBlockedUsers: Dispatch<SetStateAction<string[]>>,
   userID: string
 ) => {
-  await set(ref(db2, "block_check_new/" + userID + "/" + blockedUserID), null);
-
   setBlockedUsers((blockedUsers) => {
     blockedUsers.splice(
       blockedUsers.findIndex(
@@ -328,6 +326,8 @@ export const unblockUser = async (
     );
     return [...blockedUsers];
   });
+
+  await set(ref(db2, "block_check_new/" + userID + "/" + blockedUserID), null);
   message.success("User has been unblocked");
 };
 
@@ -397,14 +397,14 @@ export const updateUser = async (
       displayName,
     })
       .then(async () => {
-        await updateDoc(doc(db, "users_display_name", user.uid), {
-          displayName,
-        });
-
         setUserBasicInfo((oldInfo) => {
           let temp = { ...oldInfo };
           temp.displayName = displayName;
           return temp;
+        });
+
+        await updateDoc(doc(db, "users_display_name", user.uid), {
+          displayName,
         });
 
         message.success("Display name updated!");
