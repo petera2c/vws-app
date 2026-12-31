@@ -18,7 +18,7 @@ function AboutUsPage() {
   return (
     <Page className="p-4">
       <Container>
-        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-8">
+        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
           <Container className="flex-col gap-2">
             <h1 className="text-center">Vent Online With People Who Care</h1>
             <p className="text-center font-normal mb-4">
@@ -97,7 +97,7 @@ function AboutUsPage() {
 
           <Container className="flex-col gap-2">
             <h4>What Can You Do on VWS?</h4>
-            <ul className="pl-16">
+            <ul className="pl-6">
               <Container className="flex-col gap-2">
                 <li>
                   <Link className="!font-normal" to="/chat-with-strangers">
@@ -140,7 +140,7 @@ function AboutUsPage() {
 
           <Container className="flex-col gap-2">
             <h4>How Do You Gain Karma Points?</h4>
-            <ul className="pl-16">
+            <ul className="pl-6">
               <Container className="flex-col gap-2">
                 <li>
                   <span className="text-green">+4</span> For an upvote on your

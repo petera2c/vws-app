@@ -50,7 +50,7 @@ function LoginPage({ mode }: { mode: "login" | "signUp" | "forgotPassword" }) {
   return (
     <Page className="p-4" title={title}>
       <Container className="flex-1 justify-center">
-        <Container className="flex-col w-full max-w-[420px] bg-surface p-8 rounded-lg gap-4">
+        <Container className="flex-col w-full max-w-[420px] bg-surface p-4 min-[940px]:p-8 rounded-lg gap-4">
           <h1 className="text-center">{title}</h1>
           {activeModal === "login" && (
             <LoginModal asPage setActiveModal={handleActiveModal} />

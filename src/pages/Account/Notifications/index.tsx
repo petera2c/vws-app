@@ -70,7 +70,7 @@ function NotificationsPage() {
           (isMobileOrTablet ? "" : "relative min-w-[280px] w-full max-w-[1000px]")
         }
       >
-        <Container className="items-center justify-center bg-surface overflow-hidden rounded-lg p-8">
+        <Container className="items-center justify-center bg-surface overflow-hidden rounded-lg p-4 min-[940px]:p-8">
           <h1 className="font-semibold text-center">Notifications</h1>
         </Container>
         <Container className="flex-1 bg-surface overflow-hidden rounded-lg">

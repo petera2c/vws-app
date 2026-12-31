@@ -10,7 +10,7 @@ function RulesPage() {
     <Page className="p-4">
       <Container>
         <Space
-          className="flex-1 items-center bg-surface p-8 rounded-lg"
+          className="flex-1 items-center bg-surface p-4 min-[940px]:p-8 rounded-lg"
           orientation="vertical"
           size="large"
         >

@@ -20,7 +20,7 @@ function UnbanRequestPage() {
   return (
     <Page className="p-4" noindex title="Request an Unban">
       <Container className="flex-1 justify-center">
-        <Container className="flex-col w-full max-w-[420px] bg-surface p-8 rounded-lg gap-4">
+        <Container className="flex-col w-full max-w-[420px] bg-surface p-4 min-[940px]:p-8 rounded-lg gap-4">
           <h1 className="text-center">Request an Unban</h1>
           {sent ? (
             <Typography.Paragraph>

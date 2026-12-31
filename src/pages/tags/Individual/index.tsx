@@ -39,7 +39,7 @@ function IndividualTag() {
     >
       <Container className="flex-1 w-full">
         <Container className="flex-col flex-1 gap-4">
-          <Container className="flex-col bg-surface rounded-lg gap-4 p-8">
+          <Container className="flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
             <h1 className="text-center">{`Recent Vents About ${viewTagFunction(
               tagID
             )}`}</h1>

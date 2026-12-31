@@ -401,7 +401,7 @@ function NewVentComponent({
       </Container>
       {!miniVersion && (
         <Container
-          className="flex-col p-8"
+          className="flex-col p-4 min-[940px]:p-8"
           style={{ borderTop: "2px solid var(--bg-surface-muted)" }}
         >
           <p>

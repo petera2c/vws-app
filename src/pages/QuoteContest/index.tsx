@@ -281,7 +281,7 @@ function Quote({
         (isLast ? "" : "border-b border-line [&.active]:border-accent")
       }
     >
-      <Container className="flex-col w-full items-center gap-1 px-8">
+      <Container className="flex-col w-full items-center gap-1 px-4 min-[940px]:px-8">
         <p className="italic !text-primary text-center">"{quote.value}"</p>
         {quote.userID ? (
           <Link to={profileHref(quote.userID)}>

@@ -53,7 +53,7 @@ function MakeFriendsPage() {
         <Container
           className={
             "flex-col items-center justify-center bg-surface p-4 rounded-lg " +
-            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-full max-w-[1000px] ")
+            (isMobileOrTablet ? "w-full" : "relative min-w-[280px] w-full max-w-[1000px] ")
           }
         >
           <h1 className="text-center">Get matches with other people</h1>
@@ -67,7 +67,7 @@ function MakeFriendsPage() {
         <Container
           className={
             "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
-            (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-full max-w-[1000px] ")
+            (isMobileOrTablet ? "w-full" : "relative min-w-[280px] w-full max-w-[1000px] ")
           }
         >
           <p className="text-center">
@@ -83,7 +83,7 @@ function MakeFriendsPage() {
       <Container
         className={
           "flex-col items-center justify-center bg-surface p-4 mt-4 rounded-lg " +
-          (isMobileOrTablet ? "mx-2" : "relative min-w-[280px] w-full max-w-[1000px] ")
+          (isMobileOrTablet ? "w-full" : "relative min-w-[280px] w-full max-w-[1000px] ")
         }
       >
         <h1 className="!text-primary text-center mb-4">Make Friends Online</h1>

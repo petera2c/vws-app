@@ -9,7 +9,7 @@ function OmegleAlternativePage() {
   return (
     <Page className="p-4">
       <Container>
-        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-8">
+        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
           <h1 className="text-center">An Omegle Alternative for Conversation</h1>
           <p>
             People look for sites like Omegle when they want to talk to someone

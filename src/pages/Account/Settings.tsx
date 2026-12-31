@@ -150,7 +150,7 @@ function SettingsSection() {
             />
           </Container>
 
-          <Container className="flex-col pl-8">
+          <Container className="flex-col pl-4 min-[940px]:pl-8">
             <h2 className="font-bold">Email Notifications</h2>
             <Setting
               description="Email me when I post a new vent"

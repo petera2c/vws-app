@@ -18,7 +18,7 @@ function LandingPage({ landing }: LandingPageProps) {
   return (
     <Page className="p-4">
       <Container>
-        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-8">
+        <Container className="flex-1 flex-col bg-surface rounded-lg gap-4 p-4 min-[940px]:p-8">
           <h1 className="text-center">{landing.heading}</h1>
           {landing.intro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
