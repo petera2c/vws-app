@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from "react";
-import { doc, getDoc } from "./db/firestore";
+import { collection, doc, getDoc, getDocs, query, where } from "./db/firestore";
 import { get, onValue, ref, set } from "./db/database";
 import { getAuth, sendEmailVerification, signOut } from "./auth";
 import { trackEvent } from "./analytics";
@@ -299,6 +299,20 @@ export const getUserBasicInfo = async (
   callback(authorDoc.exists() ? { ...authorDoc.data(), id: authorDoc.id } : {});
 };
 
+export const getUsersBasicInfo = async (userIDs: string[]) => {
+  const ids = userIDs.filter((userID) => userID);
+  if (ids.length === 0) return [];
+
+  const snapshot = await getDocs(
+    query(collection(db, "users_display_name"), where("id", "in", ids))
+  );
+
+  return snapshot.docs.map((userDoc) => ({
+    id: userDoc.id,
+    ...userDoc.data(),
+  }));
+};
+
 export const getUserAvatars = (
   isMounted: IsMounted,
   setFirstOnlineUsers: Dispatch<SetStateAction<UserBasicInfo[]>>
@@ -322,19 +336,9 @@ export const getUserAvatars = (
     usersOnline.sort((a, b) => (b.lastOnline || 0) - (a.lastOnline || 0));
     usersOnline = usersOnline.slice(0, 3);
 
-    const onlineUsersAvatars: UserBasicInfo[] = [];
-
-    for (let i in usersOnline) {
-      const userBasicInfoDoc = await getDoc(
-        doc(db, "users_display_name", usersOnline[i].userID || "")
-      );
-
-      if (userBasicInfoDoc.data())
-        onlineUsersAvatars.unshift({
-          id: userBasicInfoDoc.id,
-          ...userBasicInfoDoc.data(),
-        });
-    }
+    const onlineUsersAvatars = await getUsersBasicInfo(
+      usersOnline.map((user) => user.userID || "")
+    );
 
     if (thisUsersLoadCount !== usersLoadCount) return;
     if (isMounted()) setFirstOnlineUsers(onlineUsersAvatars);

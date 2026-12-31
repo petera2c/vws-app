@@ -57,7 +57,9 @@ function QuoteDisplay({ quote }: { quote: Quote }) {
   );
 
   useEffect(() => {
-    if (quote.userID)
+    if (quote.author) {
+      if (isMounted()) setUserBasicInfo(quote.author);
+    } else if (quote.userID)
       getUserBasicInfo((userBasicInfo) => {
         if (isMounted()) setUserBasicInfo(userBasicInfo);
       }, quote.userID);

@@ -24,6 +24,14 @@ export const getRawDoc = async (collection: string, id: string) => {
   return appCollection(collection).findOne({ _id: id });
 };
 
+export const getDocsByIds = async (collection: string, ids: string[]) => {
+  if (ids.length === 0) return [];
+  const docs = await appCollection(collection)
+    .find({ _id: { $in: ids } })
+    .toArray();
+  return docs.map((doc) => toClientDoc(doc)).filter((doc) => doc !== null);
+};
+
 const isWriteOp = (value: unknown): value is WriteOp => {
   if (!value || typeof value !== "object") return false;
   const type = (value as { type?: unknown }).type;
@@ -97,20 +105,23 @@ const mergeCompare = (
   filter[field] = { [op]: value };
 };
 
+const mongoField = (field: string) => (field === "id" ? "_id" : field);
+
 const mongoFilter = (request: QueryRequest): Filter<AppDoc> => {
   const filter: Filter<AppDoc> = {};
   for (const item of request.filters || []) {
+    const field = mongoField(item.field);
     if (item.op === "==") {
-      if (Array.isArray(item.value)) filter[item.field] = item.value;
-      else filter[item.field] = item.value;
-    } else if (item.op === "!=") mergeCompare(filter, item.field, "$ne", item.value);
-    else if (item.op === ">") mergeCompare(filter, item.field, "$gt", item.value);
-    else if (item.op === ">=") mergeCompare(filter, item.field, "$gte", item.value);
-    else if (item.op === "<") mergeCompare(filter, item.field, "$lt", item.value);
-    else if (item.op === "<=") mergeCompare(filter, item.field, "$lte", item.value);
-    else if (item.op === "array-contains") filter[item.field] = item.value;
+      if (Array.isArray(item.value)) filter[field] = item.value;
+      else filter[field] = item.value;
+    } else if (item.op === "!=") mergeCompare(filter, field, "$ne", item.value);
+    else if (item.op === ">") mergeCompare(filter, field, "$gt", item.value);
+    else if (item.op === ">=") mergeCompare(filter, field, "$gte", item.value);
+    else if (item.op === "<") mergeCompare(filter, field, "$lt", item.value);
+    else if (item.op === "<=") mergeCompare(filter, field, "$lte", item.value);
+    else if (item.op === "array-contains") filter[field] = item.value;
     else if (item.op === "in" && Array.isArray(item.value))
-      filter[item.field] = { $in: item.value };
+      filter[field] = { $in: item.value };
   }
   return filter;
 };

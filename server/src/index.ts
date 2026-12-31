@@ -11,6 +11,7 @@ import {
   prepareAnonymousWrite,
   sanitizeClientDoc,
 } from "./anonymous";
+import { attachProfile, attachProfiles } from "./attachProfiles";
 import { readAuthUser, verifyIdToken } from "./auth";
 import { addAuthRoutes } from "./authRoutes";
 import { deleteAccount, ensureAuthIndexes } from "./authUsers";
@@ -172,7 +173,11 @@ const start = async () => {
     const allowed = await canReadDoc(collection, id, data, user);
     if (!allowed) return res.status(403).json({ error: "forbidden" });
     res.json({
-      doc: await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+      doc: await attachProfile(
+        collection,
+        await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+        user
+      ),
     });
   });
 
@@ -194,7 +199,9 @@ const start = async () => {
           await sanitizeClientDoc(request.collection, doc, user)
         );
     }
-    res.json({ docs: visible });
+    res.json({
+      docs: await attachProfiles(request.collection, visible, user),
+    });
   });
 
   app.post("/api/setDoc", async (req, res) => {
@@ -216,7 +223,11 @@ const start = async () => {
     await emitDoc(collection, id);
     emitCollection(collection);
     res.json({
-      doc: await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+      doc: await attachProfile(
+        collection,
+        await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+        user
+      ),
     });
   });
 
@@ -240,7 +251,11 @@ const start = async () => {
     await emitDoc(collection, id);
     emitCollection(collection);
     res.json({
-      doc: await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+      doc: await attachProfile(
+        collection,
+        await sanitizeClientDoc(collection, await getDoc(collection, id), user),
+        user
+      ),
     });
   });
 
@@ -263,7 +278,13 @@ const start = async () => {
     await runDocHooks(collection, id, before, stripId(next));
     await emitDoc(collection, id);
     emitCollection(collection);
-    res.json({ doc: await sanitizeClientDoc(collection, next, user) });
+    res.json({
+      doc: await attachProfile(
+        collection,
+        await sanitizeClientDoc(collection, next, user),
+        user
+      ),
+    });
   });
 
   app.post("/api/deleteDoc", async (req, res) => {

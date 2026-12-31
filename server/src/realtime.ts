@@ -1,5 +1,6 @@
 import type { Server } from "socket.io";
 import { sanitizeClientDoc } from "./anonymous";
+import { attachProfile } from "./attachProfiles";
 import { queryDocs, getDoc } from "./docs";
 import type { QueryRequest } from "./types";
 
@@ -19,7 +20,11 @@ export const emitDoc = async (collection: string, id: string) => {
     socket.emit("doc", {
       collection,
       id,
-      doc: await sanitizeClientDoc(collection, doc, user),
+      doc: await attachProfile(
+        collection,
+        await sanitizeClientDoc(collection, doc, user),
+        user
+      ),
     });
   }
   io.to(`col:${collection}`).emit("col", { collection });

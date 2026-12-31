@@ -8,7 +8,13 @@ import Page from "../../components/containers/Page";
 import UserComp from "../../components/User";
 
 import { OnlineUsersContext } from "../../context";
-import { getTotalOnlineUsers, getUserAvatars, useIsMounted } from "../../util";
+import {
+  getTotalOnlineUsers,
+  getUserAvatars,
+  getUsersBasicInfo,
+  useIsMounted,
+} from "../../util";
+import type { UserBasicInfo } from "../../types";
 import { getOnlineUsers } from "./util";
 
 const FETCH_USER_INIT_COUNT = 6;
@@ -21,6 +27,8 @@ function OnlineUsers() {
   const [onlineUsers, setOnlineUsers] = useState<
     { lastOnline?: number; userID?: string }[]
   >([]);
+  const [profilesLoaded, setProfilesLoaded] = useState(false);
+  const [userInfos, setUserInfos] = useState<Record<string, UserBasicInfo>>({});
   const [userLoadCount, setUserLoadCount] = useState(FETCH_USER_INIT_COUNT);
 
   const { setFirstOnlineUsers, setTotalOnlineUsers } = useContext(
@@ -53,9 +61,30 @@ function OnlineUsers() {
     userLoadCount,
   ]);
 
+  useEffect(() => {
+    const userIDs = onlineUsers
+      .map((onlineUser) => onlineUser.userID)
+      .filter((userID): userID is string => typeof userID === "string");
+    if (userIDs.length === 0) {
+      setProfilesLoaded(true);
+      return;
+    }
+
+    setProfilesLoaded(false);
+    getUsersBasicInfo(userIDs).then((infos) => {
+      if (!isMounted()) return;
+      const nextInfos: Record<string, UserBasicInfo> = {};
+      for (const info of infos) {
+        if (info.id) nextInfos[info.id] = info;
+      }
+      setUserInfos(nextInfos);
+      setProfilesLoaded(true);
+    });
+  }, [isMounted, onlineUsers]);
+
   return (
     <Page className="flex-col items-center bg-page gap-4 p-4">
-      {!isLoading && (
+      {!isLoading && profilesLoaded && (
         <Container className="justify-center flex shrink-0 flex-wrap gap-4">
           {onlineUsers.map(({ lastOnline, userID }, index) => {
             return (
@@ -64,13 +93,16 @@ function OnlineUsers() {
                 key={index}
                 lastOnline={lastOnline}
                 showMessageUser
+                userBasicInfo={userID ? userInfos[userID] || { id: userID } : undefined}
                 userID={userID}
               />
             );
           })}
         </Container>
       )}
-      {isLoading && <LoadingHeart />}
+      {(isLoading || (!profilesLoaded && onlineUsers.length > 0)) && (
+        <LoadingHeart />
+      )}
       {!isLoading && onlineUsers.length === 0 && !canLoadMoreUsers && (
         <EmptyState>No one is online right now.</EmptyState>
       )}

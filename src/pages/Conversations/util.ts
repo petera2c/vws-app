@@ -39,6 +39,8 @@ import type { NavigateFunction } from "react-router-dom";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import type { ChatMessage, Conversation, IsMounted } from "../../types";
 
+export const CONVERSATIONS_PAGE_SIZE = 15;
+
 export const conversationListener = (
   currentConversation: Conversation,
   isMounted: boolean | IsMounted,
@@ -289,23 +291,24 @@ export const getConversations = async (
   let newConversations: Conversation[] = [];
   let fetchedFullPage = true;
 
-  while (newConversations.length < 5 && fetchedFullPage) {
+  while (newConversations.length < CONVERSATIONS_PAGE_SIZE && fetchedFullPage) {
     const conversationsQuerySnapshot = await getDocs(
       query(
         collection(db, "conversations"),
         where("members", "array-contains", userID),
         orderBy("last_updated", "desc"),
         startAfter(startAt),
-        limit(5)
+        limit(CONVERSATIONS_PAGE_SIZE)
       )
     );
 
-    fetchedFullPage = conversationsQuerySnapshot.docs.length >= 5;
+    fetchedFullPage =
+      conversationsQuerySnapshot.docs.length >= CONVERSATIONS_PAGE_SIZE;
 
     conversationsQuerySnapshot.docs.forEach((item, i) => {
       startAt = conversationsQuerySnapshot.docs[i];
       if (item.data().is_group) return;
-      if (newConversations.length >= 5) return;
+      if (newConversations.length >= CONVERSATIONS_PAGE_SIZE) return;
       newConversations.push({
         id: item.id,
         ...item.data(),
@@ -471,7 +474,8 @@ export const setInitialConversationsAndActiveConversation = async (
     (conversation) => !conversation.is_group
   );
 
-  if (isMounted()) setCanLoadMore(newConversations.length >= 5);
+  if (isMounted())
+    setCanLoadMore(newConversations.length >= CONVERSATIONS_PAGE_SIZE);
 
   if (search) {
     const foundConversation = directConversations.find(

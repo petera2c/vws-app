@@ -58,9 +58,12 @@ function ConversationOption({
 
   const unsubFromConversationUpdates = useRef<false | (() => void)>(false);
 
+  const [areMemberInfosLoaded, setAreMemberInfosLoaded] = useState(
+    Boolean(conversation.memberInfos)
+  );
   const [isMuted, setIsMuted] = useState<boolean>();
   const [userBasicInfoArray, setUserBasicInfoArray] = useState<UserBasicInfo[]>(
-    []
+    conversation.memberInfos || []
   );
   const hasSeen = userID ? conversation[userID] : undefined;
 
@@ -77,22 +80,32 @@ function ConversationOption({
       if (conversation.members[index] !== userID)
         chatMemberIDArray.push(conversation.members[index]);
     }
-    if (chatMemberIDArray.length === 0) return;
+    if (chatMemberIDArray.length === 0) {
+      setAreMemberInfosLoaded(true);
+      return;
+    }
 
-    const getAllMemberData = async (chatMemberIDArray: string[]) => {
-      const tempArray: UserBasicInfo[] = [];
-      for (let index in chatMemberIDArray) {
-        await getUserBasicInfo((newBasicUserInfo) => {
-          tempArray.push(newBasicUserInfo);
-        }, chatMemberIDArray[index]);
-      }
-      if (isMounted()) {
-        setUserBasicInfoArray(tempArray);
+    if (conversation.memberInfos) {
+      setUserBasicInfoArray(conversation.memberInfos);
+      setAreMemberInfosLoaded(true);
+      if (isActive) setActiveChatUserBasicInfos(conversation.memberInfos);
+    } else {
+      const getAllMemberData = async (chatMemberIDArray: string[]) => {
+        const tempArray: UserBasicInfo[] = [];
+        for (let index in chatMemberIDArray) {
+          await getUserBasicInfo((newBasicUserInfo) => {
+            tempArray.push(newBasicUserInfo);
+          }, chatMemberIDArray[index]);
+        }
+        if (isMounted()) {
+          setUserBasicInfoArray(tempArray);
+          setAreMemberInfosLoaded(true);
 
-        if (isActive) setActiveChatUserBasicInfos(tempArray);
-      }
-    };
-    getAllMemberData(chatMemberIDArray);
+          if (isActive) setActiveChatUserBasicInfos(tempArray);
+        }
+      };
+      getAllMemberData(chatMemberIDArray);
+    }
 
     if (isActive && (!hasSeen || conversation.go_to_inbox))
       readConversation(conversation, userID);
@@ -114,6 +127,7 @@ function ConversationOption({
   ]);
 
   if (!conversation) return <LoadingHeart />;
+  if (!areMemberInfosLoaded) return null;
 
   return (
     <Container

@@ -1,9 +1,10 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "antd";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 import { UserContext } from "../../context";
-import type { Conversation } from "../../types";
+import type { Conversation, UserBasicInfo } from "../../types";
 
 import StarterModal from "../../components/modals/Starter";
 
@@ -18,6 +19,7 @@ import Chat from "./chat";
 import { useIsMounted, userSignUpProgress } from "../../util";
 
 import {
+  CONVERSATIONS_PAGE_SIZE,
   getConversations,
   mostRecentConversationListener,
   setInitialConversationsAndActiveConversation,
@@ -31,6 +33,7 @@ function MobileConversations() {
 
   const [activeConversation, setActiveConversation] = useState<{
     id?: string;
+    memberInfos?: UserBasicInfo[];
     members?: string[];
   }>();
   const [activeChatUserBasicInfos, setActiveChatUserBasicInfos] = useState<
@@ -38,6 +41,7 @@ function MobileConversations() {
   >();
   const [canLoadMore, setCanLoadMore] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>();
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [starterModal, setStarterModal] = useState(false);
 
   useEffect(() => {
@@ -75,6 +79,7 @@ function MobileConversations() {
     <Page className="bg-page p-4">
       <Container
         className="flex-1 flex-col overflow-auto bg-surface p-4 rounded-lg"
+        id="conversations-scroll"
         style={{ display: activeConversation ? "none" : "flex" }}
       >
         {!conversations && <LoadingHeart />}
@@ -89,47 +94,54 @@ function MobileConversations() {
             Start a conversation with someone!
           </EmptyState>
         )}
-        {conversations && conversations.map((conversation) => {
-          return (
-            <ConversationOption
-              conversation={conversation}
-              isActive={
-                activeConversation
-                  ? conversation.id === activeConversation.id
-                  : false
-              }
-              key={conversation.id}
-              setActiveConversation={setActiveConversation}
-              setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
-              setConversations={setConversations}
-              userID={user?.uid}
-            />
-          );
-        })}
-        {!userSignUpProgress(user, true) && canLoadMore && conversations && conversations.length > 0 && (
-          <Button
-            className="my-2"
-            onClick={() => {
+        {conversations && conversations.length > 0 && (
+          <InfiniteScroll
+            dataLength={conversations.length}
+            hasMore={!userSignUpProgress(user, true) && canLoadMore}
+            loader={<LoadingHeart />}
+            next={() => {
+              if (!conversations.length || isLoadingMore) return;
+              setIsLoadingMore(true);
               getConversations(
-                conversations || [],
+                conversations,
                 isMounted,
                 (newConversations) => {
                   if (isMounted()) {
-                    if (newConversations.length < 5) setCanLoadMore(false);
+                    if (newConversations.length < CONVERSATIONS_PAGE_SIZE)
+                      setCanLoadMore(false);
                     else setCanLoadMore(true);
 
                     setConversations((oldConversations) => [
-                      ...oldConversations,
+                      ...(oldConversations || []),
                       ...newConversations,
                     ]);
                   }
+                  setIsLoadingMore(false);
                 },
                 user?.uid
               );
             }}
+            scrollableTarget="conversations-scroll"
+            style={{ overflow: "visible" }}
           >
-            Load More Conversations
-          </Button>
+            {conversations.map((conversation) => {
+              return (
+                <ConversationOption
+                  conversation={conversation}
+                  isActive={
+                    activeConversation
+                      ? conversation.id === activeConversation.id
+                      : false
+                  }
+                  key={conversation.id}
+                  setActiveConversation={setActiveConversation}
+                  setActiveChatUserBasicInfos={setActiveChatUserBasicInfos}
+                  setConversations={setConversations}
+                  userID={user?.uid}
+                />
+              );
+            })}
+          </InfiniteScroll>
         )}
       </Container>
       {activeConversation && (

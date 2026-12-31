@@ -69,6 +69,7 @@ function SearchPage() {
                   displayName={displayName}
                   key={user.objectID}
                   showMessageUser={false}
+                  userBasicInfo={user}
                   userID={user.objectID}
                 />
               );

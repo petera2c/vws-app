@@ -52,12 +52,14 @@ function Question({ question, setQuestions }: QuestionProps) {
   );
 
   useEffect(() => {
-    if (question.userID)
+    if (question.author) {
+      if (isMounted()) setAskerBasicInfo(question.author);
+    } else if (question.userID)
       getUserBasicInfo((newBasicUserInfo) => {
         if (isMounted()) setAskerBasicInfo(newBasicUserInfo);
       }, question.userID);
     else if (isMounted()) setAskerBasicInfo({ displayName: "Anonymous" });
-  }, [isMounted, question.userID]);
+  }, [isMounted, question.author, question.userID]);
 
   return (
     <Container className="w-full flex-col bg-surface rounded-lg p-4 gap-2">

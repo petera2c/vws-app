@@ -95,7 +95,9 @@ function Comment({
       else if (isMounted()) setIsContentBlocked(false);
     }
 
-    if (comment.userID)
+    if (comment.author) {
+      if (isMounted()) setUserBasicInfo(comment.author);
+    } else if (comment.userID)
       getUserBasicInfo((newBasicUserInfo) => {
         if (isMounted()) setUserBasicInfo(newBasicUserInfo);
       }, comment.userID);
@@ -109,7 +111,7 @@ function Comment({
     return () => {
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
     };
-  }, [commentID, comment.text, comment.userID, isMounted, user]);
+  }, [comment.author, commentID, comment.text, comment.userID, isMounted, user]);
 
   useEffect(() => {
     return listenToComment(commentID, isMounted, setComment);

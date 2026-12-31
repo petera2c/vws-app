@@ -31,6 +31,7 @@ type UserComponentProps = {
   isUserOnline?: boolean;
   lastOnline?: number;
   showMessageUser?: boolean;
+  userBasicInfo?: UserBasicInfo;
   userID?: string;
 };
 
@@ -39,6 +40,7 @@ function UserComponent({
   isUserOnline,
   lastOnline,
   showMessageUser,
+  userBasicInfo,
   userID,
 }: UserComponentProps) {
   const isMounted = useIsMounted();
@@ -51,13 +53,20 @@ function UserComponent({
   const [karmaPoints, setKarmaPoints] = useState(0);
 
   useEffect(() => {
+    if (userBasicInfo) {
+      if (isMounted) {
+        setUserInfo(userBasicInfo);
+        setKarmaPoints(calculateKarma(userBasicInfo));
+      }
+      return;
+    }
     getUserBasicInfo((newUserInfo) => {
       if (isMounted) {
         setUserInfo(newUserInfo);
         setKarmaPoints(calculateKarma(newUserInfo));
       }
     }, userID);
-  }, [isMounted, userID]);
+  }, [isMounted, userBasicInfo, userID]);
 
   return (
     <Container className="flex flex-col relative box-border min-w-[min(280px,100%)] w-[280px] max-w-full overflow-hidden bg-surface rounded-lg p-4 gap-4">

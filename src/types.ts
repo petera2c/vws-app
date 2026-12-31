@@ -46,6 +46,7 @@ export type PaginatedItem = {
 };
 
 export type Vent = PaginatedItem & {
+  author?: UserBasicInfo;
   comment_counter?: number;
   description?: string;
   is_anonymous?: boolean;
@@ -60,6 +61,7 @@ export type Vent = PaginatedItem & {
 };
 
 export type Comment = PaginatedItem & {
+  author?: UserBasicInfo;
   comment?: string;
   is_anonymous?: boolean;
   is_mine?: boolean;
@@ -75,6 +77,7 @@ export type Question = PaginatedItem & {
   answer?: string;
   answered?: boolean;
   answered_timestamp?: number;
+  author?: UserBasicInfo;
   is_anonymous?: boolean;
   is_mine?: boolean;
   profileUserID?: string;
@@ -88,6 +91,7 @@ export type Conversation = PaginatedItem & {
   is_group?: boolean;
   last_message?: string;
   last_updated?: number;
+  memberInfos?: UserBasicInfo[];
   members?: string[];
   name?: string;
   server_timestamp?: number;
@@ -102,6 +106,7 @@ export type ChatMessage = PaginatedItem & {
 };
 
 export type Quote = PaginatedItem & {
+  author?: UserBasicInfo;
   displayName?: string;
   formatted_date?: string;
   is_anonymous?: boolean;

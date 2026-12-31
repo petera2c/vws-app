@@ -101,6 +101,7 @@ function MakeFriendsPage() {
               <UserComp
                 key={index}
                 showMessageUser
+                userBasicInfo={matchedUserInfo}
                 userID={matchedUserInfo.userID}
               />
             );

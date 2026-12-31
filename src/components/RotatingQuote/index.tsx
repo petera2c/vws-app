@@ -35,7 +35,9 @@ function RotatingQuote() {
   useEffect(() => {
     setAuthor({});
     if (!quote) return;
-    if (quote.userID)
+    if (quote.author) {
+      if (isMounted()) setAuthor(quote.author);
+    } else if (quote.userID)
       getUserBasicInfo((nextAuthor) => {
         if (isMounted()) setAuthor(nextAuthor);
       }, quote.userID);

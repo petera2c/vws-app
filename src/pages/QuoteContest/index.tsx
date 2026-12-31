@@ -237,7 +237,9 @@ function Quote({
   const [quote, setQuote] = useState(quote1);
 
   useEffect(() => {
-    if (quote.userID)
+    if (quote.author) {
+      if (isMounted()) setAuthor(quote.author);
+    } else if (quote.userID)
       getUserBasicInfo((author) => {
         if (isMounted()) setAuthor(author);
       }, quote.userID);
@@ -260,7 +262,7 @@ function Quote({
         },
         user.uid
       );
-  }, [isMounted, quote.id, quote.userID, user]);
+  }, [isMounted, quote.author, quote.id, quote.userID, user]);
 
   useEffect(() => {
     return listenToQuote(quote1.id, (nextQuote) => {

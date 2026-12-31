@@ -145,7 +145,9 @@ function Vent({
       if (setTitle && newVent && newVent.title && isMounted())
         setTitle(newVent.title);
 
-      if (newVent.userID)
+      if (newVent.author) {
+        if (isMounted()) setAuthor(newVent.author);
+      } else if (newVent.userID)
         getUserBasicInfo((author) => {
           if (isMounted()) setAuthor(author);
         }, newVent.userID);

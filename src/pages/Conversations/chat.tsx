@@ -47,6 +47,7 @@ function Chat({
   }[];
   activeConversation?: {
     id?: string;
+    memberInfos?: UserBasicInfo[];
     members?: string[];
   };
   isChatInConversationsArray?: boolean;
@@ -109,24 +110,28 @@ function Chat({
         userID
       );
 
-      const chatMemberIDArray: string[] = [];
+      if (activeConversation.memberInfos) {
+        setActiveChatUserBasicInfos?.(activeConversation.memberInfos);
+      } else {
+        const chatMemberIDArray: string[] = [];
 
-      for (let index in activeConversation.members) {
-        if (activeConversation.members[index] !== userID)
-          chatMemberIDArray.push(activeConversation.members[index]);
+        for (let index in activeConversation.members) {
+          if (activeConversation.members[index] !== userID)
+            chatMemberIDArray.push(activeConversation.members[index]);
+        }
+        const getAllMemberData = async (chatMemberIDArray: string[]) => {
+          const tempArray: UserBasicInfo[] = [];
+          for (let index in chatMemberIDArray) {
+            await getUserBasicInfo((newBasicUserInfo) => {
+              tempArray.push(newBasicUserInfo);
+            }, chatMemberIDArray[index]);
+          }
+          if (isMounted()) {
+            setActiveChatUserBasicInfos(tempArray);
+          }
+        };
+        getAllMemberData(chatMemberIDArray);
       }
-      const getAllMemberData = async (chatMemberIDArray: string[]) => {
-        const tempArray: UserBasicInfo[] = [];
-        for (let index in chatMemberIDArray) {
-          await getUserBasicInfo((newBasicUserInfo) => {
-            tempArray.push(newBasicUserInfo);
-          }, chatMemberIDArray[index]);
-        }
-        if (isMounted()) {
-          setActiveChatUserBasicInfos(tempArray);
-        }
-      };
-      getAllMemberData(chatMemberIDArray);
     }
 
     getMessages(
