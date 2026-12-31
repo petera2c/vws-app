@@ -60,12 +60,12 @@ function UserComponent({
   }, [isMounted, userID]);
 
   return (
-    <Container className="flex flex-col relative box-border min-w-[min(280px,100%)] w-[280px] max-w-full overflow-hidden bg-surface rounded-lg p-4">
+    <Container className="flex flex-col relative box-border min-w-[min(280px,100%)] w-[280px] max-w-full overflow-hidden bg-surface rounded-lg p-4 gap-4">
       <Link
-        className="flex flex-col"
+        className="flex flex-col w-full"
         to={profileHref(userID || "")}
       >
-      <Container className="flex-col w-full flex-1 gap-2">
+      <Container className="flex-col w-full items-center gap-3">
         <Container className="w-full items-center justify-center">
           <MakeAvatar
             displayName={userInfo.displayName}
@@ -74,7 +74,7 @@ function UserComponent({
           />
         </Container>
 
-        <Container className="flex-1 justify-end flex-col gap-1">
+        <Container className="w-full items-center flex-col gap-2">
           <Container className="w-full items-center flex shrink-0 flex-wrap gap-2">
             <DisplayName
               big
@@ -86,14 +86,14 @@ function UserComponent({
               userBasicInfo={userInfo}
             />
           </Container>
-          <p className="leading-none">{karmaPoints} Karma Points</p>
+          <p className="w-full leading-none text-center">{karmaPoints} Karma Points</p>
         </Container>
         {(userInfo.birth_date || userInfo.gender || userInfo.pronouns) && (
-          <Container className="gap-2">
+          <Container className="w-full justify-center gap-2">
             {Boolean(
               dayjs().year() - dayjs(userInfo.birth_date).year()
             ) && (
-              <Container className="flex-col">
+              <Container className="flex-col items-center">
                 <p className="font-normal">Age</p>
                 <p className="text-secondary fill-secondary font-normal">
                   {dayjs().year() - dayjs(userInfo.birth_date).year()}
@@ -102,13 +102,13 @@ function UserComponent({
             )}
 
             {userInfo.gender && (
-              <Container className="flex-col">
+              <Container className="flex-col items-center">
                 <p className="font-normal">Gender</p>
                 <p className="text-secondary fill-secondary font-normal">{userInfo.gender}</p>
               </Container>
             )}
             {userInfo.pronouns && (
-              <Container className="flex-col">
+              <Container className="flex-col items-center">
                 <p className="font-normal">Pronouns</p>
                 <p className="text-secondary fill-secondary font-normal">{userInfo.pronouns}</p>
               </Container>
@@ -119,7 +119,7 @@ function UserComponent({
       </Link>
 
         {showMessageUser && (
-          <Container className="flex-col flex-1 justify-end gap-2">
+          <Container className="flex-col w-full mt-auto gap-3">
             {(!user || (user && user.uid !== userID)) && (
               <Button
                 className="w-full"
@@ -139,7 +139,7 @@ function UserComponent({
               </Button>
             )}
             {lastOnline && (
-              <p className="w-full leading-none truncate">
+              <p className="w-full leading-none truncate text-center">
                 Last Seen: {dayjs(lastOnline).fromNow()}
               </p>
             )}
