@@ -269,7 +269,7 @@ function Comment({
             className={hasLiked ? "text-danger mr-1" : "text-muted mr-1"}
             icon={hasLiked ? faHeart2 : faHeart}
           />
-          Support {Math.max(comment.like_counter || 0, 0)}
+          {Math.max(comment.like_counter || 0, 0)}
         </Button>
         <Container className="items-center">
           <FontAwesomeIcon className="text-muted mr-2" icon={faClock} />
