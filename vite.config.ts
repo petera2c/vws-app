@@ -86,6 +86,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
+        // Keep init order so the split React and antd chunks can load.
+        strictExecutionOrder: true,
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
           if (id.includes("antd") || id.includes("@ant-design") || id.includes("rc-"))
