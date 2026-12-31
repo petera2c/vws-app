@@ -117,7 +117,8 @@ function ConversationOption({
         unsubFromConversationUpdates.current();
     };
   }, [
-    conversation,
+    conversation.id,
+    conversation.go_to_inbox,
     hasSeen,
     isActive,
     isMounted,
@@ -296,7 +297,7 @@ function DisplayOnlineAndName({
     return () => {
       if (isUserOnlineSubscribe) off(isUserOnlineSubscribe);
     };
-  }, [isMounted, userBasicInfo]);
+  }, [isMounted, userBasicInfo.id]);
 
   const displayName = userBasicInfo
     ? capitolizeFirstChar(userBasicInfo.displayName)

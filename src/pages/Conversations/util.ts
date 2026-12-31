@@ -174,11 +174,16 @@ export const isUserTypingListener = (
   userID: string
 ) => {
   if (partnerID) {
-    const dbRef = ref(db2, "is_typing/" + conversationID + "/" + partnerID);
+    const dbRef = ref(db2, "is_typing/" + conversationID);
 
     return onValue(dbRef, (snapshot) => {
       if (isMounted()) {
-        const typingAt = snapshot.val();
+        const typingState = snapshot.val();
+        let typingAt: unknown;
+        if (typingState && typeof typingState === "object")
+          typingAt = Object.entries(typingState).find(
+            ([key]) => key === partnerID
+          )?.[1];
         if (typeof typingAt === "number" && isTimestampWithinSeconds(typingAt)) {
           setShowPartnerIsTyping(true);
           setTimeout(scrollToBottom, 800);
