@@ -61,9 +61,9 @@ function Sidebar() {
   }, [isMounted, setFirstOnlineUsers, setTotalOnlineUsers]);
 
   return (
-    <nav>
+    <nav className="flex h-full min-h-0">
     <Space
-      className="relative min-w-[280px] w-[280px] max-w-[320px] box-border flex-col overflow-x-hidden overflow-y-auto bg-surface py-3 px-2"
+      className="relative h-full min-w-[280px] w-[280px] max-w-[320px] box-border flex-col overflow-x-hidden overflow-y-auto bg-surface py-3 px-2"
       direction="vertical"
       size={2}
     >
