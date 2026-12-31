@@ -14,31 +14,31 @@ import type { IsMounted, Reward } from "../../types";
 
 export const calculateMilestone = (counter: number, size: string) => {
   if (size === "tiny") {
-    if (counter >= 250) return 10000;
-    else if (counter >= 100) return 5000;
-    else if (counter >= 50) return 2000;
-    else if (counter >= 20) return 1000;
-    else if (counter >= 10) return 500;
-    else if (counter >= 3) return 250;
-    else if (counter >= 1) return 100;
-    else if (counter >= 0) return 25;
+    if (counter >= 250) return 100;
+    else if (counter >= 100) return 75;
+    else if (counter >= 50) return 50;
+    else if (counter >= 20) return 40;
+    else if (counter >= 10) return 30;
+    else if (counter >= 3) return 25;
+    else if (counter >= 1) return 20;
+    else if (counter >= 0) return 15;
   } else if (size === "small") {
-    if (counter >= 500) return 5000;
-    else if (counter >= 250) return 2500;
-    else if (counter >= 100) return 1250;
-    else if (counter >= 50) return 500;
-    else if (counter >= 25) return 250;
-    else if (counter >= 10) return 125;
-    else if (counter >= 1) return 50;
+    if (counter >= 500) return 75;
+    else if (counter >= 250) return 50;
+    else if (counter >= 100) return 40;
+    else if (counter >= 50) return 25;
+    else if (counter >= 25) return 20;
+    else if (counter >= 10) return 15;
+    else if (counter >= 1) return 10;
     else if (counter >= 0) return 5;
   } else if (size === "medium") {
-    if (counter >= 5000) return 2500;
-    else if (counter >= 2000) return 1000;
-    else if (counter >= 1000) return 400;
-    else if (counter >= 500) return 200;
-    else if (counter >= 250) return 100;
-    else if (counter >= 100) return 50;
-    else if (counter >= 50) return 20;
+    if (counter >= 5000) return 75;
+    else if (counter >= 2000) return 50;
+    else if (counter >= 1000) return 40;
+    else if (counter >= 500) return 30;
+    else if (counter >= 250) return 25;
+    else if (counter >= 100) return 20;
+    else if (counter >= 50) return 15;
     else if (counter >= 10) return 10;
     else if (counter >= 0) return 5;
   }

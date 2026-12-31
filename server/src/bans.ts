@@ -1,17 +1,19 @@
 import { cleanIp, isPrivateIp } from "./accountOrigin";
 import { findAccountById, updateAccount } from "./authUsers";
-import { getRawDoc, queryDocs, setDocFields } from "./docs";
+import { getRawDoc, incrementField, queryDocs, setDocFields } from "./docs";
 import {
   hasAbusiveContent,
   hasAbusiveName,
   independentTrustedReporterCount,
   isTrustedReporter,
+  karmaPenaltyPerReport,
   readKarma,
   shouldBanReportedUser,
   shouldBanReporter,
   type Actor,
 } from "./moderation";
 import { getDb } from "./mongo";
+import { emitDoc } from "./realtime";
 
 let onUserBanned: ((uid: string) => void) | undefined;
 
@@ -149,6 +151,16 @@ export const recordUserReport = async (
     server_timestamp: Date.now(),
     source,
   });
+
+  if (trusted) {
+    await incrementField(
+      "users_display_name",
+      reportedUserID,
+      "karma",
+      -karmaPenaltyPerReport
+    );
+    await emitDoc("users_display_name", reportedUserID);
+  }
 
   if (shouldBanReporter({ ...reporter, reportsFiled: reporter.reportsFiled + 1 }))
     await banUser(reporterUserID);

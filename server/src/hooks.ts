@@ -20,6 +20,11 @@ const calculateKarma = (info?: DocData | null) => {
   return 0;
 };
 
+const changeKarma = async (userID: string, amount: number) => {
+  await incrementField("users_display_name", userID, "karma", amount);
+  await emitDoc("users_display_name", userID);
+};
+
 const createVentLink = (vent: { id?: string; title?: string }) => {
   return ventPath(String(vent.id || ""), vent.title);
 };
@@ -64,34 +69,34 @@ const checkIfCanCreateMilestone = async (
   let reward: number | undefined;
   let first = false;
   if (size === "tiny") {
-    if (counter === 250) reward = 5000;
-    else if (counter === 100) reward = 2000;
-    else if (counter === 50) reward = 1000;
-    else if (counter === 20) reward = 500;
-    else if (counter === 10) reward = 250;
-    else if (counter === 3) reward = 100;
+    if (counter === 250) reward = 75;
+    else if (counter === 100) reward = 50;
+    else if (counter === 50) reward = 40;
+    else if (counter === 20) reward = 30;
+    else if (counter === 10) reward = 25;
+    else if (counter === 3) reward = 20;
     else if (counter === 1) {
-      reward = 25;
+      reward = 15;
       first = true;
     }
   } else if (size === "small") {
-    if (counter === 500) reward = 2500;
-    else if (counter === 250) reward = 1250;
-    else if (counter === 100) reward = 500;
-    else if (counter === 50) reward = 250;
-    else if (counter === 25) reward = 125;
-    else if (counter === 10) reward = 50;
+    if (counter === 500) reward = 50;
+    else if (counter === 250) reward = 40;
+    else if (counter === 100) reward = 25;
+    else if (counter === 50) reward = 20;
+    else if (counter === 25) reward = 15;
+    else if (counter === 10) reward = 10;
     else if (counter === 1) {
       reward = 5;
       first = true;
     }
   } else if (size === "medium") {
-    if (counter === 5000) reward = 1000;
-    else if (counter === 2000) reward = 400;
-    else if (counter === 1000) reward = 200;
-    else if (counter === 500) reward = 100;
-    else if (counter === 250) reward = 50;
-    else if (counter === 100) reward = 20;
+    if (counter === 5000) reward = 50;
+    else if (counter === 2000) reward = 40;
+    else if (counter === 1000) reward = 30;
+    else if (counter === 500) reward = 25;
+    else if (counter === 250) reward = 20;
+    else if (counter === 100) reward = 15;
     else if (counter === 50) reward = 10;
     else if (counter === 10) reward = 5;
   }
@@ -220,7 +225,7 @@ export const userWasInvited = async (uid: string, data: DocData) => {
   if (settings?.master_link_sign_up)
     await createNotification(
       "",
-      "Someone signed up from your link! +100 Karma",
+      "Someone signed up from your link! +50 Karma",
       inviter
     );
   await emitDoc("users_display_name", inviter);
@@ -327,20 +332,24 @@ export const onVentLikeWrite = async (
   const vent = await getRawDoc("vents", ventID);
   if (!vent) return;
   await updateLikeCounter("vents", ventID, hasLiked);
-  if (before) return;
+  if (!after) return;
   if (vent.userID === userID) return;
   if (typeof vent.userID === "string") {
-    await bumpRewards(vent.userID, "received_vent_supports_counter");
-    await incrementField("users_display_name", vent.userID, "karma", 4);
-    const settings = await getRawDoc("users_settings", vent.userID);
-    if (settings?.master_vent_like)
-      await createNotification(
-        createVentLink({ id: ventID, title: String(vent.title || "") }),
-        "Someone has supported your vent! +4 Karma Points",
-        vent.userID
-      );
-    await emitDoc("users_display_name", vent.userID);
+    if (hasLiked) await changeKarma(vent.userID, 4);
+    else await changeKarma(vent.userID, -4);
+    if (hasLiked) {
+      const settings = await getRawDoc("users_settings", vent.userID);
+      if (settings?.master_vent_like)
+        await createNotification(
+          createVentLink({ id: ventID, title: String(vent.title || "") }),
+          "Someone has supported your vent! +4 Karma Points",
+          vent.userID
+        );
+    }
   }
+  if (before) return;
+  if (typeof vent.userID === "string")
+    await bumpRewards(vent.userID, "received_vent_supports_counter");
   await bumpRewards(userID, "created_vent_supports_counter");
 };
 
@@ -349,7 +358,6 @@ export const onVentReportCreated = async (id: string) => {
   await incrementField("vents", ventID, "report_counter", 1);
   const vent = await getRawDoc("vents", ventID);
   if (typeof vent?.userID === "string") {
-    await incrementField("users_display_name", vent.userID, "karma", -30);
     await recordUserReport(userID, vent.userID, "vent");
     await setDocFields("admin_notifications", newId(), {
       ventID,
@@ -418,21 +426,27 @@ export const onCommentLikeWrite = async (
   const [commentID, userID] = id.split("|||");
   if (Boolean(after?.liked) === Boolean(before?.liked)) return;
   await updateLikeCounter("comments", commentID, Boolean(after?.liked));
-  if (before) return;
+  if (!after) return;
   const comment = await getRawDoc("comments", commentID);
   if (!comment || comment.userID === userID) return;
+  const hasLiked = Boolean(after?.liked);
   if (typeof comment.userID === "string") {
-    await bumpRewards(comment.userID, "received_comment_supports_counter");
-    await incrementField("users_display_name", comment.userID, "karma", 4);
-    const settings = await getRawDoc("users_settings", comment.userID);
-    const vent = await getRawDoc("vents", String(comment.ventID || ""));
-    if (settings?.master_comment_like && vent)
-      await createNotification(
-        createVentLink({ id: String(comment.ventID), title: String(vent.title || "") }),
-        "Someone has supported your comment! +4 Karma Points",
-        comment.userID
-      );
+    if (hasLiked) await changeKarma(comment.userID, 4);
+    else await changeKarma(comment.userID, -4);
+    if (hasLiked) {
+      const settings = await getRawDoc("users_settings", comment.userID);
+      const vent = await getRawDoc("vents", String(comment.ventID || ""));
+      if (settings?.master_comment_like && vent)
+        await createNotification(
+          createVentLink({ id: String(comment.ventID), title: String(vent.title || "") }),
+          "Someone has supported your comment! +4 Karma Points",
+          comment.userID
+        );
+    }
   }
+  if (before) return;
+  if (typeof comment.userID === "string")
+    await bumpRewards(comment.userID, "received_comment_supports_counter");
   await bumpRewards(userID, "created_comment_supports_counter");
 };
 
@@ -441,7 +455,6 @@ export const onCommentReportCreated = async (id: string, data: DocData) => {
   await incrementField("comments", commentID, "report_counter", 1);
   const comment = await getRawDoc("comments", commentID);
   if (typeof comment?.userID === "string") {
-    await incrementField("users_display_name", comment.userID, "karma", -30);
     await recordUserReport(userID, comment.userID, "comment");
     await setDocFields("admin_notifications", newId(), {
       commentID,
@@ -714,20 +727,26 @@ export const onQuoteLikeWrite = async (
   const [quoteID, userID] = id.split("|||");
   if (Boolean(after?.liked) === Boolean(before?.liked)) return;
   await updateLikeCounter("quotes", quoteID, Boolean(after?.liked));
-  if (before) return;
+  if (!after) return;
   const quote = await getRawDoc("quotes", quoteID);
   if (!quote || quote.userID === userID) return;
+  const hasLiked = Boolean(after?.liked);
   if (typeof quote.userID === "string") {
-    await bumpRewards(quote.userID, "received_quote_supports_counter");
-    await incrementField("users_display_name", quote.userID, "karma", 2);
-    const settings = await getRawDoc("users_settings", quote.userID);
-    if (settings?.master_quote_like)
-      await createNotification(
-        "/quote-contest",
-        "Someone has supported your quote! +4 Karma Points",
-        quote.userID
-      );
+    if (hasLiked) await changeKarma(quote.userID, 2);
+    else await changeKarma(quote.userID, -2);
+    if (hasLiked) {
+      const settings = await getRawDoc("users_settings", quote.userID);
+      if (settings?.master_quote_like)
+        await createNotification(
+          "/quote-contest",
+          "Someone has supported your quote! +2 Karma Points",
+          quote.userID
+        );
+    }
   }
+  if (before) return;
+  if (typeof quote.userID === "string")
+    await bumpRewards(quote.userID, "received_quote_supports_counter");
   await bumpRewards(userID, "created_quote_supports_counter");
 };
 
@@ -736,7 +755,6 @@ export const onQuoteReportCreated = async (id: string) => {
   await incrementField("quotes", quoteID, "report_counter", 1);
   const quote = await getRawDoc("quotes", quoteID);
   if (typeof quote?.userID === "string") {
-    await incrementField("users_display_name", quote.userID, "karma", -30);
     await recordUserReport(userID, quote.userID, "quote");
     await setDocFields("admin_notifications", newId(), {
       quoteID,

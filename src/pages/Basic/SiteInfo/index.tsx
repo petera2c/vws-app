@@ -43,12 +43,12 @@ function AboutUsPage() {
           <Container className="flex-col gap-2">
             <h4>What the Heck are Karma Points?</h4>
             <p>
-              Karma Points are gained when your vent or comment gets upvoted or
-              when you reach a new{" "}
+              Karma Points are gained when your vent, comment, or quote gets
+              upvoted or when you reach a new{" "}
               <Link className="!text-accent !fill-accent" to="/rewards">
                 milestone
               </Link>
-              . Karma points will be lost if you are reported.
+              . Karma points will be lost if a trusted member reports you.
             </p>
           </Container>
 
@@ -150,14 +150,17 @@ function AboutUsPage() {
                   <span className="text-green">+4</span> For an upvote on your vent
                 </li>
                 <li>
-                  However, the best way to earn karma is through{" "}
+                  <span className="text-green">+2</span> For an upvote on your quote
+                </li>
+                <li>
+                  You can also earn karma through{" "}
                   <Link className="!text-accent !fill-accent" to="/rewards">
                     Rewards
                   </Link>
                 </li>
                 <li>
-                  <span className="text-danger">- 30</span> When you get reported (for a
-                  valid reason)
+                  <span className="text-danger">- 30</span> When a trusted member
+                  reports you
                 </li>
               </Container>
             </ul>
