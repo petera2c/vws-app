@@ -96,7 +96,7 @@ function Header() {
 
   return (
     <header className="flex flex-col w-full">
-      <Container className="flex-col w-full justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active">
+      <Container className="flex-col w-full justify-center bg-surface">
         <Container className="w-full items-center gap-4 pr-6 py-2">
           <Container className="w-[280px] min-w-[280px] shrink-0 items-center justify-center">
             <Link to="/">

@@ -157,7 +157,7 @@ function Header() {
 
   return (
     <HandleOutsideClick
-      className="sticky z-[1] top-0 relative flex-col w-full items-center justify-center bg-surface border-t border-line [&.active]:border-accent border-t-2 active shadow-[var(--shadow)]"
+      className="sticky z-[1] top-0 relative flex-col w-full items-center justify-center bg-surface shadow-[var(--shadow)]"
       close={() => {
         setAccountSectionActive(false);
         setMobileHeaderActive(false);
