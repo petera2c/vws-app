@@ -159,19 +159,35 @@ function Header() {
                     items: [
                       {
                         key: "profile",
-                        label: <Link to="/profile">My Public Profile</Link>,
+                        label: (
+                          <Link className="!no-underline" to="/profile">
+                            My Public Profile
+                          </Link>
+                        ),
                       },
                       {
                         key: "account",
-                        label: <Link to="/account">Account</Link>,
+                        label: (
+                          <Link className="!no-underline" to="/account">
+                            Account
+                          </Link>
+                        ),
                       },
                       {
                         key: "avatar",
-                        label: <Link to="/avatar">Avatar</Link>,
+                        label: (
+                          <Link className="!no-underline" to="/avatar">
+                            Avatar
+                          </Link>
+                        ),
                       },
                       {
                         key: "settings",
-                        label: <Link to="/settings">Notification Settings</Link>,
+                        label: (
+                          <Link className="!no-underline" to="/settings">
+                            Notification Settings
+                          </Link>
+                        ),
                       },
                       { type: "divider" },
                       {
