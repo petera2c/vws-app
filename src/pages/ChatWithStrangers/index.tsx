@@ -26,6 +26,7 @@ import {
   sendVideoSignal,
   startLocalStream,
   stopStream,
+  videoWaitingListener,
   type VideoChatMessage,
 } from "./util";
 
@@ -256,7 +257,7 @@ function ChatWithStrangersPage() {
       setCallStatus("partnerLeft");
     };
 
-    socket.on("video:waiting", onWaitingCount);
+    const unsubscribeWaiting = videoWaitingListener(onWaitingCount);
     socket.on("video:waitingForPartner", onWaitingForPartner);
     socket.on("video:matched", onMatched);
     socket.on("video:signal", onSignal);
@@ -268,7 +269,7 @@ function ChatWithStrangersPage() {
     socket.on("disconnect", onDisconnect);
 
     return () => {
-      socket.off("video:waiting", onWaitingCount);
+      unsubscribeWaiting();
       socket.off("video:waitingForPartner", onWaitingForPartner);
       socket.off("video:matched", onMatched);
       socket.off("video:signal", onSignal);

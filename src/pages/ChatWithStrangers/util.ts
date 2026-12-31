@@ -84,8 +84,14 @@ export const reportVideoPartner = () => {
 
 export const videoWaitingListener = (callback: (count: number) => void) => {
   const socket = getSocket();
+  const requestWaitingCount = () => {
+    socket.emit("video:waiting");
+  };
   socket.on("video:waiting", callback);
+  socket.on("connect", requestWaitingCount);
+  requestWaitingCount();
   return () => {
     socket.off("video:waiting", callback);
+    socket.off("connect", requestWaitingCount);
   };
 };

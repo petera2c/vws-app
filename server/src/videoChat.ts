@@ -153,6 +153,10 @@ export const attachVideoChat = (io: Server) => {
   });
 
   io.on("connection", (socket) => {
+    socket.on("video:waiting", () => {
+      socket.emit("video:waiting", waiting.length);
+    });
+
     socket.on("video:join", async (payload: { token?: string }) => {
       try {
         const uid = await readUid(socket, payload?.token);
