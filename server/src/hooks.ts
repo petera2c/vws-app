@@ -10,7 +10,12 @@ import {
 } from "./docs";
 import { readPath, writePath } from "./rtdb";
 import { emitCollection, emitDoc, emitPath } from "./realtime";
-import { recordUserReport } from "./bans";
+import { isAccountBanned, recordUserReport } from "./bans";
+import {
+  resolveCommentReports,
+  resolveQuoteReports,
+  resolveVentReports,
+} from "./resolveReports";
 import type { DocData } from "./types";
 
 const now = () => Date.now();
@@ -317,6 +322,7 @@ export const onVentDeleted = async (ventID: string) => {
   }
   const likes = await getDb().collection("vent_likes").find({ ventID }).toArray();
   for (const like of likes) await deleteDoc("vent_likes", String(like._id));
+  await resolveVentReports(ventID);
   emitCollection("vents");
 };
 
@@ -355,8 +361,8 @@ export const onVentLikeWrite = async (
 
 export const onVentReportCreated = async (id: string) => {
   const [ventID, userID] = id.split("|||");
-  await incrementField("vents", ventID, "report_counter", 1);
   const vent = await getRawDoc("vents", ventID);
+  await incrementField("vents", ventID, "report_counter", 1);
   if (typeof vent?.userID === "string") {
     await recordUserReport(userID, vent.userID, "vent");
     await setDocFields("admin_notifications", newId(), {
@@ -365,6 +371,8 @@ export const onVentReportCreated = async (id: string) => {
       user_that_got_reported: vent.userID,
     });
   }
+  if (!vent || (typeof vent.userID === "string" && (await isAccountBanned(vent.userID))))
+    await resolveVentReports(ventID);
 };
 
 export const onCommentCreated = async (commentID: string, comment: DocData) => {
@@ -416,6 +424,7 @@ export const onCommentDeleted = async (commentID: string, comment: DocData) => {
   for (const like of likes) await deleteDoc("comment_likes", String(like._id));
   if (comment.ventID)
     await incrementField("vents", String(comment.ventID), "comment_counter", -1);
+  await resolveCommentReports(commentID);
 };
 
 export const onCommentLikeWrite = async (
@@ -452,8 +461,8 @@ export const onCommentLikeWrite = async (
 
 export const onCommentReportCreated = async (id: string, data: DocData) => {
   const [commentID, userID] = id.split("|||");
-  await incrementField("comments", commentID, "report_counter", 1);
   const comment = await getRawDoc("comments", commentID);
+  await incrementField("comments", commentID, "report_counter", 1);
   if (typeof comment?.userID === "string") {
     await recordUserReport(userID, comment.userID, "comment");
     await setDocFields("admin_notifications", newId(), {
@@ -463,6 +472,11 @@ export const onCommentReportCreated = async (id: string, data: DocData) => {
       ventID: data.ventID,
     });
   }
+  if (
+    !comment ||
+    (typeof comment.userID === "string" && (await isAccountBanned(comment.userID)))
+  )
+    await resolveCommentReports(commentID);
 };
 
 const startConversation = async (partnerID: string, userID: string) => {
@@ -721,6 +735,7 @@ export const notifyQuoteContestWinner = async () => {
 export const onQuoteDeleted = async (quoteID: string) => {
   const likes = await getDb().collection("quote_likes").find({ quoteID }).toArray();
   for (const like of likes) await deleteDoc("quote_likes", String(like._id));
+  await resolveQuoteReports(quoteID);
 };
 
 export const onQuoteLikeWrite = async (
@@ -756,8 +771,8 @@ export const onQuoteLikeWrite = async (
 
 export const onQuoteReportCreated = async (id: string) => {
   const [quoteID, userID] = id.split("|||");
-  await incrementField("quotes", quoteID, "report_counter", 1);
   const quote = await getRawDoc("quotes", quoteID);
+  await incrementField("quotes", quoteID, "report_counter", 1);
   if (typeof quote?.userID === "string") {
     await recordUserReport(userID, quote.userID, "quote");
     await setDocFields("admin_notifications", newId(), {
@@ -766,6 +781,8 @@ export const onQuoteReportCreated = async (id: string) => {
       user_that_got_reported: quote.userID,
     });
   }
+  if (!quote || (typeof quote.userID === "string" && (await isAccountBanned(quote.userID))))
+    await resolveQuoteReports(quoteID);
 };
 
 export const onUsersInfoUpdate = async (

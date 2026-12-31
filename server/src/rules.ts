@@ -158,14 +158,19 @@ export const canWriteDoc = async (
   }
   if (
     collection === "comment_likes" ||
-    collection === "comment_reports" ||
     collection === "quote_likes" ||
-    collection === "quote_reports" ||
     collection === "vent_likes"
   )
     return likeOrReportOwner(user, id, after || before);
-  if (collection === "vent_reports")
-    return Boolean(user && (after?.userID === user.uid || id.split("|||")[1] === user.uid));
+  if (
+    collection === "comment_reports" ||
+    collection === "quote_reports" ||
+    collection === "vent_reports"
+  ) {
+    if (!likeOrReportOwner(user, id, after || before)) return false;
+    if (!after) return true;
+    return Boolean(after.resolved) === Boolean(before?.resolved);
+  }
 
   if (collection === "conversations") {
     if (!after) return false;

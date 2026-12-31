@@ -14,6 +14,7 @@ import {
 } from "./moderation";
 import { getDb } from "./mongo";
 import { emitDoc } from "./realtime";
+import { resolveAuthorReports } from "./resolveReports";
 
 let onUserBanned: ((uid: string) => void) | undefined;
 
@@ -48,6 +49,7 @@ export const banUser = async (uid: string, currentIp?: string) => {
   await updateAccount(uid, { banned: true });
   await banIp(account.ip, uid);
   await banIp(currentIp, uid);
+  await resolveAuthorReports(uid);
   onUserBanned?.(uid);
 };
 
