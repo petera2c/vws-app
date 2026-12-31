@@ -1,3 +1,4 @@
+import { ventPath } from "../../src/seo/slug";
 import { getDb } from "./mongo";
 import {
   deleteDoc,
@@ -20,15 +21,7 @@ const calculateKarma = (info?: DocData | null) => {
 };
 
 const createVentLink = (vent: { id?: string; title?: string }) => {
-  return (
-    "/vent/" +
-    vent.id +
-    "/" +
-    String(vent.title || "")
-      .replace(/[^a-zA-Z ]/g, "")
-      .replace(/ /g, "-")
-      .toLowerCase()
-  );
+  return ventPath(String(vent.id || ""), vent.title);
 };
 
 export const createNotification = async (

@@ -18,6 +18,7 @@ import { db } from "../../config/db_init";
 import { message } from "antd";
 
 import { trackEvent } from "../../analytics";
+import { ventPath } from "../../seo/slug";
 import {
   chatHref,
   getEndAtValueTimestamp,
@@ -120,27 +121,11 @@ export const getVentDescription = (previewMode: boolean | undefined, vent: Vent)
 };
 
 export const getVentFullLink = (vent: Vent) => {
-  const partialLink =
-    "/vent/" +
-    vent.id +
-    "/" +
-    (vent.title || "")
-      .replace(/[^a-zA-Z ]/g, "")
-      .replace(/ /g, "-")
-      .toLowerCase();
-  return "https://www.ventwithstrangers.com" + partialLink;
+  return "https://www.ventwithstrangers.com" + getVentPartialLink(vent);
 };
 
 export const getVentPartialLink = (vent: Vent) => {
-  return (
-    "/vent/" +
-    vent.id +
-    "/" +
-    (vent.title || "")
-      .replace(/[^a-zA-Z ]/g, "")
-      .replace(/ /g, "-")
-      .toLowerCase()
-  );
+  return ventPath(vent.id || "", vent.title);
 };
 
 export const newVentCommentListener = (

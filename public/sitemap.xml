@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://www.ventwithstrangers.com/</loc></url>
-<url><loc>https://www.ventwithstrangers.com/chat-with-strangers</loc></url>
-<url><loc>https://www.ventwithstrangers.com/omegle-alternative</loc></url>
-<url><loc>https://www.ventwithstrangers.com/make-friends</loc></url>
-<url><loc>https://www.ventwithstrangers.com/people-online</loc></url>
-<url><loc>https://www.ventwithstrangers.com/rules</loc></url>
-<url><loc>https://www.ventwithstrangers.com/site-info</loc></url>
-<url><loc>https://www.ventwithstrangers.com/vent-to-strangers</loc></url>
-<url><loc>https://www.ventwithstrangers.com/feel-good-quotes-month</loc></url>
-<url><loc>https://www.ventwithstrangers.com/quote-contest</loc></url>
-<url><loc>https://www.ventwithstrangers.com/privacy-policy</loc></url>
-<url><loc>https://www.ventwithstrangers.com/recent</loc></url>
-<url><loc>https://www.ventwithstrangers.com/trending</loc></url>
-<url><loc>https://www.ventwithstrangers.com/tags</loc></url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://www.ventwithstrangers.com/sitemaps/static.xml</loc></sitemap>
+  <sitemap><loc>https://www.ventwithstrangers.com/sitemaps/tags.xml</loc></sitemap>
+  <sitemap><loc>https://www.ventwithstrangers.com/sitemaps/vents-1.xml</loc></sitemap>
+</sitemapindex>

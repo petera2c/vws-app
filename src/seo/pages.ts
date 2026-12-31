@@ -5,21 +5,25 @@ export const defaultImage =
 
 export type PageSeo = {
   body: string[];
+  canonicalPath?: string;
+  contentHtml?: string;
   description: string;
   heading: string;
+  jsonLd?: unknown[];
   noindex?: boolean;
+  ogType?: string;
   title: string;
 };
 
 const pageSeoByPath: Record<string, PageSeo> = {
   "/": {
-    title: "Vent With Strangers | Anonymous Venting and Talk",
+    title: "Vent to Strangers | Anonymous Vent Chat",
     description:
-      "Vent anonymously, get support, and talk with people who will listen. Vent With Strangers is a community for lonely people who need a conversation.",
-    heading: "Vent With Strangers",
+      "Vent to strangers anonymously, get support, and join an anonymous vent chat. Vent With Strangers is a community for people who need someone to listen.",
+    heading: "Vent to Strangers",
     body: [
       "Vent With Strangers is an anonymous venting community. Post what you are going through, read other people's vents, and get supportive comments.",
-      "If you feel lonely and want to talk, adults 18 and older can start a video chat for conversation. This is not an adult site. Nudity and sexual behavior are banned.",
+      "If you feel lonely and want to talk, adults 18 and older can start an anonymous vent chat on video. This is not an adult site. Nudity and sexual behavior are banned.",
     ],
   },
   "/chat-with-strangers": {
@@ -212,18 +216,6 @@ export const getPageSeo = (pathname: string): PageSeo | null => {
     };
   }
 
-  if (page.startsWith("/vent/") && page.length > 6) {
-    return {
-      title: "Vent | Vent With Strangers",
-      description:
-        "Read this anonymous vent on Vent With Strangers and leave a supportive comment.",
-      heading: "Vent",
-      body: [
-        "An anonymous vent on Vent With Strangers. Read it and leave a supportive comment.",
-      ],
-    };
-  }
-
   if (page.startsWith("/vent-to-strangers")) return pageSeoByPath["/vent-to-strangers"];
   if (page.startsWith("/chat/")) return privateSeo("Chat");
   if (privatePaths.has(page)) {
@@ -272,3 +264,26 @@ export const escapeHtml = (value: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+
+export const crawlNavHtml = () =>
+  '<nav aria-label="Site"><ul>' +
+  [
+    ["/", "Home"],
+    ["/recent", "Recent vents"],
+    ["/trending", "Trending vents"],
+    ["/trending/this-week", "Trending this week"],
+    ["/trending/this-month", "Trending this month"],
+    ["/tags", "Vent tags"],
+    ["/vent-to-strangers", "Vent to strangers"],
+    ["/chat-with-strangers", "Talk with strangers on video"],
+    ["/omegle-alternative", "Omegle alternative for conversation"],
+    ["/rules", "Rules"],
+    ["/site-info", "About"],
+    ["/privacy-policy", "Privacy policy"],
+  ]
+    .map(
+      ([href, label]) =>
+        '<li><a href="' + href + '">' + escapeHtml(label) + "</a></li>"
+    )
+    .join("") +
+  "</ul></nav>";

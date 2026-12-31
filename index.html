@@ -25,46 +25,32 @@
         document.documentElement.style.colorScheme = colorSchemes[theme] || "dark";
       })();
     </script>
-
     <style>
-      #seo-fallback {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+      #seo-content {
+        box-sizing: border-box;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+        color: #f3f4f6;
+        background: #111827;
+        font-family: "Nunito Sans", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      #seo-content a {
+        color: #60a5fa;
+      }
+      #seo-content nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 0;
+        list-style: none;
       }
     </style>
-
-    <meta name="vent-data" content="vent-data-example" />
-    <title data-react-helmet="true">
-      Vent With Strangers | Anonymous Venting and Talk
-    </title>
+    <title>Vent to Strangers | Anonymous Vent Chat</title>
     <meta
-      data-react-helmet="true"
-      property="og:title"
-      content="Vent With Strangers | Anonymous Venting and Talk"
-    />
-    <meta
-      content="Vent anonymously, get support, and talk with people who will listen. Vent With Strangers is a community for lonely people who need a conversation."
-      data-react-helmet="true"
       name="description"
-    />
-    <meta
-      content="Vent anonymously, get support, and talk with people who will listen. Vent With Strangers is a community for lonely people who need a conversation."
-      data-react-helmet="true"
-      property="og:description"
-    />
-    <link rel="canonical" href="https://www.ventwithstrangers.com/" />
-    <meta
-      content="https://res.cloudinary.com/dnc1t9z9o/image/upload/v1580431332/VENT.jpg"
-      data-react-helmet="true"
-      property="image"
-    />
-    <meta
-      content="https://res.cloudinary.com/dnc1t9z9o/image/upload/v1580431332/VENT.jpg"
-      data-react-helmet="true"
-      property="og:image"
+      content="Vent to strangers anonymously, get support, and join an anonymous vent chat."
     />
 
     <script>
@@ -72,14 +58,14 @@
         var gtagScript = document.createElement("script");
         gtagScript.async = true;
         gtagScript.src =
-          "https://www.googletagmanager.com/gtag/js?id=G-N5NTVEZHSN";
+          "https://www.googletagmanager.com/gtag/js?id=G-6YGJ2F25Y1";
         document.head.appendChild(gtagScript);
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () {
           window.dataLayer.push(arguments);
         };
         window.gtag("js", new Date());
-        window.gtag("config", "G-N5NTVEZHSN");
+        window.gtag("config", "G-6YGJ2F25Y1", { send_page_view: false });
       }
     </script>
     <script>

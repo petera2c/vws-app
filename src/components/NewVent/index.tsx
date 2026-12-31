@@ -14,6 +14,7 @@ import MakeAvatar from "../views/MakeAvatar";
 import StarterModal from "../modals/Starter";
 
 import { UserContext } from "../../context";
+import { ventPath } from "../../seo/slug";
 import type { Dispatch, SetStateAction } from "react";
 import type { Quote, StarterModalState, VentTag } from "../../types";
 
@@ -351,15 +352,7 @@ function NewVentComponent({
                   if (!vent) return;
 
                   setSaving(false);
-                  navigate(
-                    "/vent/" +
-                      vent.id +
-                      "/" +
-                      vent.title
-                        .replace(/[^a-zA-Z ]/g, "")
-                        .replace(/ /g, "-")
-                        .toLowerCase()
-                  );
+                  navigate(ventPath(vent.id, vent.title));
                 }}
               >
                 Submit
