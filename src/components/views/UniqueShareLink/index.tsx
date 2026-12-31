@@ -21,7 +21,7 @@ function UniqueShareLink({ user }: { user?: User }) {
         <Button
           onClick={() => {
             if (!user) return;
-            copyShareLink(profileAskHref(user.uid));
+            copyShareLink(profileAskHref(user.uid), "share_ask_question");
           }}
           size="large"
           type="primary"
