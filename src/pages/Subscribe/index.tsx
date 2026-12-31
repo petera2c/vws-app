@@ -78,6 +78,7 @@ const CheckoutForm = () => {
           style: {
             base: {
               color: readThemeToken("--text-primary"),
+              fontFamily: readThemeToken("--font-theme") || '"Nunito Sans", sans-serif',
               "::placeholder": {
                 color: readThemeToken("--text-muted"),
               },

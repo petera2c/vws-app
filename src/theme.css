@@ -341,6 +341,10 @@ li a {
   background-color: var(--bg-surface);
 }
 
+em-emoji-picker {
+  --font-family: var(--font-theme);
+}
+
 .description {
   display: -webkit-box;
   -webkit-box-orient: vertical;

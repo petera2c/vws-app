@@ -80,6 +80,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
       colorBgElevated: readThemeToken("--bg-surface") || "#fff",
       colorBorder: readThemeToken("--border") || "#e1e6ea",
       colorText: readThemeToken("--text-primary") || "#3a4046",
+      fontFamily: readThemeToken("--font-theme") || '"Nunito Sans", sans-serif',
     };
   }, [colorScheme, resolvedTheme]);
 
