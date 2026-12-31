@@ -305,8 +305,8 @@ function Chat({
       <Container className="flex-col w-full">
         <Container
           className={
-            "w-full border-t border-line [&.active]:border-accent  " +
-            (isMobileOrTablet ? "" : "items-center pr-4")
+            "w-full items-center border-t border-line [&.active]:border-accent  " +
+            (isMobileOrTablet ? "" : "pr-4")
           }
         >
           <label className="sr-only" htmlFor="chat-message">

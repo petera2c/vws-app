@@ -180,7 +180,7 @@ function ChatWithStrangersLayout({
                     })}
                   </Container>
                   <form
-                    className="w-full gap-2 flex"
+                    className="w-full gap-2 flex items-center"
                     onSubmit={(event) => {
                       event.preventDefault();
                       onSendChat();
@@ -196,7 +196,7 @@ function ChatWithStrangersLayout({
                       placeholder="Type a message"
                       value={chatInput}
                     />
-                    <Button htmlType="submit" type="primary">
+                    <Button htmlType="submit" size="large" type="primary">
                       Send
                     </Button>
                   </form>
