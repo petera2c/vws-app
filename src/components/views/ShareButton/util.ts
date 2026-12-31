@@ -6,5 +6,5 @@ export const copyShareLink = async (path: string, eventName = "share") => {
   if (process.env.NODE_ENV === "development") origin = window.location.origin;
   await navigator.clipboard.writeText(origin + path);
   trackEvent(eventName);
-  message.success("Copied Successfully");
+  message.success("Link copied successfully");
 };
