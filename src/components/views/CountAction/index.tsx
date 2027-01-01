@@ -23,7 +23,7 @@ function CountAction({
 }: CountActionProps) {
   const iconNode = (
     <FontAwesomeIcon
-      className={active ? "text-danger" : "text-muted"}
+      className={`${active ? "text-danger" : "text-muted"} text-lg`}
       icon={icon}
     />
   );
@@ -36,7 +36,7 @@ function CountAction({
     return (
       <Link
         aria-label={ariaLabel}
-        className="inline-flex items-center gap-2"
+        className="inline-flex items-center gap-2 text-base"
         to={to}
       >
         {iconNode}
@@ -47,7 +47,7 @@ function CountAction({
   return (
     <Button
       aria-label={ariaLabel}
-      className="!px-0"
+      className="!px-0 !text-base"
       onClick={onClick}
       type="text"
     >
