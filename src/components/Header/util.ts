@@ -91,6 +91,7 @@ export const newNotificationsListener = (
   user: User,
   first = true
 ) => {
+  let latestNotificationID: string | undefined;
   const unsubscribe = onSnapshot(
     query(
       collection(db, "notifications"),
@@ -99,14 +100,17 @@ export const newNotificationsListener = (
       limit(1)
     ),
     (snapshot) => {
+      const latestNotification = snapshot.docs?.[0];
       if (first) {
         first = false;
-      } else if (
-        snapshot.docs &&
-        snapshot.docs[0] &&
-        !snapshot.docs[0].data().hasSeen &&
-        isMounted()
-      ) {
+        latestNotificationID = latestNotification?.id;
+        return;
+      }
+      if (!latestNotification || latestNotification.id === latestNotificationID)
+        return;
+
+      latestNotificationID = latestNotification.id;
+      if (!latestNotification.data()?.hasSeen && isMounted()) {
         if (setNotificationCounter)
           setNotificationCounter((oldAmount) => {
             oldAmount++;
@@ -115,9 +119,9 @@ export const newNotificationsListener = (
 
         setNotifications((oldNotifications) => [
           {
-            id: snapshot.docs[0].id,
-            ...snapshot.docs[0].data(),
-            doc: snapshot.docs[0],
+            id: latestNotification.id,
+            ...latestNotification.data(),
+            doc: latestNotification,
           },
           ...(oldNotifications || []),
         ]);
